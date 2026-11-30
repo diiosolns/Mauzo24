@@ -1,31 +1,19 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
-        {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
-    </div>
+    <h4 class="mb-1">Verify your e-mail address</h4>
+    <p class="small text-soft">Thanks for signing up! Please confirm your e-mail address by clicking the link we just sent you. If it did not arrive, we can send another.</p>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-green-600 dark:text-green-400">
-            {{ __('A new verification link has been sent to the email address you provided during registration.') }}
-        </div>
+        <div class="alert alert-success small">A new verification link has been sent to the e-mail address on your account.</div>
     @endif
 
-    <div class="mt-4 flex items-center justify-between">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
-
-            <div>
-                <x-primary-button>
-                    {{ __('Resend Verification Email') }}
-                </x-primary-button>
-            </div>
+            <button type="submit" class="btn btn-primary">Resend verification e-mail</button>
         </form>
-
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-
-            <button type="submit" class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800">
-                {{ __('Log Out') }}
-            </button>
+            <button type="submit" class="btn btn-link">Log out</button>
         </form>
     </div>
 </x-guest-layout>

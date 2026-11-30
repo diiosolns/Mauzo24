@@ -10,6 +10,7 @@
     <title>Mauzo24</title>
     <link rel="shortcut icon" href="backend/images/favicon.png">
     <link rel="stylesheet" href="backend/assets/css/style.css?v1.1.1">
+    @include('partials.theme-head')
 </head>
 
 <body class="nk-body" data-sidebar-collapse="lg" data-navbar-collapse="lg">
@@ -305,6 +306,7 @@
                             <div class="nk-header-tools">
                                 @if (Route::has('login'))
                                 <ul class="nk-quick-nav ms-2">
+                                    <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                     
                                      @auth
                                     <li class="dropdown">

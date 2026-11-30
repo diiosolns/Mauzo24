@@ -322,5 +322,3 @@
                                     
 @include('backend.layout.footer')     
 
-<script src="{{ asset('backend/assets/js/charts/analytics-chart.js') }}"></script> 
-<script src="{{ asset('backend/assets/js/charts/nft-chart.js') }}"></script> 

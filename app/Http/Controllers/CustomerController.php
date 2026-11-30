@@ -38,6 +38,16 @@ class CustomerController extends Controller
     }
 
     /**
+     * The add form is a modal on the list page: /customer/add (used by links such as
+     * the dashboard's "Add customer") opens the list with that modal already shown.
+     * The route existed but this method was missing, so the URL returned HTTP 500.
+     */
+    public function create()
+    {
+        return redirect()->route('customer.index', ['add' => 1]);
+    }
+
+    /**
      * Store a newly created resource in storage.
      */
     public function store(CustomerRequest $request)

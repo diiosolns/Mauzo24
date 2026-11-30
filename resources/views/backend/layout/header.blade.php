@@ -10,6 +10,7 @@
     <title>Mauzo24</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
+    @include('partials.theme-head')
     <!-- Select2 CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
     <style>
@@ -686,6 +687,7 @@
 
                             <div class="nk-header-tools">
                                 <ul class="nk-quick-nav ms-2">
+                                    <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                     <li class="dropdown">
                                         <button class="btn btn-icon btn-sm btn-zoom d-sm-none" data-bs-toggle="dropdown" data-bs-auto-close="outside"><em class="icon ni ni-search"></em></button>
                                         <button class="btn btn-icon btn-md btn-zoom d-none d-sm-inline-flex" data-bs-toggle="dropdown" data-bs-auto-close="outside"><em class="icon ni ni-search"></em></button>

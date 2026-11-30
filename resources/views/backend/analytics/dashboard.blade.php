@@ -37,9 +37,6 @@
     <button type="button" class="btn btn-sm btn-outline-primary" id="m24dFiltersBtn" data-bs-toggle="modal" data-bs-target="#m24dFilters">
         <em class="icon ni ni-filter-alt"></em><span>Filters @if ($filter->hasAdvancedFilters())<span class="badge bg-primary ms-1">{{ count($chips) }}</span>@endif</span>
     </button>
-    <button type="button" class="btn btn-sm btn-light" id="m24dTheme" title="Switch light / dark / automatic theme" aria-label="Switch theme">
-        <em class="icon ni ni-moon"></em><span data-theme-label>Auto</span>
-    </button>
     @if ($can['export'] && $isActiveBusiness)
         <a href="{{ route('exports.index') }}" class="btn btn-sm btn-light"><em class="icon ni ni-download"></em><span>Export</span></a>
     @endif

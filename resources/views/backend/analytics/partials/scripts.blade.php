@@ -154,30 +154,8 @@
         });
     });
 
-    // ── theme toggle: auto → light → dark ──
-    var order = ['auto', 'light', 'dark'], labels = { auto: 'Auto', light: 'Light', dark: 'Dark' };
-    function applyTheme(pref) {
-        var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-m24-theme', dark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-m24-theme-pref', pref);
-        var lbl = document.querySelector('#m24dTheme [data-theme-label]'); if (lbl) lbl.textContent = labels[pref];
-        drawAll();
-    }
-    var themeBtn = document.getElementById('m24dTheme');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', function () {
-            var cur = document.documentElement.getAttribute('data-m24-theme-pref') || 'auto';
-            var next = order[(order.indexOf(cur) + 1) % order.length];
-            try { localStorage.setItem('m24-dashboard-theme', next); } catch (e) {}
-            applyTheme(next);
-        });
-        var l = themeBtn.querySelector('[data-theme-label]'); if (l) l.textContent = labels[document.documentElement.getAttribute('data-m24-theme-pref') || 'auto'];
-    }
-    if (window.matchMedia) {
-        var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        var onChange = function () { if ((document.documentElement.getAttribute('data-m24-theme-pref') || 'auto') === 'auto') applyTheme('auto'); };
-        mq.addEventListener ? mq.addEventListener('change', onChange) : mq.addListener(onChange);
-    }
+    // ── redraw charts in the new colours when the system-wide theme changes ──
+    window.addEventListener('m24:themechange', function () { drawAll(); });
 
     // ── filters modal: custom range fields, customer search, loading overlay ──
     var period = document.getElementById('fPeriod');

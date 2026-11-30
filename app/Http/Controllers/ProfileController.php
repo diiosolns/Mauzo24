@@ -19,8 +19,13 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            // Platform staff see their profile inside the platform admin; everyone else in the business layout.
+            'layout' => app(\App\Services\Platform\PlatformAccess::class)->isPlatformUser($user) ? 'platform.layouts.app' : 'layouts.business',
+            'ownsBusiness' => Business::where('userid', $user->id)->exists(),
         ]);
     }
 

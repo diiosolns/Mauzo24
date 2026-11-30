@@ -1,16 +1,6 @@
-<script>
-    // Apply the saved dashboard theme before paint (auto = follow the OS).
-    (function () {
-        var pref = 'auto';
-        try { pref = localStorage.getItem('m24-dashboard-theme') || 'auto'; } catch (e) {}
-        var dark = pref === 'dark' || (pref === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-m24-theme', dark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-m24-theme-pref', pref);
-    })();
-</script>
 <style>
-    /* Phase 4 dashboard: tokens for light and dark themes. The theme attribute is
-       set on <html> by the dashboard script (auto = follows the OS setting). */
+    /* Dashboard tokens for light and dark. The theme attribute on <html> is set by the
+       system-wide theme (partials/theme-head + theme-script); page chrome is themed in mauzo-theme.css. */
     :root {
         --m24d-bg: #f5f6fa; --m24d-card: #ffffff; --m24d-border: #e5e9f2; --m24d-text: #364a63; --m24d-soft: #8091a7;
         --m24d-primary: #5f38f9; --m24d-success: #1ee0ac; --m24d-info: #09c2de; --m24d-warning: #f4bd0e; --m24d-danger: #e85347; --m24d-purple: #816bff;
@@ -20,17 +10,6 @@
         --m24d-bg: #0f1622; --m24d-card: #18212f; --m24d-border: #2a3446; --m24d-text: #dbe2ee; --m24d-soft: #8a9bb3;
         --m24d-grid: rgba(138, 155, 179, .14); --m24d-shadow: 0 1px 3px rgba(0, 0, 0, .4);
     }
-    html[data-m24-theme="dark"] body, html[data-m24-theme="dark"] .nk-content, html[data-m24-theme="dark"] .nk-wrap { background: var(--m24d-bg) !important; color: var(--m24d-text); }
-    html[data-m24-theme="dark"] .nk-header { background: var(--m24d-card) !important; border-color: var(--m24d-border) !important; }
-    html[data-m24-theme="dark"] .nk-header, html[data-m24-theme="dark"] .nk-header a, html[data-m24-theme="dark"] .nk-block-title,
-    html[data-m24-theme="dark"] .nk-content h1, html[data-m24-theme="dark"] .nk-content h2, html[data-m24-theme="dark"] .nk-content h6 { color: var(--m24d-text); }
-    html[data-m24-theme="dark"] .modal-content, html[data-m24-theme="dark"] .form-select, html[data-m24-theme="dark"] .form-control {
-        background-color: var(--m24d-card); color: var(--m24d-text); border-color: var(--m24d-border); }
-    html[data-m24-theme="dark"] .btn-light { background: #243045; border-color: #2f3b52; color: var(--m24d-text); }
-    html[data-m24-theme="dark"] .text-soft { color: var(--m24d-soft) !important; }
-    html[data-m24-theme="dark"] .nk-footer { background: var(--m24d-bg) !important; border-color: var(--m24d-border) !important; }
-    html[data-m24-theme="dark"] .select2-container--default .select2-selection--single,
-    html[data-m24-theme="dark"] .select2-dropdown { background: var(--m24d-card); border-color: var(--m24d-border); color: var(--m24d-text); }
 
     .m24d { color: var(--m24d-text); }
     .m24d-section-title { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--m24d-soft); margin: .25rem 0 .6rem; }

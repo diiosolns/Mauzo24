@@ -5,7 +5,77 @@
 | 1 — Foundation & stabilization | `phase-01-foundation` (merged to `main`) | ✅ Complete | `PHASE_01_SUMMARY.md`, `SYSTEM_AUDIT.md` |
 | 2 — Platform administration | `phase-02-platform` (pushed, merged to `main`) | ✅ Complete | `PHASE_02_REPORT.md` |
 | 3 — Roles & permissions (RBAC) | `phase-03-access-control` (pushed, merged to `main`) | ✅ Complete | `PHASE_03_REPORT.md` |
-| 4 — Business dashboard & analytics | `phase-04-business-analytics` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_04_REPORT.md` |
+| 4 — Business dashboard & analytics | `phase-04-business-analytics` (pushed, merged to `main`) | ✅ Complete | `PHASE_04_REPORT.md` |
+| Fix — Layout overlap & system-wide theme | `fix-layout-and-global-theme` | ✅ Complete, tested, **committed locally — not pushed / not merged** | this file, section below |
+
+---
+
+## Fix release — header overlap, system-wide light/dark theme, broken pages
+
+### Problems found
+- **Content under the top bar.** A browser sweep of every page at desktop and phone widths found that all pages built on `layouts.business` slid under the fixed header:
+  - dashboard
+  - billing
+  - notifications and notification preferences
+  - roles (list, new role, history)
+  - exports
+
+  The theme reserves space only with `.nk-header-fixed + .nk-content` (immediate sibling), and that layout placed a `<style>` block between the two elements.
+- **Dark theme on the dashboard only.** It existed solely inside the Phase 4 dashboard.
+- **Broken pages (HTTP 500).**
+  - `/customer/add`, `/dropdown/add` and `/service/add` routed to controller methods that did not exist; the dashboard's "Add customer" quick action used one of them.
+  - My Profile, forgot / reset / confirm password and verify e-mail used the Breeze layouts, which require Vite-built assets that are never built on the server.
+- **JavaScript errors** on six legacy pages: leftover template demo chart scripts drew into commented-out canvases.
+
+### Fixes
+- **Layout.**
+  - The business layout keeps `.nk-content` directly after the header.
+  - `mauzo-theme.css` adds a sibling-agnostic rule (`.nk-header-fixed ~ .nk-content`), so the overlap cannot come back.
+  - It also adds `scroll-padding-top`, so anchors scroll into view below the header.
+- **System-wide theme** (Auto / Light / Dark).
+  - New partials `partials/theme-head` (stylesheet, plus a before-paint script, so pages never flash), `partials/theme-toggle` and `partials/theme-script`.
+  - Included in every layout: the legacy backend header and footer, the business layout, the platform admin layout, the public site, and the login, register, access-reset and auth pages.
+  - The switcher sits in the top bar (a floating button on sign-in pages) and in My Profile → Appearance.
+  - "Auto" follows the device. The choice is remembered per browser and synced across open tabs.
+  - `public/backend/assets/css/mauzo-theme.css` (static, cPanel-safe) covers dark styles for page chrome, typography, cards, tables (including the DataTables plugin), forms, select2, Choices.js, modals, dropdowns, offcanvas, tabs, pagination, alerts, badges, the theme's twelve "soft" colours and the QR scanner.
+  - Chart.js colours follow the theme; the Phase 4 dashboard uses the shared theme and redraws its charts when it changes.
+- **Add links:** `create()` redirects to the list with `?add=1`, and a small shared helper opens that page's add modal.
+- **Breeze pages** rebuilt on the theme, with the same routes, fields and validation error bags:
+  - `layouts/guest` and `layouts/app`;
+  - the forgot, reset and confirm password and verify e-mail views;
+  - **My Profile**: details, password, appearance and delete account. It uses the platform layout for platform staff and the business layout otherwise.
+  - The unused Laravel `welcome` view was removed.
+- **Removed** the dead demo chart scripts from customer, wakala, business, dropdown and banking pages and the public footer.
+
+### Files
+- **New:**
+  - `public/backend/assets/css/mauzo-theme.css`
+  - `resources/views/partials/theme-head|theme-toggle|theme-script|page-helpers.blade.php`
+  - `tests/Feature/Ui/LayoutAndThemeTest.php`
+- **Modified:**
+  - `backend/layout/header|footer`, `layouts/business|app|guest`, `platform/layouts/app`, `frontend/header|footer`
+  - `auth/login|register|access-reset|forgot-password|reset-password|confirm-password|verify-email`
+  - `profile/edit` (partials folded in), the analytics dashboard (uses the global theme)
+  - six legacy views (demo scripts removed)
+  - `CustomerController`, `DropdownController`, `ProfileController`
+- **Removed:** `welcome.blade.php`, `profile/partials/*`.
+- **No database changes.**
+
+### Verification (2026-11-30)
+- **Browser sweep** of every GET page (business owner and platform owner), at 1366 px and 390 px:
+  - 0 pages with content under the header;
+  - 0 HTTP 500s.
+- **Dark-mode scan** of 25 business and platform pages, which looks for light patches and unreadable text: clean.
+- **Screenshots** of the dashboard, sales, profile, login, platform dashboard and scan-to-sell checked in both themes.
+- **Toggle:** cycles Auto → Light → Dark and persists across pages; the `/customer/add` link opens the add modal.
+- **Tests:**
+  - SQLite **353 passed, 1 skipped**; MariaDB **354 passed**.
+  - New: `tests/Feature/Ui` (6 tests) — no `@vite` in any view, the theme is present in every layout, header adjacency, add links, profile for both user types, auth pages.
+  - Route, config and view caches build.
+
+### Remaining
+- Theme images (logos, avatars) are still missing from the repository (AP-16); the broken-image placeholders are visible in both themes.
+- The theme choice is stored per browser, not per account.
 
 ---
 

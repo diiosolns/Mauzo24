@@ -37,6 +37,8 @@
 
 <!-- JavaScript -->
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>
+@include('partials.theme-script')
+@include('partials.page-helpers')
 <script src="{{ asset('backend/assets/js/scripts.js') }}"></script>
 
 

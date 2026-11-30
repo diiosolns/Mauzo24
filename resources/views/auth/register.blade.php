@@ -10,6 +10,7 @@
     <title>Mauzo24 - Register</title>
     <link rel="shortcut icon" href="backend/images/favicon.png">
     <link rel="stylesheet" href="backend/assets/css/style.css?v1.1.1">
+    @include('partials.theme-head')
 </head>
 
 <body class="nk-body" data-sidebar-collapse="lg" data-navbar-collapse="lg">
@@ -152,6 +153,8 @@
             </div>
         </div> <!-- .nk-main -->
     </div> <!-- .nk-app-root -->
+@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-light btn-sm m24-theme-floating', 'm24ToggleLabel' => true])
+@include('partials.theme-script')
 </body>
 <!-- JavaScript -->
 <script src="backend/assets/js/bundle.js"></script>

@@ -36,6 +36,7 @@
     <title>@yield('title', 'Platform') · {{ $brand->get('branding.platform_name') }} Platform</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
+    @include('partials.theme-head')
     <style>
         :root { --m24-primary: {{ preg_match('/^#[0-9a-fA-F]{6}$/', $brand->get('branding.primary_color')) ? $brand->get('branding.primary_color') : '#5f38f9' }}; }
         .m24-brand { font-weight: 700; font-size: 1.1rem; color: #fff; letter-spacing: .2px; }
@@ -113,6 +114,7 @@
                         </div>
                         <div class="nk-header-tools">
                             <ul class="nk-quick-nav ms-2">
+                                <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                 <li>
                                     <a href="{{ route('notifications.index') }}" class="btn btn-icon btn-md btn-zoom position-relative" aria-label="Notifications">
                                         <em class="icon ni ni-bell"></em>
@@ -177,6 +179,7 @@
 @include('platform.partials.confirm-modal')
 
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>
+@include('partials.theme-script')
 <script src="{{ asset('backend/assets/js/scripts.js') }}"></script>
 <script>
     // Chart.js ships inside the theme bundle; load the CDN build only if it is missing.

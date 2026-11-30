@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <title>Reset access · {{ $brand->get('branding.platform_name') }}</title>
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
+    @include('partials.theme-head')
 </head>
 <body class="nk-body">
 <div class="nk-app-root"><div class="nk-main"><div class="nk-wrap align-items-center justify-content-center" style="min-height:100vh">
@@ -30,5 +31,7 @@
         </div></div>
     </div>
 </div></div></div>
+@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-light btn-sm m24-theme-floating', 'm24ToggleLabel' => true])
+@include('partials.theme-script')
 </body>
 </html>

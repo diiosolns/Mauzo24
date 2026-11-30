@@ -1,7 +1,7 @@
 {{-- Wrapper for new business-side pages: reuses the existing backend header/footer (design system). --}}
 @include('backend.layout.header')
-@include('platform.partials.styles')
 <div class="nk-content">
+@include('platform.partials.styles')
     <div class="container">
         <div class="nk-content-inner">
             <div class="nk-content-body">

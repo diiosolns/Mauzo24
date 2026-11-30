@@ -29,6 +29,7 @@
 
 <!-- JavaScript -->
 <script src="backend/assets/js/bundle.js"></script>
+@include('partials.theme-script')
 <script src="backend/assets/js/scripts.js"></script>
 
 
@@ -166,6 +167,5 @@
         </ul>
     </div>
 </div>
-<script src="backend/assets/js/charts/analytics-chart.js"></script>
 
 </html>
