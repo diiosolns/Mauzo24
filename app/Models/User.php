@@ -28,6 +28,11 @@ class User extends Authenticatable
     // Never serialise credentials (previously exposed via toArray()/JSON).
     protected $hidden = ['password', 'remember_token'];
 
+    protected $casts = [
+        'last_login_at' => 'datetime',
+        'suspended_at' => 'datetime',
+    ];
+
     protected static function newFactory()
     {
         return UserFactory::new();
@@ -63,8 +68,24 @@ class User extends Authenticatable
         return $this->hasMany(Expense::class, 'userid', 'id');
     }
 
+    /** Platform roles (Phase 2). Legacy users.role = 'admin' is treated as super_admin. */
+    public function platformRoles()
+    {
+        return $this->hasMany(\App\Models\Platform\PlatformUserRole::class, 'user_id', 'id');
+    }
+
     public function isPlatformAdmin(): bool
     {
-        return in_array($this->role, config('mauzo.platform_admin_roles', ['admin']), true);
+        return app(\App\Services\Platform\PlatformAccess::class)->isPlatformUser($this);
+    }
+
+    public function isActive(): bool
+    {
+        return ($this->status ?? 'Active') === 'Active';
+    }
+
+    public function routeNotificationForMail(): ?string
+    {
+        return filter_var($this->email, FILTER_VALIDATE_EMAIL) ? $this->email : null;
     }
 }

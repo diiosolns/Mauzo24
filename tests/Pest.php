@@ -75,3 +75,53 @@ function customerFor(Business $business, string $type = 'Customer'): Customer
         'status' => 'Active',
     ]);
 }
+
+/*
+|--------------------------------------------------------------------------
+| Phase 2 (platform) fixtures
+|--------------------------------------------------------------------------
+*/
+
+function seedPlans(): void
+{
+    (new \Database\Seeders\SubscriptionPlanSeeder)->run();
+}
+
+/** A platform staff account (no business) with the given platform role. */
+function platformUser(string $role = 'super_admin'): User
+{
+    $user = User::factory()->create(['role' => 'Owner', 'businessid' => 'MB000000']);
+    \App\Models\Platform\PlatformUserRole::create(['user_id' => $user->id, 'role' => $role]);
+
+    return $user->fresh();
+}
+
+function planPrice(string $plan = 'standard', string $cycle = 'monthly'): \App\Models\Platform\SubscriptionPlanPrice
+{
+    return \App\Models\Platform\SubscriptionPlanPrice::with('plan')
+        ->whereHas('plan', fn ($q) => $q->where('code', $plan))->where('billing_cycle', $cycle)->firstOrFail();
+}
+
+function subscriptions(): \App\Services\Subscriptions\SubscriptionService
+{
+    return app(\App\Services\Subscriptions\SubscriptionService::class);
+}
+
+function payments(): \App\Services\Payments\PaymentService
+{
+    return app(\App\Services\Payments\PaymentService::class);
+}
+
+/** Put a business on a paid, ACTIVE plan via the real flow (request → verified payment). */
+function activePaidSubscription(Business $business, string $plan = 'standard', string $cycle = 'monthly', ?User $actor = null): \App\Models\Platform\BusinessSubscription
+{
+    $actor ??= platformUser('finance');
+    $result = subscriptions()->requestPlan($business->businessid, planPrice($plan, $cycle), $actor);
+    $payment = payments()->record([
+        'businessid' => $business->businessid, 'invoice_id' => $result['invoice']->id, 'method' => 'cash',
+        'amount' => $result['invoice']->amount,
+    ], $actor);
+    payments()->verify($payment, $actor);
+
+    return $result['subscription']->fresh(['plan', 'price']);
+}

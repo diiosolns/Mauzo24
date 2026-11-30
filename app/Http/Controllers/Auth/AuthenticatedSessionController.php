@@ -50,6 +50,7 @@ class AuthenticatedSessionController extends Controller
             event(new Lockout($request));
             $seconds = RateLimiter::availableIn($throttleKey);
             $this->audit->log('auth.lockout', meta: ['phone' => $phone, 'seconds' => $seconds]);
+            $this->reportSuspicious($phone, $request->ip(), 'Repeated failed sign-in attempts; sign-in temporarily locked');
 
             throw ValidationException::withMessages([
                 'phone' => trans('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)]),
@@ -68,6 +69,19 @@ class AuthenticatedSessionController extends Controller
             ])->onlyInput('phone');
         }
 
+        // Phase 2: platform-suspended accounts cannot sign in.
+        if (($user->status ?? 'Active') !== 'Active') {
+            $this->audit->log('auth.login_blocked_suspended', $user, userId: $user->id);
+
+            return back()->withErrors(['phone' => 'Your account has been suspended. Please contact support.'])->onlyInput('phone');
+        }
+
+        $recentFailures = \App\Models\AuditLog::where('event', 'auth.login_failed')->where('user_id', $user->id)
+            ->where('created_at', '>=', now()->subMinutes(30))->count();
+        $knownIp = \App\Models\AuditLog::where('event', 'auth.login')->where('user_id', $user->id)
+            ->where('ip_address', $request->ip())->exists();
+        $firstLogin = ! \App\Models\AuditLog::where('event', 'auth.login')->where('user_id', $user->id)->exists();
+
         RateLimiter::clear($throttleKey);
 
         if ($this->passwords->upgradeIfNeeded($user, (string) $request->input('password'))) {
@@ -81,6 +95,12 @@ class AuthenticatedSessionController extends Controller
         $business = app(BusinessContext::class)->resolve();
 
         $this->audit->log('auth.login', $user, businessid: $business?->businessid);
+        $user->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
+
+        // Successful sign-in from a new device/IP right after several failures.
+        if (! $firstLogin && ! $knownIp && $recentFailures >= 3) {
+            $this->reportSuspicious($phone, $request->ip(), "Signed in from a new IP after {$recentFailures} failed attempts", $user);
+        }
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -99,5 +119,16 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    private function reportSuspicious(string $phone, ?string $ip, string $description, ?User $user = null): void
+    {
+        $user ??= User::where('phone', $phone)->orderBy('id')->first();
+        $notifier = app(\App\Services\Notifications\Notifier::class);
+        $notification = new \App\Notifications\SuspiciousAccountActivity($description, $ip, $user ? "{$user->name} ({$phone})" : $phone);
+
+        $this->audit->log('security.suspicious_activity', $user, meta: ['description' => $description, 'phone' => $phone], userId: $user?->id);
+        $notifier->toUser($user, $notification);
+        $notifier->toPlatform('users.manage', $notification);
     }
 }

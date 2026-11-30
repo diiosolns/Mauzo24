@@ -1,0 +1,132 @@
+# Mauzo24 — Development Progress
+
+| Phase | Branch | Status | Report |
+|---|---|---|---|
+| 1 — Foundation & stabilization | `phase-01-foundation` (merged to `main`) | ✅ Complete | `PHASE_01_SUMMARY.md`, `SYSTEM_AUDIT.md` |
+| 2 — Platform administration | `phase-02-platform` | ✅ Complete, tested, **not pushed / not merged** | `PHASE_02_REPORT.md` |
+| 3 — (next) | — | Not started | — |
+
+---
+
+## Phase 2 — Platform administration
+
+### Completed features
+
+**Platform access & security**
+- Separate platform role model (`platform_user_roles`): `super_admin` (platform owner), `admin`, `finance`, `support`, each mapped to abilities in `config/platform.php`. Legacy `users.role = admin` is treated as `super_admin`.
+- `/platform/*` behind `auth` + `platform` middleware; every route also checks a specific ability. Business owners and workers always get 403 (tested for all 14 platform pages).
+- Platform roles give **no** access to any business's transactional screens or records; business pages on the platform show aggregate counts only.
+- Only a platform owner can grant/revoke the platform-owner role; the last platform owner can't be revoked or suspended.
+- Suspended accounts are logged out on their next request and can't sign in; suspended/archived businesses are blocked for their members (with fallback to another operational business).
+
+**1. Platform dashboard**
+- 8 KPI cards: businesses (active, suspended, expired), users, active/trial/inactive/pending subscriptions, revenue (period and year), new registrations (today, month, year, period), outstanding payments, expiring subscriptions, renewals/cancellations/activations/expirations.
+- 6 Chart.js charts: monthly revenue (net of refunds), active vs expired, registration trend, plan distribution, payment collection by status, growth and cohort retention.
+- Period filters: today, yesterday, last 7 days, this month, last month, this year, custom range. All figures come from database queries; date grouping works on MySQL, MariaDB and SQLite.
+
+**2. Business management**
+- Directory with search (name, ID, phone, e-mail, city, owner name or phone), filters (status, subscription status, plan), sorting and pagination.
+- Register a business for a new or existing owner, with an optional free trial. Edit the business profile.
+- Activate, suspend, reactivate and archive, with a required reason. Each change is written to `business_status_history` and the owner is notified.
+- Ownership transfer: the previous owner is kept as a Worker or removed, and the transfer is audited.
+- Business detail page: members, subscriptions, invoices, payments, status history, subscription events, audit history (paginated), and usage statistics (aggregate counts only).
+- Business types and categories: create, update and delete, with protection for types still in use.
+
+**3. Platform user management**
+- Search and filter by name, phone, e-mail, business role, account status and platform role.
+- User profile: memberships, owned businesses, platform roles, login activity (including failed and blocked attempts), account activity, and administrative actions taken on the account.
+- Suspend and reactivate. Suspension ends sessions immediately when sessions are stored in the database.
+- Grant and revoke platform roles. Granting the platform-owner role is restricted to platform owners.
+- Secure access reset: a one-time link valid for 60 minutes. Only a SHA-256 hash is stored, the holder must confirm the account's phone number, and issuing a new link invalidates older ones.
+- Login tracking (`last_login_at`, `last_login_ip`). Suspicious-activity alerts are raised on lockouts and on a sign-in from a new IP after repeated failed attempts.
+
+**4. Subscription management**
+- Tables: plans, plan prices per billing cycle (TZS), plan features and limits, business subscriptions, invoices, payment transactions, refunds and subscription lifecycle events.
+- Free trials (length and plan configurable), monthly/quarterly/annual cycles, renewals that extend from the current end date, expiry, and grace periods.
+- Upgrades are credited pro-rata for the unused part of the current period. Downgrades are scheduled for the next renewal.
+- Manual approval, suspension and reactivation, cancellation (voids unpaid invoices), extensions, renewal invoices and an auto-renew toggle.
+- Feature restrictions per plan: module gates for sales, purchases, expenses, banking, Wakala, assets and analytics, plus limits on users, products and businesses.
+- Enforcement mode setting (`off` / `warn` / `enforce`): enforce makes an expired or suspended subscription read-only while keeping the billing page available. Businesses with no subscription row are never restricted.
+- `mauzo:subscriptions:process` runs daily via the scheduler. It expires trials, moves subscriptions through grace and expiry, issues renewal invoices and sends one reminder per period.
+- Legacy `subscription_payment` data is kept untouched and readable under Platform → Payments → Legacy records.
+
+**5. Platform payment management**
+- Payment methods: cash, bank transfer, mobile money and gateway. Providers include M-Pesa, Airtel Money, Mixx by Yas, HaloPesa, CRDB, NMB, NBC and other.
+- Every payment gets an internal reference; the provider reference is required for bank and mobile-money payments, and duplicates are rejected. A receipt number is issued on verification.
+- Lifecycle: recorded payments start as **pending**. Verification (requires the `payments.verify` ability and a pending payment) recalculates the invoice; a fully paid invoice activates or renews the subscription. Payments can also be rejected (owner notified), partially or fully refunded (invoice recalculated), and reconciled to an invoice of the same business.
+- Provider-agnostic gateway contract (`PaymentGateway`, `GatewayResult`, `GatewayManager`). The manual driver never confirms a payment on its own. `confirmFromGateway()` accepts only a CONFIRMED result whose amount matches.
+- Audit trail on each payment.
+
+**6. Notifications**
+- Database and e-mail channels, sent synchronously (no queue worker is needed on cPanel). Users can turn each channel on or off per notification type, and the platform has a global mail switch.
+- Notification types: new business registration, subscription activated/renewed, subscription expired / grace started, upcoming renewal, payment received, payment rejected or failed, payment awaiting verification (staff), suspicious activity, business suspended or reactivated, and platform announcements.
+- In-app notification centre with all/unread filters, mark read/unread/all, and click-through links. The header bell shows an unread count, and the template's hard-coded demo panel has been replaced with real notifications.
+- Announcements can be sent to everyone, to business owners only, or to platform staff.
+
+**7. Reports and settings**
+- Six reports, all with filters and CSV export: business registrations, subscription revenue, payment collections, active & expired subscriptions, user growth, and platform audit. CSV files include a UTF-8 BOM, are protected against formula injection, and every export is audited.
+- Settings: branding (name, tagline, primary colour), support contacts and payment instructions, notification settings, subscription rules, and five feature flags: registration open, trial on registration, owner billing portal, owner payment submission and announcements.
+
+**8. User interface**
+- Platform layout built on the existing DashLite theme. The sidebar shows only the sections the user's abilities allow, and includes KPI cards with icons, interactive charts, searchable and paginated tables, a reusable confirmation modal (with an optional required reason) and meaningful empty states.
+- Responsive layout, verified in Chromium at desktop width and on an iPhone 13 viewport with no horizontal overflow.
+- Business-side additions: a billing portal (current plan, limits against usage, plan selection, payment submission, printable invoices), a notification centre and a subscription banner.
+
+### Database migrations (all additive, reversible, idempotent)
+
+| Migration | Adds |
+|---|---|
+| `2026_12_01_000001_create_platform_access_tables` | `platform_user_roles`, `business_status_history`, `access_reset_tokens`; `users.status` (default `Active`), `suspended_at`, `suspension_reason`, `last_login_at`, `last_login_ip` |
+| `2026_12_01_000002_create_subscription_tables` | `subscription_plans`, `subscription_plan_prices`, `subscription_plan_features`, `business_subscriptions`, `subscription_invoices`, `payment_transactions`, `payment_refunds`, `subscription_events` |
+| `2026_12_01_000003_create_platform_communication_tables` | `notifications` (Laravel standard), `notification_preferences`, `platform_announcements`, `platform_settings` |
+
+No existing table or column was removed, renamed or altered. `subscription_payment` is unchanged. Verified on a restored copy of the production schema with `scripts/verify-nondestructive-migration.sh`, which now fingerprints only the pre-existing columns of every legacy table. Result: every legacy value unchanged, and every legacy table definition preserved.
+
+Seeders: `SubscriptionPlanSeeder` adds the Legacy, Basic, Standard and Premium plans. It is idempotent and never overwrites edited prices. `DatabaseSeeder` no longer creates a "Test User".
+
+### Modified files
+
+153 files changed: 121 added, 23 modified, 9 deleted. The full list is in `PHASE_02_REPORT.md` §4. The main changes to existing code:
+- `routes/web.php`: platform, billing, notification and access-reset routes; `subscription` and `plan.feature:*` middleware on tenant groups; legacy `/admin/*` URLs now redirect to the platform.
+- `AuthenticatedSessionController` / `RegisteredUserController`: suspended-account check, login tracking, suspicious-activity alerts, registration flag, free trial, staff notification.
+- `ResolveBusinessContext` / `BusinessContext`: suspended and archived businesses are blocked; platform-user detection uses the platform roles.
+- `EmployeeController`, `ProductController`, `BusinessController`: plan limits.
+- `DashboardController`: platform staff without a business are sent to the platform dashboard.
+- `backend/layout/header|footer.blade.php`: unread badge, Billing / Notifications / Platform admin links, subscription banner, real notification panel.
+- Models `BusinessType`, `BusinessCategory`, `Country`: `$timestamps = false`. These legacy tables have no timestamp columns, so creating or updating rows previously failed.
+- Deleted: the Phase 1 read-only `Admin\UserController` and unreachable placeholder admin views (booking, location, services, analytics, user).
+
+### Test results (2026-11-30)
+
+| Run | Result |
+|---|---|
+| Pest, SQLite in-memory | **271 tests, 933 assertions, all passed** (1 skipped: analytics uses MySQL-only SQL) |
+| Pest, MariaDB 10.11 | **271 tests, 934 assertions, all passed** |
+| Phase 2 platform tests only | 130 tests across 11 files (access, dashboard, businesses, users, subscription lifecycle, payments, enforcement & billing, notifications, reports & settings, page rendering, commands & migrations) |
+| Migration proof on production schema copy | PASS (data and definitions unchanged, additions only) |
+| `route:cache`, `config:cache`, `view:cache` | All succeed |
+| Browser (Chromium + Playwright) on seeded demo data | Login → platform; 6 charts rendered; tabs, confirmation modal and required reason work; no overflow on mobile; owner billing page and notification panel work; no JavaScript errors |
+
+### Phase 1 defect found and fixed during Phase 2
+
+**The test-database guard never ran.** Phase 1 put the guard in `TestCase::beforeRefreshingDatabase()`. The `RefreshDatabase` trait declares the same method, and a trait method takes precedence over a parent-class method, so the trait's empty version replaced the guard. In practice SQLite was always forced by `phpunit.xml`, which hid the problem.
+
+The risk shows up when `php artisan config:cache` has been run, as is normal on a production server. Laravel then ignores the `phpunit.xml` overrides, and the suite would target the `.env` database. During this phase it did: a cached config pointed the tests at the (unavailable) production credentials. On the real server, Phase 1's destructive-command prohibition would still have refused `migrate:fresh`.
+
+The guard now runs in `setUpTraits()`, before `RefreshDatabase`. It refuses to run while the configuration is cached and refuses any database not named `:memory:` or `*_test`. This is covered by `tests/Unit/TestDatabaseGuardTest.php` and was demonstrated against a MariaDB copy (41 tables before and after the refused run).
+
+### Remaining issues
+
+1. **Missing theme images (pre-existing).** `public/backend/images/*` (logos, `users/def.png`) and avatar/mask images referenced by `style.css` are not in the delivered project, so they return 404. They are probably present on the server; copy them into the repository.
+2. **Choose the enforcement mode.** The default is `warn`, so nothing is blocked. Switch to `enforce` only after grandfathering existing businesses and communicating the change.
+3. **Payment gateways.** Only the manual driver exists. An M-Pesa, Airtel or aggregator driver plus a signed webhook route can be added against the interface (see `PaymentGateway` docblock) once API credentials are available.
+4. **E-mail delivery.** Mail uses `MAIL_MAILER`, which is `log` in the delivered `.env`. Configure cPanel SMTP. Most users have no e-mail address, so in-app notifications are the primary channel. SMS is not implemented.
+5. **Phase 1 approvals still open:** AP-01 (access-rights enforcement), AP-03 (stock reversal on delete), AP-04 to AP-06 (column types, charsets, constraints). AP-12 (subscription expiry enforcement) is now implemented behind the enforcement setting.
+6. Notifications are sent synchronously; very large announcement audiences (thousands of users) should move to a queue once a worker or cron-driven `queue:work --stop-when-empty` is available.
+
+### Recommended next steps
+
+1. **Deploy Phase 2:** back up the database, `composer install --no-dev`, `php artisan migrate --force`, `php artisan mauzo:platform-setup` (seeds plans and grandfathers every existing business on the Legacy plan), `php artisan mauzo:platform-owner <phone>`, add the cron entry `* * * * * php artisan schedule:run`, then `php artisan optimize`.
+2. Configure branding, support contacts, payment instructions and trial rules in Platform → Settings, and set real TZS prices under Plans.
+3. Move grandfathered customers onto paid plans, then consider `enforce` mode.
+4. Phase 3 candidates: a mobile-money gateway driver (STK push plus webhook), an access-rights editor (closes AP-01), stock reversal on delete (AP-03), an SMS notification channel, and audited "view as business" support access.

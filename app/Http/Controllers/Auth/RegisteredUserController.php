@@ -23,8 +23,12 @@ class RegisteredUserController extends Controller
     /**
      * Display the registration view.
      */
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (! app(\App\Services\Platform\PlatformSettings::class)->bool('flags.registration_open')) {
+            return redirect()->route('login')->withErrors(['phone' => 'New registrations are currently closed. Please contact support.']);
+        }
+
         return view('auth.register');
     }
 
@@ -39,6 +43,11 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request, BusinessIdGenerator $ids, AuditLogger $audit): RedirectResponse
     {
+        $settings = app(\App\Services\Platform\PlatformSettings::class);
+        if (! $settings->bool('flags.registration_open')) {
+            return redirect()->route('login')->withErrors(['phone' => 'New registrations are currently closed. Please contact support.']);
+        }
+
         $request->validate([
             'username' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'numeric', 'max_digits:20',
@@ -87,6 +96,13 @@ class RegisteredUserController extends Controller
         });
 
         app(BusinessContext::class)->grantMembership($business->businessid, $user, 'Owner', 'owner');
+
+        // Phase 2: free trial + platform notification
+        app(\App\Services\Platform\BusinessAdministration::class)->recordStatus($business, null, 'Active', 'Self-registration', $user);
+        if ($settings->bool('flags.trial_on_registration') && \App\Models\Platform\SubscriptionPlan::exists()) {
+            app(\App\Services\Subscriptions\SubscriptionService::class)->startTrial($business->businessid, $user);
+        }
+        app(\App\Services\Notifications\Notifier::class)->toPlatform('businesses.view', new \App\Notifications\BusinessRegistered($business));
 
         event(new Registered($user));
 

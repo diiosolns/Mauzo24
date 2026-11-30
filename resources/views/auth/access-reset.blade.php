@@ -1,0 +1,34 @@
+@php $brand = app(\App\Services\Platform\PlatformSettings::class); @endphp
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Reset access · {{ $brand->get('branding.platform_name') }}</title>
+    <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
+</head>
+<body class="nk-body">
+<div class="nk-app-root"><div class="nk-main"><div class="nk-wrap align-items-center justify-content-center" style="min-height:100vh">
+    <div class="container p-3" style="max-width:440px">
+        <div class="card"><div class="card-body p-4">
+            <h4 class="mb-1">{{ $brand->get('branding.platform_name') }}</h4>
+            <p class="text-soft">Set a new password</p>
+            @if (! $valid)
+                <div class="alert alert-danger">This link is invalid, has already been used, or has expired. Ask support for a new one{{ $brand->get('support.phone') ? ' ('.$brand->get('support.phone').')' : '' }}.</div>
+                <a href="{{ route('login') }}" class="btn btn-light w-100">Back to sign in</a>
+            @else
+                @if ($errors->any())<div class="alert alert-danger"><ul class="mb-0 ps-3">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+                <p class="small">Account: <strong>{{ $user->name }}</strong></p>
+                <form method="POST" action="{{ route('access-reset.store', $token) }}">
+                    @csrf
+                    <div class="mb-3"><label class="form-label" for="phone">Confirm your phone number</label><input id="phone" name="phone" class="form-control" required autocomplete="username" value="{{ old('phone') }}"></div>
+                    <div class="mb-3"><label class="form-label" for="password">New password</label><input id="password" name="password" type="password" class="form-control" required autocomplete="new-password" minlength="8"></div>
+                    <div class="mb-3"><label class="form-label" for="password_confirmation">Repeat new password</label><input id="password_confirmation" name="password_confirmation" type="password" class="form-control" required autocomplete="new-password"></div>
+                    <button class="btn btn-primary w-100" type="submit">Set password</button>
+                </form>
+            @endif
+        </div></div>
+    </div>
+</div></div></div>
+</body>
+</html>

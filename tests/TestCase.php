@@ -3,7 +3,6 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
@@ -17,21 +16,28 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Called by RefreshDatabase BEFORE migrate:fresh runs.
+     * Runs after the application is created and BEFORE RefreshDatabase executes
+     * migrate:fresh. (A beforeRefreshingDatabase() override does NOT work here:
+     * the RefreshDatabase trait's own empty method takes precedence over a
+     * parent-class method, which silently disabled the original Phase 1 guard.)
      */
-    protected function beforeRefreshingDatabase()
+    protected function setUpTraits()
     {
-        $this->guardAgainstNonTestDatabase();
+        if ($this->app->configurationIsCached()) {
+            throw new RuntimeException('Configuration is cached (bootstrap/cache/config.php), so phpunit.xml cannot override the .env database. Run "php artisan config:clear" before testing.');
+        }
+
+        static::assertSafeTestDatabase((string) $this->app['config']->get('database.connections.'.$this->app['config']->get('database.default').'.database'));
+
+        return parent::setUpTraits();
     }
 
     /**
      * Hard stop if the suite is ever pointed at a non-test database. RefreshDatabase
      * runs migrate:fresh, which would wipe production.
      */
-    private function guardAgainstNonTestDatabase(): void
+    public static function assertSafeTestDatabase(string $name): void
     {
-        $name = (string) DB::connection()->getDatabaseName();
-
         if ($name !== ':memory:' && ! str_ends_with($name, '_test') && ! str_ends_with($name, 'testing')) {
             throw new RuntimeException("Refusing to run tests against database [{$name}]. Use :memory: or a *_test database.");
         }

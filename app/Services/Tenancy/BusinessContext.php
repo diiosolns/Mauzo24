@@ -45,7 +45,8 @@ class BusinessContext
     {
         $user ??= $this->user();
 
-        return $user !== null && in_array($user->role, config('mauzo.platform_admin_roles', ['admin']), true);
+        // Phase 2: platform roles (platform_user_roles) + legacy users.role = admin.
+        return app(\App\Services\Platform\PlatformAccess::class)->isPlatformUser($user);
     }
 
     /**
@@ -208,6 +209,12 @@ class BusinessContext
         if (! $this->canAccess($businessid, $user)) {
             $this->audit->log('business.switch_denied', $user, ['businessid' => $previous], ['businessid' => $businessid], businessid: $previous);
             throw new AuthorizationException('You are not authorised to access this business.');
+        }
+
+        $target = Business::where('businessid', $businessid)->first();
+        if ($target && ! $target->isOperational()) {
+            $this->audit->log('business.switch_denied', $user, ['businessid' => $previous], ['businessid' => $businessid], ['reason' => 'business '.$target->status], businessid: $previous);
+            throw new AuthorizationException("This business is {$target->status}.");
         }
 
         $this->persistActive($user, $businessid);

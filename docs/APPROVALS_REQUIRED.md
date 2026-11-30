@@ -58,5 +58,20 @@ GET switching is kept for the existing header links. Changing the links to small
 ### AP-11 — Untrusted business pointers
 Run `php artisan mauzo:sync-memberships` on production after deploying. Each listed user pointed at a business they neither own nor have rights in — possibly via the old open switch. They are moved back automatically; owners/admin should confirm whether any of them legitimately worked for that business (then add a membership) and review that business's data for tampering.
 
-### AP-12 — Subscription expiry
+### AP-12 — Subscription expiry *(implemented in Phase 2 — decision now = which mode)*
+Implemented as `subscriptions.enforcement` (Platform → Settings): `off`, `warn` (default) or `enforce` (read-only until renewed). Recommended rollout: run `mauzo:platform-setup` (grandfathers every existing business on the Legacy plan, no expiry), migrate customers to paid plans, then choose `enforce`.
+
+Original note:
 `business.expdate` / `users.expdate` are set (registration: +30 days) but never checked. Enforcing them is a commercial decision (grace period, read-only mode, payment flow via `subscription_payment`).
+
+---
+
+## Phase 2 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-13 | High | Default plan prices (TZS) | Seeded prices (Basic 15k/42k/150k, Standard 30k/85k/300k, Premium 60k/170k/600k per month/quarter/year) are placeholders — confirm commercial pricing in Platform → Plans |
+| AP-14 | Medium | Who receives the first platform-owner role | `php artisan mauzo:platform-owner <phone>` must be run once on the server; legacy `users.role = admin` accounts already have it |
+| AP-15 | Medium | Mobile-money gateway integration | Requires provider contracts/API keys (M-Pesa, Airtel, or an aggregator) and a signed webhook endpoint |
+| AP-16 | Low | Restore theme images | `public/backend/images/*` and theme avatar/mask images are missing from the repository (404s); copy them from the server |
+| AP-17 | Low | Outbound e-mail | Configure cPanel SMTP (`MAIL_MAILER=smtp`); delivered `.env` uses the `log` mailer |

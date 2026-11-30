@@ -30,6 +30,21 @@ class ResolveBusinessContext
             abort(403, 'No business is assigned to your account. Please contact the business owner.');
         }
 
+        // Phase 2: suspended / archived businesses cannot be used by their members.
+        if ($business && ! $business->isOperational()) {
+            $alternative = $this->context->accessibleBusinesses()->first(fn ($b) => $b->isOperational());
+            if ($alternative) {
+                $blocked = $business;
+                $business = $this->context->switchTo($alternative->businessid);
+                session()->flash('error', "{$blocked->name} is ".strtolower($blocked->status)." by the platform; you were switched to {$business->name}.");
+            } else {
+                $support = app(\App\Services\Platform\PlatformSettings::class);
+                abort(403, "This business has been {$business->status} by the platform. Contact support"
+                    .($support->get('support.phone') ? ' on '.$support->get('support.phone') : '')
+                    .($support->get('support.email') ? ' / '.$support->get('support.email') : '').'.');
+            }
+        }
+
         View::share('currentBusiness', $business);
 
         return $next($request);

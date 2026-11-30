@@ -42,6 +42,13 @@ class BusinessController extends Controller
     {
         $user = Auth::user();
 
+        // Phase 2: plan limit on businesses per owner (limit of the active business's plan)
+        $gate = app(\App\Services\Subscriptions\FeatureGate::class);
+        $active = $this->context()->id();
+        if ($active && ! $gate->canAdd($active, 'limit.businesses', Business::where('userid', $user->id)->count())) {
+            return redirect()->route('business.index')->with('error', 'Your plan allows '.$gate->limit($active, 'limit.businesses').' business(es). Upgrade to add more.');
+        }
+
         $business = DB::transaction(function () use ($request, $ids, $user) {
             $business = Business::create([
                 'businessid' => BusinessIdGenerator::PLACEHOLDER,
@@ -67,6 +74,11 @@ class BusinessController extends Controller
         });
 
         $this->context()->grantMembership($business->businessid, $user, 'Owner', 'owner');
+        app(\App\Services\Platform\BusinessAdministration::class)->recordStatus($business, null, 'Active', 'Created by owner', $user);
+        if (app(\App\Services\Platform\PlatformSettings::class)->bool('flags.trial_on_registration') && \App\Models\Platform\SubscriptionPlan::exists()) {
+            app(\App\Services\Subscriptions\SubscriptionService::class)->startTrial($business->businessid, $user);
+        }
+        app(\App\Services\Notifications\Notifier::class)->toPlatform('businesses.view', new \App\Notifications\BusinessRegistered($business, 'owner (additional business)'));
         $this->audit->log('business.created', $business, new: $business->only(['businessid', 'name']), businessid: $business->businessid);
 
         return redirect()->route('business.index')->with('success', 'Business added successfully');

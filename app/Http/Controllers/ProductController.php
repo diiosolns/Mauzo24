@@ -105,6 +105,13 @@ class ProductController extends Controller
             'totalprice' => 'required|numeric|min:0',
         ]);
 
+        // Phase 2: plan limit on products per business
+        $gate = app(\App\Services\Subscriptions\FeatureGate::class);
+        $bid = $this->businessId();
+        if (! $gate->canAdd($bid, 'limit.products', Product::where('businessid', $bid)->count())) {
+            return back()->withInput()->with('error', 'Your plan allows '.$gate->limit($bid, 'limit.products').' products. Upgrade the subscription to add more.');
+        }
+
         DB::beginTransaction();
 
         try {

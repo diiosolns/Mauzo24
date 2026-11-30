@@ -1,0 +1,147 @@
+@extends('platform.layouts.app')
+@section('title', 'Platform dashboard')
+@section('subtitle', 'Businesses, subscriptions and revenue across '.app(\App\Services\Platform\PlatformSettings::class)->get('branding.platform_name'))
+@section('actions')
+    @include('platform.partials.period-filter')
+@endsection
+
+@php $tzs = fn ($v) => 'TZS '.number_format((float) $v); @endphp
+
+@section('content')
+<div class="row g-gs mb-4">
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Registered businesses', 'value' => number_format($k['businesses_total']), 'icon' => 'ni-building', 'tone' => 'primary',
+        'sub' => "<span class='text-success'>{$k['businesses_active']} active</span> · <span class='text-danger'>{$k['businesses_suspended']} suspended</span> · {$k['businesses_expired']} expired", 'href' => route('platform.businesses.index')])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Registered users', 'value' => number_format($k['users_total']), 'icon' => 'ni-users', 'tone' => 'info',
+        'sub' => $k['users_suspended'].' suspended', 'href' => route('platform.users.index')])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Active subscriptions', 'value' => number_format($k['subscriptions_active']), 'icon' => 'ni-repeat', 'tone' => 'success',
+        'sub' => "{$k['subscriptions_trial']} on trial · {$k['subscriptions_inactive']} inactive · {$k['subscriptions_pending']} pending", 'href' => route('platform.subscriptions.index')])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Revenue ('.$period->label().')', 'value' => $tzs($k['revenue_period']), 'icon' => 'ni-coins', 'tone' => 'success',
+        'sub' => 'This year: '.$tzs($k['revenue_year']), 'href' => route('platform.reports.show', ['revenue'] + $period->query())])</div>
+
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'New registrations', 'value' => number_format($k['registrations_period']), 'icon' => 'ni-user-add', 'tone' => 'primary',
+        'sub' => "Today {$k['registrations_today']} · Month {$k['registrations_month']} · Year {$k['registrations_year']}"])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Outstanding payments', 'value' => $tzs($k['outstanding_amount']), 'icon' => 'ni-alert-circle', 'tone' => 'warning',
+        'sub' => "{$k['outstanding_invoices']} unpaid invoice(s) · {$k['payments_pending']} payment(s) to verify", 'href' => route('platform.invoices.index', ['status' => 'outstanding'])])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Expiring in '.$k['expiring_days'].' days', 'value' => number_format($k['expiring_count']), 'icon' => 'ni-clock', 'tone' => 'danger',
+        'href' => route('platform.subscriptions.index', ['expiring' => 1])])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Renewals / cancellations', 'value' => $k['renewals_period'].' / '.$k['cancellations_period'], 'icon' => 'ni-swap', 'tone' => 'info',
+        'sub' => "{$k['activations_period']} activations · {$k['expirations_period']} expirations"])</div>
+</div>
+
+<div class="row g-gs mb-4">
+    <div class="col-xl-8">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="title mb-3">Monthly subscription revenue (TZS, net of refunds)</h5>
+            <div class="m24-chart"><canvas id="chartRevenue" aria-label="Monthly revenue chart" role="img"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="title mb-3">Active vs expired subscriptions</h5>
+            @if (array_sum($charts['subscription_status']['data']))
+                <div class="m24-chart"><canvas id="chartStatus" role="img" aria-label="Subscription status chart"></canvas></div>
+            @else
+                @include('platform.partials.empty', ['icon' => 'ni-pie', 'title' => 'No subscriptions yet', 'text' => 'Run php artisan mauzo:platform-setup to grandfather existing businesses.'])
+            @endif
+        </div></div>
+    </div>
+    <div class="col-xl-8">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="title mb-3">Business registrations ({{ $period->label() }})</h5>
+            <div class="m24-chart"><canvas id="chartRegistrations" role="img" aria-label="Registrations chart"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="title mb-3">Plan distribution</h5>
+            @if (array_sum($charts['plans']['data']))
+                <div class="m24-chart"><canvas id="chartPlans" role="img" aria-label="Plan distribution chart"></canvas></div>
+            @else
+                @include('platform.partials.empty', ['icon' => 'ni-package', 'title' => 'No active plans yet'])
+            @endif
+        </div></div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="title mb-3">Payment collection (TZS by status)</h5>
+            <div class="m24-chart"><canvas id="chartCollection" role="img" aria-label="Payment collection chart"></canvas></div>
+        </div></div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card h-100"><div class="card-body">
+            <h5 class="title mb-1">Business growth &amp; retention</h5>
+            <p class="small text-soft mb-2">Retention = share of each month's new businesses that still hold an active/trial/grace subscription.</p>
+            <div class="m24-chart"><canvas id="chartGrowth" role="img" aria-label="Growth and retention chart"></canvas></div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-gs">
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-header"><h6 class="mb-0">Payments awaiting verification</h6></div>
+            @forelse ($pendingPayments as $p)
+                <a href="{{ route('platform.payments.show', $p) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
+                    <span><span class="fw-medium">{{ $p->business?->name ?? $p->businessid }}</span><br><span class="small text-soft">{{ $p->reference }} · {{ $p->provider_reference }}</span></span>
+                    <span class="fw-bold">{{ $tzs($p->amount) }}</span>
+                </a>
+            @empty
+                @include('platform.partials.empty', ['icon' => 'ni-check-circle', 'title' => 'All payments verified'])
+            @endforelse
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-header"><h6 class="mb-0">Expiring within 30 days</h6></div>
+            @forelse ($expiring as $s)
+                <a href="{{ route('platform.subscriptions.show', $s) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
+                    <span><span class="fw-medium">{{ $s->business?->name ?? $s->businessid }}</span><br><span class="small text-soft">{{ $s->plan?->name }} · @include('platform.partials.status', ['status' => $s->status])</span></span>
+                    <span class="small">{{ $s->ends_at?->format('d M Y') }}</span>
+                </a>
+            @empty
+                @include('platform.partials.empty', ['icon' => 'ni-calendar-check', 'title' => 'Nothing expiring soon'])
+            @endforelse
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100"><div class="card-header"><h6 class="mb-0">Newest businesses</h6></div>
+            @forelse ($recentBusinesses as $b)
+                <a href="{{ route('platform.businesses.show', $b) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
+                    <span><span class="fw-medium">{{ $b->name }}</span><br><span class="small text-soft">{{ $b->businessid }} · {{ $b->owner?->name }}</span></span>
+                    <span class="small">{{ $b->created_at?->diffForHumans() ?? '—' }}</span>
+                </a>
+            @empty
+                @include('platform.partials.empty', ['icon' => 'ni-building', 'title' => 'No businesses yet'])
+            @endforelse
+        </div>
+    </div>
+</div>
+<p class="small text-soft mt-3">Legacy subscription payments recorded before billing (marked paid): {{ $tzs($k['legacy_paid_total']) }} — see Payments → Legacy records.</p>
+@endsection
+
+@push('scripts')
+<script>
+(function () {
+    var c = @json($charts);
+    var primary = getComputedStyle(document.documentElement).getPropertyValue('--m24-primary').trim() || '#5f38f9';
+    var palette = [primary, '#1ee0ac', '#09c2de', '#f4bd0e', '#e85347', '#816bff', '#8091a7'];
+    var money = function (v) { return 'TZS ' + Number(v).toLocaleString(); };
+    var base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom' } } };
+
+    m24Chart('chartRevenue', { type: 'bar', data: { labels: c.revenue.labels, datasets: [{ label: 'Net revenue', data: c.revenue.data, backgroundColor: primary, borderRadius: 4 }] },
+        options: Object.assign({}, base, { plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (x) { return money(x.raw); } } } }, scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return Number(v).toLocaleString(); } } } } }) });
+    m24Chart('chartStatus', { type: 'doughnut', data: { labels: c.subscription_status.labels, datasets: [{ data: c.subscription_status.data, backgroundColor: ['#1ee0ac', '#09c2de', '#f4bd0e', '#e85347', '#8091a7'] }] }, options: base });
+    m24Chart('chartRegistrations', { type: 'line', data: { labels: c.registrations.labels, datasets: [{ label: 'New businesses', data: c.registrations.data, borderColor: primary, backgroundColor: 'rgba(95,56,249,.12)', fill: true, cubicInterpolationMode: 'monotone' }] },
+        options: Object.assign({}, base, { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }) });
+    m24Chart('chartPlans', { type: 'doughnut', data: { labels: c.plans.labels, datasets: [{ data: c.plans.data, backgroundColor: palette }] }, options: base });
+    m24Chart('chartCollection', { type: 'bar', data: { labels: c.collection.labels, datasets: [
+        { label: 'Verified', data: c.collection.verified, backgroundColor: '#1ee0ac' },
+        { label: 'Pending', data: c.collection.pending, backgroundColor: '#f4bd0e' },
+        { label: 'Rejected / failed', data: c.collection.rejected, backgroundColor: '#e85347' } ] },
+        options: Object.assign({}, base, { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }) });
+    m24Chart('chartGrowth', { type: 'bar', data: { labels: c.growth.labels, datasets: [
+        { type: 'bar', label: 'New businesses', data: c.growth.new, backgroundColor: primary, yAxisID: 'y' },
+        { type: 'line', label: 'Total businesses', data: c.growth.cumulative, borderColor: '#09c2de', yAxisID: 'y', tension: .3 },
+        { type: 'line', label: 'Retention %', data: c.growth.retention, borderColor: '#1ee0ac', yAxisID: 'y1', spanGaps: true, tension: .3 } ] },
+        options: Object.assign({}, base, { scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false } } } }) });
+})();
+</script>
+@endpush

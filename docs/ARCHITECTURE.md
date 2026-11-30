@@ -159,3 +159,17 @@ Events: `auth.login`, `auth.login_failed`, `auth.lockout`, `auth.logout`, `auth.
 |---|---|---|
 | `php artisan mauzo:sync-memberships` | inserts into `business_user` only | re-run backfill; list untrusted pointers |
 | `php artisan mauzo:audit-data [--json]` | read-only | orphans, cross-tenant references, vocabularies, unparseable money/dates |
+
+## 9. Platform administration (Phase 2)
+
+Platform (SaaS-owner) functions live under `/platform` and are completely separate from tenant routes:
+
+* **Access:** `PlatformAccess` resolves platform roles (`platform_user_roles` + legacy `users.role = admin`) to abilities from `config/platform.php`. Middleware `platform[:ability]` guards every route; Gates `platform.<ability>` drive the views. Platform roles never grant tenant data access.
+* **Subscriptions:** `SubscriptionService` owns the lifecycle state machine; `InvoiceService` numbers and recalculates invoices; `PaymentService` is the only path that can mark money as received (verification, gateway confirmation with amount match, refunds, reconciliation); `FeatureGate` answers plan features/limits; middleware `subscription` (enforcement mode) and `plan.feature:<key>` apply them to tenant routes.
+* **Gateways:** `Payments\Contracts\PaymentGateway` + `GatewayManager` (config `platform.gateways`). Drivers must only report `CONFIRMED` on authoritative provider confirmation.
+* **Notifications:** `app/Notifications/*` extend `PlatformNotification` (database + mail, per-user preferences, global mail switch); `Notifier` decides recipients. Synchronous delivery (cPanel-friendly).
+* **Metrics/reports:** `PlatformMetrics` and `PlatformReports` query the database directly; `Support\Platform\DateBucket` keeps date grouping portable (MySQL/MariaDB/SQLite).
+* **Settings:** `PlatformSettings` (table `platform_settings`, typed defaults in `config/platform.php`).
+* **Lifecycle job:** `mauzo:subscriptions:process`, scheduled daily via `routes/console.php`.
+
+Details: `docs/DEVELOPMENT_PROGRESS.md`, `docs/PHASE_02_REPORT.md`.

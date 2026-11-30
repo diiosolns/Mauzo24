@@ -96,12 +96,14 @@ test('platform admin area is closed to business users', function () {
     [$owner] = ownerWithBusiness();
 
     $this->actingAs($owner)->get(route('admin.users.index'))->assertForbidden();
+    $this->actingAs($owner)->get(route('platform.dashboard'))->assertForbidden();
 });
 
 test('platform admins get the admin area but no implicit tenant access', function () {
     [, $biz] = ownerWithBusiness();
     $admin = User::factory()->create(['role' => 'admin', 'businessid' => 'MB000000']);
 
-    $this->actingAs($admin)->get(route('admin.users.index'))->assertOk();
+    $this->actingAs($admin)->get(route('admin.users.index'))->assertRedirect('/platform/users'); // Phase 2
+    $this->actingAs($admin)->get(route('platform.users.index'))->assertOk();
     $this->actingAs($admin)->get(route('dashboard.switch', $biz->businessid))->assertForbidden();
 });

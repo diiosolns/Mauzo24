@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class BusinessType extends Model
 {
+    // Legacy table has no created_at/updated_at columns.
+    public $timestamps = false;
+
     protected $table = 'business_type';
 
     protected $fillable = [

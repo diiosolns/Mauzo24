@@ -16,7 +16,13 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
             'business.manager' => \App\Http\Middleware\EnsureBusinessManager::class,
             'module' => \App\Http\Middleware\CheckModuleAccess::class,
+            // Phase 2
+            'platform' => \App\Http\Middleware\EnsurePlatformAccess::class,
+            'subscription' => \App\Http\Middleware\EnsureSubscriptionAllows::class,
+            'plan.feature' => \App\Http\Middleware\EnsurePlanFeature::class,
         ]);
+        // Suspended accounts are logged out on their next request.
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnsureAccountActive::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

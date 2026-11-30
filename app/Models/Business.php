@@ -13,6 +13,31 @@ class Business extends Model
         return \Database\Factories\BusinessFactory::new();
     }
 
+    public function subscriptions()
+    {
+        return $this->hasMany(\App\Models\Platform\BusinessSubscription::class, 'businessid', 'businessid');
+    }
+
+    public function statusHistory()
+    {
+        return $this->hasMany(\App\Models\Platform\BusinessStatusHistory::class, 'businessid', 'businessid');
+    }
+
+    public const STATUS_ACTIVE = 'Active';
+    public const STATUS_SUSPENDED = 'Suspended';
+    public const STATUS_ARCHIVED = 'Archived';
+
+    /** Suspended / archived businesses cannot be used by their members. */
+    public function isOperational(): bool
+    {
+        return ! in_array($this->status, [self::STATUS_SUSPENDED, self::STATUS_ARCHIVED], true);
+    }
+
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'userid', 'id');
+    }
+
     public function memberships()
     {
         return $this->hasMany(BusinessMembership::class, 'businessid', 'businessid');

@@ -2,7 +2,7 @@
 
 Multi-business management system (sales, purchases, stock, expenses, banking, Wakala mobile-money agency, assets) — Laravel 11 + MariaDB.
 
-## Phase 1 documentation
+## Documentation
 
 | Document | Contents |
 |---|---|
@@ -12,7 +12,20 @@ Multi-business management system (sales, purchases, stock, expenses, banking, Wa
 | [docs/DATABASE_COMPATIBILITY.md](docs/DATABASE_COMPATIBILITY.md) | Reference dump vs migrations, legacy types/values, compatibility services |
 | [docs/MODULE_INVENTORY.md](docs/MODULE_INVENTORY.md) | Module inventory & missing-feature matrix |
 | [docs/APPROVALS_REQUIRED.md](docs/APPROVALS_REQUIRED.md) | Changes awaiting a decision |
-| [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Test suite & verification results |
+| [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Test suite & verification results (Phase 1) |
+| [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) | Progress across phases, remaining issues, next steps |
+| [docs/PHASE_02_REPORT.md](docs/PHASE_02_REPORT.md) | Phase 2 platform administration: capabilities, roles, test report |
+
+## Platform administration (Phase 2) — first-time setup
+
+```bash
+php artisan migrate --force
+php artisan mauzo:platform-setup            # seed plans; grandfather existing businesses (idempotent)
+php artisan mauzo:platform-owner 0712xxxxxx # grant the platform-owner role to an existing user
+```
+
+cPanel cron (one line): `* * * * * cd /home/<account>/<app> && php artisan schedule:run >> /dev/null 2>&1`
+Platform URL: `/platform`.
 
 ## Development
 

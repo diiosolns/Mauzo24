@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use App\Models\Platform\BusinessSubscription;
+use App\Services\Platform\PlatformSettings;
+use App\Services\Subscriptions\FeatureGate;
+use App\Services\Tenancy\BusinessContext;
+use Closure;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\View;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Subscription state enforcement for tenant routes (runs after `business`).
+ *
+ * Setting subscriptions.enforcement:
+ *   off     – no effect
+ *   warn    – banner only (default; nothing is blocked)
+ *   enforce – expired / suspended subscriptions become READ-ONLY: GET pages
+ *             still work, any write redirects to the billing page.
+ * Businesses without a subscription row are treated as legacy (unrestricted).
+ */
+class EnsureSubscriptionAllows
+{
+    public function __construct(
+        private BusinessContext $context,
+        private FeatureGate $features,
+        private PlatformSettings $settings,
+    ) {}
+
+    public function handle(Request $request, Closure $next): Response
+    {
+        $businessid = $this->context->id();
+        $sub = $businessid ? $this->features->subscription($businessid) : null;
+        $mode = $this->settings->get('subscriptions.enforcement', 'warn');
+        View::share('subscriptionNotice', null); // shared view data outlives a request in long-running processes
+
+        if ($sub && $mode !== 'off') {
+            View::share('subscriptionNotice', $this->notice($sub, $mode));
+
+            if ($mode === 'enforce' && ! $sub->isUsable() && ! $request->isMethodSafe()) {
+                $target = $this->context->canManage() ? route('billing.index') : route('dashboard');
+
+                return redirect($target)->with('error',
+                    'Your subscription is '.$sub->status.'. The account is read-only until the subscription is renewed.');
+            }
+        }
+
+        return $next($request);
+    }
+
+    private function notice(BusinessSubscription $sub, string $mode): ?array
+    {
+        $days = $sub->daysRemaining();
+
+        return match (true) {
+            $sub->status === BusinessSubscription::TRIAL && $days !== null && $days <= 7 => ['level' => 'info', 'text' => "Free trial: {$days} day(s) left."],
+            $sub->status === BusinessSubscription::GRACE => ['level' => 'warning', 'text' => "Subscription ended — grace period: {$days} day(s) left to pay."],
+            $sub->status === BusinessSubscription::EXPIRED => ['level' => 'danger', 'text' => 'Subscription expired.'.($mode === 'enforce' ? ' Account is read-only.' : ' Please renew.')],
+            $sub->status === BusinessSubscription::SUSPENDED => ['level' => 'danger', 'text' => 'Subscription suspended by the platform.'.($mode === 'enforce' ? ' Account is read-only.' : '')],
+            default => null,
+        };
+    }
+}

@@ -17,9 +17,17 @@ H="${DB_HOST:-127.0.0.1}"; U="${DB_USERNAME:-root}"; P="${DB_PASSWORD:-}"
 MYSQL=(mysql -h"$H" -u"$U"); [ -n "$P" ] && MYSQL+=(-p"$P")
 DUMP=(mysqldump -h"$H" -u"$U" --no-data --skip-dump-date); [ -n "$P" ] && DUMP+=(-p"$P")
 TMP="$(mktemp -d)"
-LEGACY_TABLES=$("${MYSQL[@]}" -N "$DB" -e "SHOW TABLES" | grep -vE '^(business_user|audit_logs|migrations)$' | tr '\n' ' ')
+LEGACY_TABLES=$("${MYSQL[@]}" -N "$DB" -e "SHOW TABLES" | grep -vE '^(business_user|audit_logs|migrations|platform_user_roles|business_status_history|access_reset_tokens|subscription_plans|subscription_plan_prices|subscription_plan_features|business_subscriptions|subscription_invoices|payment_transactions|payment_refunds|subscription_events|notifications|notification_preferences|platform_announcements|platform_settings)$' | tr '\n' ' ')
 
-checksum() { "${MYSQL[@]}" -N "$DB" -e "CHECKSUM TABLE $(echo $LEGACY_TABLES | sed 's/ /, /g')"; }
+# Fingerprint of every PRE-EXISTING column's data (new columns added by migrations are excluded),
+# so the check proves that no existing value changed, even when columns are appended to a table.
+declare -A COLS
+for t in $LEGACY_TABLES; do
+  COLS[$t]=$("${MYSQL[@]}" -N "$DB" -e "SELECT GROUP_CONCAT(CONCAT('COALESCE(CAST(\`',COLUMN_NAME,'\` AS CHAR),''<NULL>'')') ORDER BY ORDINAL_POSITION SEPARATOR ',') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='$DB' AND TABLE_NAME='$t'")
+done
+checksum() { for t in $LEGACY_TABLES; do
+    echo "$t $("${MYSQL[@]}" -N "$DB" -e "SELECT COUNT(*), COALESCE(SUM(CRC32(CONCAT_WS(CHAR(31), ${COLS[$t]}))),0), COALESCE(BIT_XOR(CRC32(CONCAT_WS(CHAR(31), ${COLS[$t]}))),0) FROM \`$t\`")"
+  done; }
 
 snapshot() { for t in $LEGACY_TABLES; do
     "${MYSQL[@]}" -N "$DB" -e "SHOW CREATE TABLE \`$t\`" | cut -f2- | sed 's/\\n/\n/g' | sed -E 's/ AUTO_INCREMENT=[0-9]+//; s/,$//' > "$1/$t.sql"
@@ -35,7 +43,7 @@ snapshot "$TMP/after"
 checksum > "$TMP/data_after.txt"
 
 if diff -q "$TMP/data_before.txt" "$TMP/data_after.txt" >/dev/null; then
-  echo "OK: legacy table data unchanged (CHECKSUM TABLE on every legacy table)"
+  echo "OK: data in every pre-existing column of every legacy table is unchanged (row count + CRC32 sum/xor per table)"
 else
   echo "FAIL: legacy data changed"; diff "$TMP/data_before.txt" "$TMP/data_after.txt"; exit 1
 fi

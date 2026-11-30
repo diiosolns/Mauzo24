@@ -39,6 +39,10 @@ class DashboardController extends Controller
     //
     public function index()
     {
+        if ($redirect = $this->platformRedirect()) {
+            return $redirect;
+        }
+
         //Get business details
         $business = session('business');
         $period = "Current month";
@@ -312,6 +316,10 @@ class DashboardController extends Controller
      */
     public function dash2()
     {
+        if ($redirect = $this->platformRedirect()) {
+            return $redirect;
+        }
+
         //Get business details
         $business = session('business');
         $period = "Current month";
@@ -483,6 +491,10 @@ class DashboardController extends Controller
      */
     public function filter(Request $request)
     {
+        if ($redirect = $this->platformRedirect()) {
+            return $redirect;
+        }
+
         $role = $this->dashboardRole();
          // Get the logged-in user's businessid
         $businessId = $this->dashboardBusinessId();
@@ -852,6 +864,10 @@ class DashboardController extends Controller
      */
     public function filter2(Request $request)
     {
+        if ($redirect = $this->platformRedirect()) {
+            return $redirect;
+        }
+
         //Get business details
         $business = session('business');
         
@@ -1062,7 +1078,7 @@ class DashboardController extends Controller
     private function dashboardRole(): ?string
     {
         $user = Auth::user();
-        if ($this->context()->isPlatformAdmin($user)) {
+        if ($this->context()->isPlatformAdmin($user) && ! $this->context()->id()) {
             return 'admin';
         }
 
@@ -1077,5 +1093,16 @@ class DashboardController extends Controller
         }
 
         return $this->businessId();
+    }
+
+    /**
+     * Phase 2: platform staff without a business of their own use the platform
+     * dashboard (the old backend.admin template only showed placeholder data).
+     */
+    private function platformRedirect()
+    {
+        return $this->context()->isPlatformAdmin() && ! $this->context()->id()
+            ? redirect()->route('platform.dashboard')
+            : null;
     }
 }

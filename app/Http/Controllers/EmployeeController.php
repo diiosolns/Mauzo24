@@ -63,6 +63,13 @@ class EmployeeController extends Controller
         $businessid = $this->businessId();
         $owner = Auth::user();
 
+        // Phase 2: plan limit on users per business
+        $members = \App\Models\BusinessMembership::where('businessid', $businessid)->where('status', 'Active')->count();
+        if (! app(\App\Services\Subscriptions\FeatureGate::class)->canAdd($businessid, 'limit.users', $members)) {
+            return back()->withInput()->with('error', 'Your plan allows '.app(\App\Services\Subscriptions\FeatureGate::class)->limit($businessid, 'limit.users')
+                .' user(s). Upgrade the subscription to add more employees.');
+        }
+
         $employee = DB::transaction(function () use ($request, $businessid, $owner) {
             $employee = Employee::create([
                 'businessid' => $businessid,

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AccessRightController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AssetController;
 use App\Http\Controllers\BankInfoController;
 use App\Http\Controllers\BankTransController;
@@ -59,13 +58,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile/{id}/delete', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'business'])->group(function () {
+Route::middleware(['auth', 'business', 'subscription'])->group(function () {
 
     // Dashboard & business switching
     Route::middleware('module:dashboard,1')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::post('/dashboard/filter', [DashboardController::class, 'filter'])->name('dashboard.filter');
-        Route::get('/analytics/{year?}', [DashboardController::class, 'analytics'])->whereNumber('year')->name('dashboard.analytics');
+        Route::get('/analytics/{year?}', [DashboardController::class, 'analytics'])->whereNumber('year')->middleware('plan.feature:module.analytics')->name('dashboard.analytics');
         Route::get('/dash2', [DashboardController::class, 'dash2'])->name('dashboard.dash2');
         Route::post('/dash2/filter', [DashboardController::class, 'filter2'])->name('dashboard.filter2');
     });
@@ -74,7 +73,7 @@ Route::middleware(['auth', 'business'])->group(function () {
         ->middleware('throttle:30,1')->name('dashboard.switch');
 
     // Transactions (sales + purchases ledger)
-    Route::middleware('module:sales')->group(function () {
+    Route::middleware(['module:sales', 'plan.feature:module.sales'])->group(function () {
         Route::get('/transaction', [TransactionController::class, 'index_transactions'])->name('transaction.index');
         Route::get('/transaction/scan', [TransactionController::class, 'scan'])->name('transaction.scan');
         Route::post('/transaction/scan/store', [TransactionController::class, 'scan_store'])->name('transaction.scan_store');
@@ -91,7 +90,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     // Sales
-    Route::middleware('module:sales')->group(function () {
+    Route::middleware(['module:sales', 'plan.feature:module.sales'])->group(function () {
         Route::get('/sales', [TransactionController::class, 'index'])->name('sales.index');
         Route::get('/sales/add', [TransactionController::class, 'create'])->name('sales.add');
         Route::post('/sales/store', [TransactionController::class, 'store'])->name('sales.store');
@@ -104,7 +103,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     // Purchases (stock in)
-    Route::middleware('module:store')->group(function () {
+    Route::middleware(['module:store', 'plan.feature:module.purchases'])->group(function () {
         Route::get('/purchases', [PurchaseController::class, 'index'])->name('purchases.index');
         Route::get('/purchases/add', [PurchaseController::class, 'create'])->name('purchases.add');
         Route::post('/purchases/store', [PurchaseController::class, 'store'])->name('purchases.store');
@@ -117,7 +116,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     // Expenses
-    Route::middleware('module:expenses')->group(function () {
+    Route::middleware(['module:expenses', 'plan.feature:module.expenses'])->group(function () {
         Route::get('/expense', [ExpenseController::class, 'index'])->name('expense.index');
         Route::get('/expense/add', [ExpenseController::class, 'create'])->name('expense.add');
         Route::post('/expense/store', [ExpenseController::class, 'store'])->name('expense.store');
@@ -160,7 +159,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     // Banking
-    Route::middleware('module:banking')->group(function () {
+    Route::middleware(['module:banking', 'plan.feature:module.banking'])->group(function () {
         Route::get('/banking', [BankTransController::class, 'index'])->name('banking.index');
         Route::post('/banking-transaction', [BankTransController::class, 'store'])->name('banking.transaction.add');
         Route::post('/banking-info', [BankInfoController::class, 'store'])->name('banking.info.add');
@@ -172,7 +171,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     // Wakala (mobile-money agency)
-    Route::middleware('module:wakala')->group(function () {
+    Route::middleware(['module:wakala', 'plan.feature:module.wakala'])->group(function () {
         Route::get('/wakala', [WakalaTransController::class, 'index'])->name('wakala.transactions');
         Route::post('/wakala-transaction', [WakalaTransController::class, 'store'])->name('wakala.transaction.add');
         Route::post('/wakala-info', [WakalaInfoController::class, 'store'])->name('wakala.info.add');
@@ -185,7 +184,7 @@ Route::middleware(['auth', 'business'])->group(function () {
     });
 
     // Assets
-    Route::middleware('module:assets')->group(function () {
+    Route::middleware(['module:assets', 'plan.feature:module.assets'])->group(function () {
         Route::get('/asset', [AssetController::class, 'index'])->name('asset.index');
         Route::post('/asset', [AssetController::class, 'store'])->name('asset.add');
         Route::delete('/asset/{id}', [AssetController::class, 'destroy'])->name('asset.destroy');
@@ -218,26 +217,157 @@ Route::middleware(['auth', 'business'])->group(function () {
         Route::put('/employee/{id}/update', [EmployeeController::class, 'update'])->name('employee.update');
         Route::delete('/employee/{id}/delete', [EmployeeController::class, 'destroy'])->name('employee.destroy');
 
+        // Phase 2: owner billing portal
+        Route::get('/billing', [\App\Http\Controllers\BillingController::class, 'index'])->name('billing.index');
+        Route::post('/billing/plan', [\App\Http\Controllers\BillingController::class, 'requestPlan'])->name('billing.request');
+        Route::post('/billing/payments', [\App\Http\Controllers\BillingController::class, 'submitPayment'])->middleware('throttle:10,1')->name('billing.payments.store');
+        Route::get('/billing/invoices/{invoice}', [\App\Http\Controllers\BillingController::class, 'invoice'])->name('billing.invoice');
+
         // Previously registered OUTSIDE the auth middleware.
         Route::get('/access-rights/create/{userid}', [AccessRightController::class, 'create'])->name('access-rights.create');
         Route::get('/access-rights/edit/{id}', [AccessRightController::class, 'edit'])->name('access-rights.edit');
     });
 });
 
-// Platform administration (role 'admin'); no implicit tenant access.
-Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
-    Route::get('dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
-    Route::get('analytics', [DashboardController::class, 'index'])->name('admin.analytics');
+/*
+|--------------------------------------------------------------------------
+| Account-level routes (any signed-in user)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/preferences', [\App\Http\Controllers\NotificationController::class, 'preferences'])->name('notifications.preferences');
+    Route::put('/notifications/preferences', [\App\Http\Controllers\NotificationController::class, 'updatePreferences'])->name('notifications.preferences.update');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::get('/notifications/{id}/open', [\App\Http\Controllers\NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifications/{id}/unread', [\App\Http\Controllers\NotificationController::class, 'markUnread'])->name('notifications.unread');
+});
 
-    Route::get('users', [UserController::class, 'index'])->name('admin.users.index');
-    Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->name('admin.users.profile');
-    Route::get('users-edit/{user}', [UserController::class, 'edit'])->name('admin.users.edit');
-    Route::post('users', [UserController::class, 'store'])->name('admin.users.store');
-    Route::put('users/{user}', [UserController::class, 'update'])->name('admin.users.update');
-    Route::delete('users/{user}', [UserController::class, 'delete'])->name('admin.users.delete');
+// One-time access reset links issued by platform support (token = 48 random chars; only its hash is stored).
+Route::get('/access-reset/{token}', [\App\Http\Controllers\Auth\AccessResetController::class, 'show'])->middleware('throttle:20,1')->name('access-reset.show');
+Route::post('/access-reset/{token}', [\App\Http\Controllers\Auth\AccessResetController::class, 'store'])->middleware('throttle:6,1')->name('access-reset.store');
 
-    Route::get('/payment-admin-track/{id}', [UserController::class, 'notAvailable'])->name('admin.payment');
-    Route::get('/payment-admin-history/{id}', [UserController::class, 'notAvailable'])->name('admin.payment.subscriptions');
+/*
+|--------------------------------------------------------------------------
+| Platform administration (Phase 2)
+|--------------------------------------------------------------------------
+| Requires a platform role (platform_user_roles, or legacy users.role=admin).
+| Every route additionally checks a specific ability (config/platform.php).
+| Business owners and workers always receive 403. Platform roles grant no
+| access to any business's transactional data.
+*/
+Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\Platform\DashboardController::class, 'index'])->name('dashboard');
+
+    // Businesses
+    Route::middleware('platform:businesses.view')->group(function () {
+        Route::get('businesses', [\App\Http\Controllers\Platform\BusinessController::class, 'index'])->name('businesses.index');
+        Route::get('businesses/{business}', [\App\Http\Controllers\Platform\BusinessController::class, 'show'])->whereNumber('business')->name('businesses.show');
+    });
+    Route::middleware('platform:businesses.manage')->group(function () {
+        Route::get('businesses/create', [\App\Http\Controllers\Platform\BusinessController::class, 'create'])->name('businesses.create');
+        Route::post('businesses', [\App\Http\Controllers\Platform\BusinessController::class, 'store'])->name('businesses.store');
+        Route::get('businesses/{business}/edit', [\App\Http\Controllers\Platform\BusinessController::class, 'edit'])->name('businesses.edit');
+        Route::put('businesses/{business}', [\App\Http\Controllers\Platform\BusinessController::class, 'update'])->name('businesses.update');
+        Route::post('businesses/{business}/status', [\App\Http\Controllers\Platform\BusinessController::class, 'status'])->name('businesses.status');
+        Route::post('businesses/{business}/transfer', [\App\Http\Controllers\Platform\BusinessController::class, 'transfer'])->name('businesses.transfer');
+    });
+
+    // Business categories & types
+    Route::middleware('platform:catalog.manage')->prefix('catalog')->name('catalog.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Platform\CatalogController::class, 'index'])->name('index');
+        Route::post('types', [\App\Http\Controllers\Platform\CatalogController::class, 'storeType'])->name('types.store');
+        Route::put('types/{type}', [\App\Http\Controllers\Platform\CatalogController::class, 'updateType'])->name('types.update');
+        Route::delete('types/{type}', [\App\Http\Controllers\Platform\CatalogController::class, 'destroyType'])->name('types.destroy');
+        Route::post('categories', [\App\Http\Controllers\Platform\CatalogController::class, 'storeCategory'])->name('categories.store');
+        Route::put('categories/{category}', [\App\Http\Controllers\Platform\CatalogController::class, 'updateCategory'])->name('categories.update');
+        Route::delete('categories/{category}', [\App\Http\Controllers\Platform\CatalogController::class, 'destroyCategory'])->name('categories.destroy');
+    });
+
+    // Users
+    Route::middleware('platform:users.view')->group(function () {
+        Route::get('users', [\App\Http\Controllers\Platform\UserController::class, 'index'])->name('users.index');
+        Route::get('users/{user}', [\App\Http\Controllers\Platform\UserController::class, 'show'])->name('users.show');
+    });
+    Route::post('users/{user}/suspend', [\App\Http\Controllers\Platform\UserController::class, 'suspend'])->middleware('platform:users.manage')->name('users.suspend');
+    Route::post('users/{user}/reactivate', [\App\Http\Controllers\Platform\UserController::class, 'reactivate'])->middleware('platform:users.manage')->name('users.reactivate');
+    Route::post('users/{user}/roles', [\App\Http\Controllers\Platform\UserController::class, 'grantRole'])->middleware('platform:roles.manage')->name('users.roles.grant');
+    Route::delete('users/{user}/roles/{role}', [\App\Http\Controllers\Platform\UserController::class, 'revokeRole'])->middleware('platform:roles.manage')->name('users.roles.revoke');
+    Route::post('users/{user}/reset-access', [\App\Http\Controllers\Platform\UserController::class, 'resetAccess'])->middleware(['platform:users.reset_access', 'throttle:20,1'])->name('users.reset-access');
+
+    // Plans
+    Route::middleware('platform:plans.manage')->group(function () {
+        Route::get('plans', [\App\Http\Controllers\Platform\PlanController::class, 'index'])->name('plans.index');
+        Route::get('plans/create', [\App\Http\Controllers\Platform\PlanController::class, 'create'])->name('plans.create');
+        Route::post('plans', [\App\Http\Controllers\Platform\PlanController::class, 'store'])->name('plans.store');
+        Route::get('plans/{plan}/edit', [\App\Http\Controllers\Platform\PlanController::class, 'edit'])->name('plans.edit');
+        Route::put('plans/{plan}', [\App\Http\Controllers\Platform\PlanController::class, 'update'])->name('plans.update');
+    });
+
+    // Subscriptions & invoices
+    Route::middleware('platform:subscriptions.view')->group(function () {
+        Route::get('subscriptions', [\App\Http\Controllers\Platform\SubscriptionController::class, 'index'])->name('subscriptions.index');
+        Route::get('subscriptions/{subscription}', [\App\Http\Controllers\Platform\SubscriptionController::class, 'show'])->name('subscriptions.show');
+        Route::get('invoices', [\App\Http\Controllers\Platform\InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('invoices/{invoice}', [\App\Http\Controllers\Platform\InvoiceController::class, 'show'])->name('invoices.show');
+    });
+    Route::middleware('platform:subscriptions.manage')->group(function () {
+        Route::post('subscriptions', [\App\Http\Controllers\Platform\SubscriptionController::class, 'store'])->name('subscriptions.store');
+        Route::post('subscriptions/trial', [\App\Http\Controllers\Platform\SubscriptionController::class, 'trial'])->name('subscriptions.trial');
+        Route::post('subscriptions/{subscription}/approve', [\App\Http\Controllers\Platform\SubscriptionController::class, 'approve'])->name('subscriptions.approve');
+        Route::post('subscriptions/{subscription}/suspend', [\App\Http\Controllers\Platform\SubscriptionController::class, 'suspend'])->name('subscriptions.suspend');
+        Route::post('subscriptions/{subscription}/reactivate', [\App\Http\Controllers\Platform\SubscriptionController::class, 'reactivate'])->name('subscriptions.reactivate');
+        Route::post('subscriptions/{subscription}/cancel', [\App\Http\Controllers\Platform\SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
+        Route::post('subscriptions/{subscription}/extend', [\App\Http\Controllers\Platform\SubscriptionController::class, 'extend'])->name('subscriptions.extend');
+        Route::post('subscriptions/{subscription}/renewal-invoice', [\App\Http\Controllers\Platform\SubscriptionController::class, 'renewalInvoice'])->name('subscriptions.renewal-invoice');
+        Route::post('subscriptions/{subscription}/auto-renew', [\App\Http\Controllers\Platform\SubscriptionController::class, 'autoRenew'])->name('subscriptions.auto-renew');
+        Route::post('invoices', [\App\Http\Controllers\Platform\InvoiceController::class, 'store'])->name('invoices.store');
+        Route::post('invoices/{invoice}/void', [\App\Http\Controllers\Platform\InvoiceController::class, 'void'])->name('invoices.void');
+    });
+
+    // Payments
+    Route::middleware('platform:payments.view')->group(function () {
+        Route::get('payments', [\App\Http\Controllers\Platform\PaymentController::class, 'index'])->name('payments.index');
+        Route::get('payments/legacy', [\App\Http\Controllers\Platform\PaymentController::class, 'legacy'])->name('payments.legacy');
+        Route::get('payments/{payment}', [\App\Http\Controllers\Platform\PaymentController::class, 'show'])->whereNumber('payment')->name('payments.show');
+    });
+    Route::middleware('platform:payments.record')->group(function () {
+        Route::get('payments/create', [\App\Http\Controllers\Platform\PaymentController::class, 'create'])->name('payments.create');
+        Route::post('payments', [\App\Http\Controllers\Platform\PaymentController::class, 'store'])->name('payments.store');
+    });
+    Route::middleware('platform:payments.verify')->group(function () {
+        Route::post('payments/{payment}/verify', [\App\Http\Controllers\Platform\PaymentController::class, 'verify'])->name('payments.verify');
+        Route::post('payments/{payment}/reject', [\App\Http\Controllers\Platform\PaymentController::class, 'reject'])->name('payments.reject');
+        Route::post('payments/{payment}/reconcile', [\App\Http\Controllers\Platform\PaymentController::class, 'reconcile'])->name('payments.reconcile');
+    });
+    Route::post('payments/{payment}/refund', [\App\Http\Controllers\Platform\PaymentController::class, 'refund'])->middleware('platform:payments.refund')->name('payments.refund');
+
+    // Announcements, reports, settings
+    Route::middleware('platform:announcements.send')->group(function () {
+        Route::get('announcements', [\App\Http\Controllers\Platform\AnnouncementController::class, 'index'])->name('announcements.index');
+        Route::post('announcements', [\App\Http\Controllers\Platform\AnnouncementController::class, 'store'])->middleware('throttle:10,1')->name('announcements.store');
+    });
+    Route::middleware('platform:reports.view')->group(function () {
+        Route::get('reports', [\App\Http\Controllers\Platform\ReportController::class, 'index'])->name('reports.index');
+        Route::get('reports/{report}', [\App\Http\Controllers\Platform\ReportController::class, 'show'])->name('reports.show');
+        Route::get('reports/{report}/export', [\App\Http\Controllers\Platform\ReportController::class, 'export'])->name('reports.export');
+    });
+    Route::middleware('platform:settings.manage')->group(function () {
+        Route::get('settings', [\App\Http\Controllers\Platform\SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('settings', [\App\Http\Controllers\Platform\SettingsController::class, 'update'])->name('settings.update');
+    });
+});
+
+// Legacy /admin URLs (Phase 1 read-only stubs) now lead to the platform area.
+Route::prefix('admin')->middleware(['auth', 'platform'])->group(function () {
+    Route::redirect('dashboard', '/platform')->name('admin.dashboard');
+    Route::redirect('analytics', '/platform/reports')->name('admin.analytics');
+    Route::redirect('users', '/platform/users')->name('admin.users.index');
+    Route::get('users/{user}', fn ($user) => redirect()->route('platform.users.show', $user))->whereNumber('user')->name('admin.users.profile');
+    Route::get('users-edit/{user}', fn ($user) => redirect()->route('platform.users.show', $user))->name('admin.users.edit');
+    Route::get('payment-admin-track/{id}', fn () => redirect()->route('platform.payments.index'))->name('admin.payment');
+    Route::get('payment-admin-history/{id}', fn () => redirect()->route('platform.payments.legacy'))->name('admin.payment.subscriptions');
 });
 
 require __DIR__.'/auth.php';

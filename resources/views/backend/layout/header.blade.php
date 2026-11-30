@@ -739,8 +739,11 @@
                                         </div>
                                     </li>
                                     <li>
-                                        <button class="btn btn-icon btn-sm btn-zoom d-sm-none" data-bs-toggle="offcanvas" data-bs-target="#notificationOffcanvas"><em class="icon ni ni-bell"></em></button>
-                                        <button class="btn btn-icon btn-md btn-zoom d-none d-sm-inline-flex" data-bs-toggle="offcanvas" data-bs-target="#notificationOffcanvas"><em class="icon ni ni-bell"></em></button>
+                                        @php $m24Unread = auth()->user()->unreadNotifications()->count(); @endphp
+                                        <span class="position-relative d-inline-block"><button class="btn btn-icon btn-sm btn-zoom d-sm-none" data-bs-toggle="offcanvas" data-bs-target="#notificationOffcanvas" aria-label="Notifications"><em class="icon ni ni-bell"></em></button>
+                                        <button class="btn btn-icon btn-md btn-zoom d-none d-sm-inline-flex" data-bs-toggle="offcanvas" data-bs-target="#notificationOffcanvas" aria-label="Notifications"><em class="icon ni ni-bell"></em></button>
+                                        @if ($m24Unread)<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">{{ $m24Unread > 99 ? '99+' : $m24Unread }}</span>@endif
+                                        </span>
                                     </li>
                                     <li class="dropdown">
                                         <a href="#" data-bs-toggle="dropdown">
@@ -776,6 +779,13 @@
                                                     @if (Auth::user()->role == "Owner")
                                                     <li><a href="{{ route('employee.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>My Employees</span></a></li>
                                                     <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>My Businesses</span></a></li>
+                                                    @if (Route::has('billing.index') && app(\App\Services\Platform\PlatformSettings::class)->bool('flags.owner_billing_portal'))
+                                                    <li><a href="{{ route('billing.index') }}"><em class="icon ni ni-wallet-alt"></em> <span>Billing &amp; subscription</span></a></li>
+                                                    @endif
+                                                    @endif
+                                                    <li><a href="{{ route('notifications.index') }}"><em class="icon ni ni-bell"></em> <span>Notifications</span></a></li>
+                                                    @if (Auth::user()->isPlatformAdmin())
+                                                    <li><a href="{{ route('platform.dashboard') }}"><em class="icon ni ni-shield-star"></em> <span>Platform admin</span></a></li>
                                                     @endif
                                                     <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>Account Settings</span></a></li>
                                                 </ul>
@@ -796,6 +806,7 @@
                     </div><!-- .container-fliud -->
                 </div>
                 <!-- header -->
+                @include('billing.partials.banner')
 
 
 
