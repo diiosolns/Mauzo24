@@ -115,29 +115,37 @@
                     <div class="nk-sidebar-content">
                         <div class="nk-sidebar-menu" data-simplebar>
                             <ul class="nk-menu">
+                                @canany(['dashboard.view', 'analytics.view', 'reports.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-dashboard"></em></span>
                                         <span class="nk-menu-text">Dashboard</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['dashboard.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('dashboard') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Overview</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['analytics.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('dashboard.analytics') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Analytics</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['reports.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('dashboard.dash2') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Dash 2</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
 
 
 
@@ -148,148 +156,192 @@
                                 <li class="nk-menu-heading">
                                     <h6 class="overline-title">TRANSACTIONS</h6>
                                 </li>
+                                @canany(['sales.create', 'sales.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Sales/ Income</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['sales.create'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('sales.add') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Add New</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['sales.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('sales.index') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Manage Income</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
+                                @canany(['purchases.create', 'purchases.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Purchases</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['purchases.create'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('purchases.add', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Add Purchase</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['purchases.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('purchases.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Manage Purchases</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
+                                @canany(['expenses.create', 'expenses.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Expenses</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['expenses.create'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('expense.add', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Add Expense</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['expenses.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('expense.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Manage Expenses</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
+                                @canany(['sales.view', 'purchases.view'])
                                 <li class="nk-menu-item">
                                     <a href="{{ route('transaction.index') }}" class="nk-menu-link">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">All Transactions</span>
                                     </a>
                                 </li>
+                                @endcanany
 
 
                                 <li class="nk-menu-heading">
                                     <h6 class="overline-title">Services</h6>
                                 </li>
+                                @canany(['wakala.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Wakala</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['wakala.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('wakala.transactions', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Transactions</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['wakala.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('wakala.info', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Wakala Info.</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
+                                @canany(['banking.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Banking</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['banking.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('banking.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Transactions</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['banking.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('banking.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Bank Info.</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
 
 
                                 <li class="nk-menu-heading">
                                     <h6 class="overline-title">My Data</h6>
                                 </li>
+                                @canany(['inventory.view', 'settings.view', 'settings.manage'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Products & Services</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['inventory.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('product.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Products</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['settings.view', 'settings.manage'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('service.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Services</span>
                                             </a>
                                         </li>
+                                        @endcanany
+                                        @canany(['settings.view', 'settings.manage'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('service.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Expense Reasons</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
+                                @canany(['assets.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Assets</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['assets.view'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('asset.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Manage Assets</span>
                                             </a>
                                         </li>
+                                        @endcanany
                                     </ul>
                                 </li>
+                                @endcanany
 
 
                                 <li class="nk-menu-heading">
@@ -307,108 +359,54 @@
                                         <span class="nk-menu-text">Manage Businesses</span>
                                     </a>
                                 </li>
+                                @canany(['customers.manage', 'suppliers.manage', 'sales.view', 'purchases.view'])
                                 <li class="nk-menu-item">
                                     <a href="{{ route('customer.index', Auth::user()->id) }}" class="nk-menu-link">
                                         <span class="nk-menu-icon"><em class="icon ni ni-chat-circle"></em></span>
                                         <span class="nk-menu-text">Manage Customers</span>
                                     </a>
                                 </li>
+                                @endcanany
+                                @canany(['users.manage'])
                                 <li class="nk-menu-item">
                                     <a href="{{ route('employee.index', Auth::user()->id) }}" class="nk-menu-link">
                                         <span class="nk-menu-icon"><em class="icon ni ni-chat-circle"></em></span>
                                         <span class="nk-menu-text">Manage Emplayees</span>
                                     </a>
                                 </li>
-
-
-
-
-
-
-
-
-
-
-                                @if (Auth::user()->role == "admin")
-                                <li class="nk-menu-heading">
-                                    <h6 class="overline-title">Admin Pannel</h6>
-                                </li>
-                                <li class="nk-menu-item has-sub">
-                                    <a href="#" class="nk-menu-link nk-menu-toggle">
-                                        <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
-                                        <span class="nk-menu-text">Payment Management</span>
-                                    </a>
-                                    <ul class="nk-menu-sub">
-                                        <li class="nk-menu-item">
-                                            <a href="{{ route('admin.payment', Auth::user()->id) }}" class="nk-menu-link">
-                                                <span class="nk-menu-text">Manage payments</span>
-                                            </a>
-                                        </li>
-                                        <li class="nk-menu-item">
-                                            <a href="{{ route('admin.payment.subscriptions', Auth::user()->id) }}" class="nk-menu-link">
-                                                <span class="nk-menu-text">Subscriptions</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                <li class="nk-menu-item has-sub">
-                                    <a href="#" class="nk-menu-link nk-menu-toggle">
-                                        <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
-                                        <span class="nk-menu-text">Business Management</span>
-                                    </a>
-                                    <ul class="nk-menu-sub">
-                                        <li class="nk-menu-item">
-                                            <a href="./html/apps/kanban/kanban-custom-board.html" class="nk-menu-link">
-                                                <span class="nk-menu-text">Manage Businesses</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                <li class="nk-menu-item has-sub">
-                                    <a href="#" class="nk-menu-link nk-menu-toggle">
-                                        <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
-                                        <span class="nk-menu-text">User Management</span>
-                                    </a>
-                                    <ul class="nk-menu-sub">
-                                        <li class="nk-menu-item">
-                                            <a href="{{ route('admin.users.index') }}" class="nk-menu-link">
-                                                <span class="nk-menu-text">Manage Users</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
-                                <li class="nk-menu-item has-sub">
-                                    <a href="#" class="nk-menu-link nk-menu-toggle">
-                                        <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
-                                        <span class="nk-menu-text">Settings</span>
-                                    </a>
-                                    <ul class="nk-menu-sub">
-                                        <li class="nk-menu-item">
-                                            <a href="{{ route('dropdown.index') }}" class="nk-menu-link">
-                                                <span class="nk-menu-text">Manage Locations</span>
-                                            </a>
-                                        </li>
-                                        <li class="nk-menu-item">
-                                            <a href="{{ route('dropdown.index') }}" class="nk-menu-link">
-                                                <span class="nk-menu-text">Manage Services</span>
-                                            </a>
-                                        </li>
-                                        <li class="nk-menu-item">
-                                            <a href="./html/apps/kanban/kanban-custom-board.html" class="nk-menu-link">
-                                                <span class="nk-menu-text">Service Categories</span>
-                                            </a>
-                                        </li>
-                                        <li class="nk-menu-item">
-                                            <a href="./html/apps/kanban/kanban-custom-board.html" class="nk-menu-link">
-                                                <span class="nk-menu-text">Payment Details</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </li>
+                                @endcanany
+                                @can('roles.manage')
                                 <li class="nk-menu-item">
-                                    <a href="{{ route('profile.view', Auth::user()->id) }}" class="nk-menu-link">
-                                        <span class="nk-menu-icon"><em class="icon ni ni-chat-circle"></em></span>
-                                        <span class="nk-menu-text">My Profile</span>
+                                    <a href="{{ route('roles.index') }}" class="nk-menu-link">
+                                        <span class="nk-menu-icon"><em class="icon ni ni-shield-check"></em></span>
+                                        <span class="nk-menu-text">Roles &amp; permissions</span>
+                                    </a>
+                                </li>
+                                @endcan
+                                @can('subscriptions.view')
+                                <li class="nk-menu-item">
+                                    <a href="{{ route('billing.index') }}" class="nk-menu-link">
+                                        <span class="nk-menu-icon"><em class="icon ni ni-wallet-alt"></em></span>
+                                        <span class="nk-menu-text">Billing &amp; subscription</span>
+                                    </a>
+                                </li>
+                                @endcan
+
+
+
+
+
+
+
+
+
+
+                                @if (Auth::user()->isPlatformAdmin())
+                                <li class="nk-menu-heading"><h6 class="overline-title">Platform</h6></li>
+                                <li class="nk-menu-item">
+                                    <a href="{{ route('platform.dashboard') }}" class="nk-menu-link">
+                                        <span class="nk-menu-icon"><em class="icon ni ni-shield-star"></em></span>
+                                        <span class="nk-menu-text">Platform admin</span>
                                     </a>
                                 </li>
                                 @endif
@@ -417,6 +415,7 @@
 
 
                                 
+                                @canany(['analytics.view', 'reports.view', 'reports.export'])
                                 <li class="nk-menu-heading">
                                     <h6 class="overline-title">Reporting</h6>
                                 </li>
@@ -426,23 +425,12 @@
                                         <span class="nk-menu-text">Reports</span>
                                     </a>
                                     <ul class="nk-menu-sub">
-                                        <li class="nk-menu-item">
-                                            <a href="./html/apps/kanban/kanban-basic.html" class="nk-menu-link">
-                                                <span class="nk-menu-text">Requests Report</span>
-                                            </a>
-                                        </li>
-                                        <li class="nk-menu-item">
-                                            <a href="./html/apps/kanban/kanban-custom-board.html" class="nk-menu-link">
-                                                <span class="nk-menu-text">Business Reports</span>
-                                            </a>
-                                        </li>
-                                        <li class="nk-menu-item">
-                                            <a href="./html/apps/kanban/kanban-custom-board.html" class="nk-menu-link">
-                                                <span class="nk-menu-text">Users Reports</span>
-                                            </a>
-                                        </li>
+                                        @can('analytics.view')<li class="nk-menu-item"><a href="{{ route('dashboard.analytics') }}" class="nk-menu-link"><span class="nk-menu-text">Yearly analytics</span></a></li>@endcan
+                                        @can('reports.view')<li class="nk-menu-item"><a href="{{ route('dashboard.dash2') }}" class="nk-menu-link"><span class="nk-menu-text">Monthly summary</span></a></li>@endcan
+                                        @can('reports.export')<li class="nk-menu-item"><a href="{{ route('exports.index') }}" class="nk-menu-link"><span class="nk-menu-text">Exports (CSV)</span></a></li>@endcan
                                     </ul>
                                 </li>
+                                @endcanany
 
 
                                 <li class="nk-menu-item">
@@ -518,6 +506,7 @@
                                             <span class="nk-nav-text">Quick Links</span>
                                         </a>
                                         <ul class="nk-nav-sub nk-nav-sub-lg">
+                                            @canany(['wakala.view'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('wakala.transactions', Auth::user()->id) }}" class="nk-nav-link bg-primary-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -531,6 +520,8 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
+                                            @canany(['sales.view'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('sales.index', Auth::user()->id) }}" class="nk-nav-link bg-secondary-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -544,6 +535,8 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
+                                            @canany(['purchases.view'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('purchases.index', Auth::user()->id) }}" class="nk-nav-link bg-success-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -557,6 +550,8 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
+                                            @canany(['expenses.view'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('expense.index', Auth::user()->id) }}" class="nk-nav-link bg-info-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -570,6 +565,8 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
+                                            @canany(['inventory.view'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('product.index', Auth::user()->id) }}" class="nk-nav-link bg-danger-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -583,6 +580,7 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('business.index', Auth::user()->id) }}" class="nk-nav-link bg-primary-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -596,6 +594,7 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @canany(['customers.manage', 'suppliers.manage', 'sales.view', 'purchases.view'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('customer.index', Auth::user()->id) }}" class="nk-nav-link bg-success-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -609,6 +608,8 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
+                                            @canany(['users.manage'])
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('employee.index', Auth::user()->id) }}" class="nk-nav-link bg-primary-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -622,6 +623,7 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endcanany
 
                                             
                                         </ul>

@@ -1,4 +1,8 @@
-# Mauzo24 — Automated Tests & Verification Results (Phase 1)
+# Mauzo24 — Automated Tests & Verification Results
+
+> **Latest (Phase 3, 2026-11-30):** SQLite 321 passed, 1 skipped; MariaDB 322 passed. RBAC suite `tests/Feature/Rbac`: 51 passed. Production-schema migration proof PASS. See `PHASE_03_REPORT.md` §3. The Phase 1 results follow below.
+
+## Phase 1
 
 ## How to run
 

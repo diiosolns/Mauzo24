@@ -125,3 +125,49 @@ function activePaidSubscription(Business $business, string $plan = 'standard', s
 
     return $result['subscription']->fresh(['plan', 'price']);
 }
+
+/*
+|--------------------------------------------------------------------------
+| Phase 3 (RBAC) fixtures
+|--------------------------------------------------------------------------
+*/
+
+function systemRole(string $key, string $scope = 'business'): \App\Models\Rbac\Role
+{
+    return \App\Models\Rbac\Role::where('scope', $scope)->whereNull('businessid')->where('key', $key)->firstOrFail();
+}
+
+/** Member of $business holding the given system role key(s) (set up directly, bypassing the UI rules). */
+function memberWithRole(Business $business, string|array $roleKeys, string $position = 'Worker'): User
+{
+    $user = User::factory()->create(['role' => $position, 'businessid' => $business->businessid]);
+    BusinessMembership::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role' => $position, 'source' => 'created']);
+    foreach ((array) $roleKeys as $key) {
+        \App\Models\Rbac\BusinessRoleAssignment::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role_id' => systemRole($key)->id]);
+    }
+
+    return $user->fresh();
+}
+
+/** Custom business role with exactly these permissions. */
+function customRole(Business $business, array $permissions, string $name = 'Custom'): \App\Models\Rbac\Role
+{
+    $role = \App\Models\Rbac\Role::create(['scope' => 'business', 'businessid' => $business->businessid, 'key' => 'custom_'.uniqid(),
+        'name' => $name, 'is_system' => false, 'is_active' => true]);
+    $role->permissions()->sync(\App\Models\Rbac\Permission::where('scope', 'business')->whereIn('key', $permissions)->pluck('id'));
+
+    return $role;
+}
+
+function assignRole(User $user, Business $business, \App\Models\Rbac\Role $role): void
+{
+    \App\Models\Rbac\BusinessRoleAssignment::firstOrCreate(['businessid' => $business->businessid, 'user_id' => $user->id, 'role_id' => $role->id]);
+}
+
+function authorizer(): \App\Services\Rbac\BusinessAuthorizer
+{
+    $a = app(\App\Services\Rbac\BusinessAuthorizer::class);
+    $a->forget();
+
+    return $a;
+}

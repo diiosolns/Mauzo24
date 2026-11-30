@@ -57,7 +57,12 @@ class UserController extends Controller
             'activity' => AuditLog::where('user_id', $user->id)->where('event', 'not like', 'auth.%')->latest('id')->paginate(15)->withQueryString(),
             'subjectEvents' => AuditLog::where('auditable_type', User::class)->where('auditable_id', (string) $user->id)
                 ->where(fn ($q) => $q->where('event', 'like', 'platform.%')->orWhere('event', 'like', 'security.%'))->latest('id')->limit(20)->get(),
-            'assignableRoles' => collect(config('platform.roles'))->filter(fn ($r, $k) => $k !== PlatformAccess::SUPER_ADMIN || $this->access->isSuperAdmin(auth()->user())),
+            // Phase 3: system + custom platform roles (enabled), excluding the owner role for non-owners
+            // and roles with abilities the current admin does not hold (subset rule).
+            'assignableRoles' => \App\Models\Rbac\Role::where('scope', 'platform')->whereNull('businessid')->where('is_active', true)->with('permissions')->get()
+                ->filter(fn ($r) => $this->access->isSuperAdmin(auth()->user())
+                    || ($r->key !== PlatformAccess::SUPER_ADMIN && array_diff($r->permissionKeys(), $this->access->abilities(auth()->user())) === []))
+                ->mapWithKeys(fn ($r) => [$r->key => ['label' => $r->name]]),
         ]);
     }
 
@@ -82,14 +87,16 @@ class UserController extends Controller
 
     public function grantRole(Request $request, User $user)
     {
-        $data = $request->validate(['role' => ['required', Rule::in(array_keys(config('platform.roles')))]]);
+        $data = $request->validate(['role' => ['required', 'string', 'max:80']]);
         try {
             $this->access->grant($user, $data['role'], $request->user());
         } catch (AuthorizationException $e) {
             abort(403, $e->getMessage());
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Granted '.config("platform.roles.{$data['role']}.label").'.');
+        return back()->with('success', 'Granted '.$this->access->roleLabel($data['role']).'.');
     }
 
     public function revokeRole(Request $request, User $user, string $role)
@@ -100,7 +107,7 @@ class UserController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Revoked '.config("platform.roles.$role.label", $role).'.');
+        return back()->with('success', 'Revoked '.$this->access->roleLabel($role).'.');
     }
 
     public function resetAccess(Request $request, User $user)

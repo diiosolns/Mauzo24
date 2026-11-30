@@ -30,7 +30,7 @@
                 <td>{{ $u->phone }}</td>
                 <td>{{ $u->role }}<div class="small text-soft">{{ $u->businessid }}</div></td>
                 <td class="small">
-                    @foreach ($roles[$u->id] ?? [] as $r)<span class="badge text-bg-primary-soft">{{ config("platform.roles.{$r->role}.label", $r->role) }}</span> @endforeach
+                    @foreach ($roles[$u->id] ?? [] as $r)<span class="badge text-bg-primary-soft">{{ app(\App\Services\Platform\PlatformAccess::class)->roleLabel($r->role) }}</span> @endforeach
                     @if (in_array($u->role, config('platform.legacy_admin_roles'), true))<span class="badge text-bg-primary-soft">Platform owner (legacy)</span>@endif
                 </td>
                 <td>@include('platform.partials.status', ['status' => $u->status ?? 'Active'])</td>

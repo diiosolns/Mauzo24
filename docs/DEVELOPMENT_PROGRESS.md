@@ -3,8 +3,91 @@
 | Phase | Branch | Status | Report |
 |---|---|---|---|
 | 1 — Foundation & stabilization | `phase-01-foundation` (merged to `main`) | ✅ Complete | `PHASE_01_SUMMARY.md`, `SYSTEM_AUDIT.md` |
-| 2 — Platform administration | `phase-02-platform` | ✅ Complete, tested, **not pushed / not merged** | `PHASE_02_REPORT.md` |
-| 3 — (next) | — | Not started | — |
+| 2 — Platform administration | `phase-02-platform` (pushed, merged to `main`) | ✅ Complete | `PHASE_02_REPORT.md` |
+| 3 — Roles & permissions (RBAC) | `phase-03-access-control` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_03_REPORT.md` |
+
+---
+
+## Phase 3 — Roles and permissions (RBAC)
+
+Full details: `docs/PHASE_03_REPORT.md`.
+
+### Completed features
+- **Separate catalogs:**
+  - Business: 44 permissions in 10 modules, including banking, wakala, assets and production.
+  - Platform: 20 permissions.
+  - Both defined in `config/rbac.php` and synced to the database.
+- **System roles:**
+  - Platform: Owner, Administrator, Support Officer, Finance Officer, Read Only Auditor.
+  - Business: Owner, Administrator, Manager, Sales Officer / Cashier, Inventory Officer, Accountant, Purchasing Officer, Read Only User.
+- **Custom roles for businesses and the platform:**
+  - Create, edit, copy, enable/disable, delete.
+  - Searchable, grouped permission matrix.
+  - Change history.
+- **Per-business role assignments:** the same user can have different roles in different businesses.
+- **Effective-permissions screen:** for each permission, shows which role grants it.
+- **Legacy compatibility:**
+  - `users.role` and `access_rights` are preserved and mapped to granular permissions.
+  - Legacy audit mode is kept.
+  - Optional conversion command `mauzo:rbac-convert-legacy`.
+- **Enforcement** through the `permission` middleware on every tenant route, type-specific controller checks, Blade gates (navigation and buttons hidden), the `RoleManager` service rules and the JSON API (`/api/v1`) with identical checks.
+- **Anti-escalation:**
+  - Subset rule.
+  - No self-changes.
+  - Owner-only Business Owner role.
+  - The owner is immutable.
+  - Cross-business 404s.
+  - More-powerful colleagues are protected.
+  - Owner positions are owner-only.
+  - Blocked attempts are audited.
+- **Platform administrators** get no business transaction access.
+- **New real features:**
+  - Expense approval workflow (`expenses.approve`).
+  - CSV exports (`reports.export`).
+  - Dashboard-less users land on their first permitted page.
+  - Dead template links in the sidebar replaced.
+
+### Database migrations (additive, reversible, idempotent)
+- `2026_12_15_000001_create_rbac_tables.php`: `permissions`, `roles`, `permission_role`, `business_role_assignments`, `rbac_managed_users`, `permission_changes`, plus catalog sync. No existing table or column is changed.
+
+### Modified / added files
+- **Config:** `config/rbac.php`.
+- **Models:** `app/Models/Rbac/*`.
+- **Services:** `app/Services/Rbac/*` (`PermissionCatalog`, `BusinessAuthorizer`, `EffectivePermissions`, `LegacyPermissionMapper`, `RoleManager`).
+- **Middleware:**
+  - New: `RequirePermission`, `ForceJsonResponse`.
+  - Removed (replaced by `permission`): `EnsureBusinessManager`, `CheckModuleAccess`, `Services/Tenancy/AccessRights`.
+- **Controllers:**
+  - New: `RoleController`, `Platform/RoleController`, `Concerns/ManagesRoles`, `EmployeeAccessController`, `BusinessExportController`, `Api/*`.
+  - Updated: `Controller`, `TransactionController`, `TransactionDetailController`, `CustomerController`, `ExpenseController`, `EmployeeController`, `DashboardController`, `AccessRightController`, `Platform/UserController`.
+- **Other app code:** `PlatformAccess` (DB-backed abilities, custom roles, subset rule), `BusinessContext`, `ResolveBusinessContext`, `AppServiceProvider` (gates), `bootstrap/app.php`, `routes/web.php`.
+- **Views:**
+  - New: `rbac/*`, `exports/index`.
+  - Updated: sidebar `backend/layout/header`, `employee/add`, `employee/show`, `expense/index`, platform layout and users.
+- **Commands:** `mauzo:rbac-sync`, `mauzo:rbac-convert-legacy`.
+- **Tests:** `tests/Feature/Rbac/*` (8 files, 51 tests), new helpers in `tests/Pest.php`.
+- **Scripts:** `scripts/verify-nondestructive-migration.sh` (knows the new tables).
+
+### Test results (2026-11-30)
+- SQLite: **321 passed, 1 skipped** (the MariaDB-only test). MariaDB 10.11: **322 passed**.
+- Phase 3 tests: 51 passed, covering privilege escalation, cross-business access, missing permissions, role revocation and legacy compatibility.
+- Production-schema migration proof: **PASS**.
+- Legacy conversion on a production copy: identical permissions, and the command is idempotent.
+- Route, config and view caches build (241 routes).
+- Browser check of the roles UI, matrix, assignment and the restricted sidebar: OK, with no mobile overflow.
+
+### Defect found and fixed in Phase 3
+- Revoking a user's last role fell back to their (broader) legacy rights. This is now prevented by `rbac_managed_users`.
+
+### Remaining issues
+- Legacy employees stay in audit mode until `MAUZO_ENFORCE_ACCESS_RIGHTS=true` (AP-18).
+- Production screens are not built yet; `production.*` permissions are reserved (AP-19).
+- The API is session-based. Token auth (Sanctum) needs approval for a new dependency.
+
+### Recommended next steps
+1. Review and merge `phase-03-access-control`, then run `php artisan migrate`.
+2. Run `mauzo:rbac-convert-legacy --dry-run`, review the result, convert, then enable enforcement.
+3. Phase 4: production module screens, token API, role-specific dashboards.
 
 ---
 

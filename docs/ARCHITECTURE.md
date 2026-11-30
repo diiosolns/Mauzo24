@@ -9,8 +9,9 @@ Business tables are legacy (pre-Laravel naming: singular tables, string `busines
 Browser ──► routes/web.php
               │  auth            (session guard, users table, phone login)
               │  business        ResolveBusinessContext  → verifies active business
-              │  module:x[,lvl]  CheckModuleAccess       → access_rights (audit or enforce)
-              │  business.manager EnsureBusinessManager  → Owner of active business
+              │  permission:a|b  RequirePermission       → BusinessAuthorizer (RBAC → legacy access_rights)
+              │  platform:<ability> (Phase 2)            → PlatformAccess (platform roles)
+              │  force.json      ForceJsonResponse       → /api/v1 (same permissions as web)
               │  admin           EnsurePlatformAdmin     → users.role = admin
               ▼
           Controllers (thin-ish; legacy query code retained)
@@ -19,7 +20,9 @@ Browser ──► routes/web.php
               ▼
           Services
               ├─ Tenancy/BusinessContext      who is acting on which business
-              ├─ Tenancy/AccessRights         access_rights levels
+              ├─ Rbac/BusinessAuthorizer      owner → RBAC roles → legacy mapper (Phase 3)
+              ├─ Rbac/RoleManager             role CRUD, assignments, anti-escalation, history
+              ├─ Rbac/PermissionCatalog       config/rbac.php ↔ permissions/roles tables
               ├─ Tenancy/MembershipBackfill   legacy → business_user
               ├─ Tenancy/BusinessIdGenerator  MB25xxxx identifiers
               ├─ Inventory/StockService       locked stock mutations
@@ -89,17 +92,20 @@ ResolveBusinessContext
 
 The scope is an explicit **local scope**, not a global scope, so console commands, the backfill and cross-business admin reporting keep working. Making it a global scope is a Phase 2 option once all query paths have test coverage.
 
-## 3. Roles and permissions
+## 3. Roles and permissions (Phase 3 RBAC — see `PHASE_03_REPORT.md`)
 
 | Layer | Source | Effect |
 |---|---|---|
-| Platform admin | `users.role ∈ config('mauzo.platform_admin_roles')` (`admin`) | `/admin/*` only. No implicit tenant access; cannot switch into businesses it is not a member of. |
-| Business role | `BusinessContext::roleIn()` = Owner if owner, else membership role | Owner → `business.manager` routes (employees, access rights), business profile edits (`BusinessPolicy`). Dashboard variant per role. |
-| Module rights | `access_rights` (0 none · 1 view · 2 view & add · 3 full) | `module:<name>` middleware. Required level by HTTP method (GET 1, POST 2, PUT/PATCH/DELETE 3); read-only POST filters pass `,1`. Owners and users without an `access_rights` row = full (legacy behaviour). |
+| Platform | `platform_user_roles.role` → `roles`/`permission_role` (scope `platform`); legacy `users.role = admin` = Platform Owner | `platform:<ability>` middleware. **No business permissions.** |
+| Business owner | `business.userid` | Every business permission; cannot be demoted |
+| Business member (RBAC) | `business_role_assignments` (per business) + `rbac_managed_users` | Union of the user's **active** roles; always enforced |
+| Business member (legacy) | `access_rights` levels via `config('rbac.legacy_map')`; no row = full module access; position Owner = Business Administrator | Audit mode (`MAUZO_ENFORCE_ACCESS_RIGHTS=false`): module denials allowed and logged as `authz.permission_would_deny`; `users.manage`, `roles.manage`, `subscriptions.*` always enforced |
 
-`MAUZO_ENFORCE_ACCESS_RIGHTS=false` (default) = **audit mode**: requests proceed, would-be denials are logged as `authz.module_would_deny`. Owners can review these before enabling enforcement (see AP-01).
-
-Module mapping: `dashboard` → dashboard/analytics · `sales` → sales, transactions, line items, customers · `store` → products, item families, purchases · `expenses` · `banking` · `wakala` · `assets` · `settings` → services/dropdowns.
+Enforcement points:
+- The `permission:` middleware on routes.
+- `Controller::requirePermission()` for type-specific checks.
+- Gates per permission key (Blade `@can`).
+- `RoleManager`, which applies the subset rule, blocks self-changes, keeps system roles immutable, makes the Business Owner role owner-only, scopes roles to the business, and records history.
 
 ## 4. Financial write paths
 

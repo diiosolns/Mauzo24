@@ -15,6 +15,20 @@ abstract class Controller
         return app(BusinessContext::class)->idOrFail();
     }
 
+    /** Phase 3: record-type specific permission check (same rules as the `permission` middleware). */
+    protected function requirePermission(string ...$anyOf): void
+    {
+        $user = auth()->user();
+        if (! $user || ! app(\App\Services\Rbac\BusinessAuthorizer::class)->allowsAny($user, $anyOf)) {
+            abort(403, 'You do not have permission for this action.');
+        }
+    }
+
+    protected function can(string $permission): bool
+    {
+        return auth()->user() !== null && app(\App\Services\Rbac\BusinessAuthorizer::class)->allows(auth()->user(), $permission, audit: false);
+    }
+
     protected function context(): BusinessContext
     {
         return app(BusinessContext::class);

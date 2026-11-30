@@ -3,29 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccessRight;
-use App\Models\Employee;
 
 /**
- * Access-rights management UI is NOT implemented yet (no view exists).
- * Routes are referenced from backend/employee/show.blade.php, so they redirect
- * back to the employee page instead of rendering a blank response.
- * Scoped to the current business (previously these routes had no auth at all).
+ * Legacy access-rights links (backend/employee/show.blade.php) now lead to the
+ * Phase 3 role & permission page for that employee.
  */
 class AccessRightController extends Controller
 {
-    public function create($userid)
-    {
-        $employee = Employee::forCurrentBusiness()->findOrFail($userid);
-
-        return redirect()->route('employee.show', $employee->id)
-            ->with('error', 'Editing access rights is not available yet.');
-    }
-
+    /** Phase 3: legacy access-rights links open the employee's role & permission page. */
     public function edit($id)
     {
         $rights = AccessRight::forCurrentBusiness()->findOrFail($id);
 
-        return redirect()->route('employee.show', $rights->userid)
-            ->with('error', 'Editing access rights is not available yet.');
+        return redirect()->route('employee.access', $rights->userid);
     }
 }

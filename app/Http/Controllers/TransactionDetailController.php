@@ -2,18 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TransactionDetail;
-use Illuminate\Support\Facades\Auth;
 use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use App\Services\Audit\AuditLogger;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class TransactionDetailController extends Controller
 {
-
-
-
     /**
      * Line items have no screen of their own; show the parent transaction.
      * (Views link here with either a line id or a transid.)
@@ -40,7 +35,6 @@ class TransactionDetailController extends Controller
         return Transaction::forBusiness($businessid)->where('transid', $id)->firstOrFail()->transid;
     }
 
-
     /**
      * Delete one line item and recompute the transaction total atomically.
      * NOTE: legacy behaviour kept - stock is not restored and amountpaid is
@@ -51,6 +45,8 @@ class TransactionDetailController extends Controller
         $businessid = $this->businessId();
 
         $detail = TransactionDetail::forBusiness($businessid)->findOrFail($id);
+        // Phase 3: removing a purchase line edits the purchase; removing a sale line reverses part of the sale.
+        $this->requirePermission(\App\Support\Legacy\TransactionTypes::normalise($detail->type) === 'purchase' ? 'purchases.update' : 'sales.refund');
         $transid = $detail->transid;
 
         $newTotal = DB::transaction(function () use ($detail, $businessid, $transid) {
@@ -76,6 +72,4 @@ class TransactionDetailController extends Controller
             ->back()
             ->with('success', 'Item deleted and total updated successfully.');
     }
-
-
 }

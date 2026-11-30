@@ -125,10 +125,17 @@ class BusinessContext
             ->value('role') ?? $user->role;
     }
 
-    /** True if the user manages the current business (employees, settings). */
+    /**
+     * Phase 3: "manages the business" = may see billing/subscription
+     * (permission subscriptions.view: owners, Business Administrators, or any
+     * custom role holding it). Used for billing links and redirects.
+     */
     public function canManage(?User $user = null): bool
     {
-        return in_array($this->roleIn(null, $user), config('mauzo.manager_roles', ['Owner']), true);
+        $user ??= $this->user();
+
+        return $user !== null && $this->id() !== null
+            && app(\App\Services\Rbac\BusinessAuthorizer::class)->has($user, 'subscriptions.view');
     }
 
     /**

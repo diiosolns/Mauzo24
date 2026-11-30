@@ -76,7 +76,7 @@ test('access rights run in audit mode by default (no behaviour change)', functio
         'transdate' => now()->toDateString(), 'customerid' => $customer->id, 'amounttotal' => 100, 'itemid' => $product->id,
     ])->assertSessionHasNoErrors();
 
-    expect(AuditLog::where('event', 'authz.module_would_deny')->exists())->toBeTrue();
+    expect(AuditLog::where('event', 'authz.permission_would_deny')->exists())->toBeTrue();
 });
 
 test('access rights are enforced when MAUZO_ENFORCE_ACCESS_RIGHTS is on', function () {

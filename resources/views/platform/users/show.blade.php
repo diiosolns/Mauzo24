@@ -43,9 +43,9 @@
             <ul class="list-unstyled small mb-3">
                 @foreach ($explicitRoles as $r)
                     <li class="d-flex justify-content-between align-items-center border-bottom py-1">
-                        <span>{{ config("platform.roles.{$r->role}.label", $r->role) }}<br><span class="text-soft">granted by {{ $r->grantor?->name ?? 'console' }}</span></span>
+                        <span>{{ app(\App\Services\Platform\PlatformAccess::class)->roleLabel($r->role) }}<br><span class="text-soft">granted by {{ $r->grantor?->name ?? 'console' }}</span></span>
                         @can('platform.roles.manage')
-                        <form method="POST" action="{{ route('platform.users.roles.revoke', [$user, $r->role]) }}" data-confirm="Revoke {{ config("platform.roles.{$r->role}.label") }} from {{ $user->name }}?">
+                        <form method="POST" action="{{ route('platform.users.roles.revoke', [$user, $r->role]) }}" data-confirm="Revoke {{ app(\App\Services\Platform\PlatformAccess::class)->roleLabel($r->role) }} from {{ $user->name }}?">
                             @csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">Revoke</button>
                         </form>
                         @endcan

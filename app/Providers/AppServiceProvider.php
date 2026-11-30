@@ -2,12 +2,11 @@
 
 namespace App\Providers;
 
-use App\Support\Console\GuardedRollbackCommand;
 use App\Models\Business;
 use App\Models\User;
 use App\Policies\BusinessPolicy;
-use App\Services\Tenancy\AccessRights;
 use App\Services\Tenancy\BusinessContext;
+use App\Support\Console\GuardedRollbackCommand;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Console\Migrations\RollbackCommand;
 use Illuminate\Http\Request;
@@ -22,7 +21,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // One context per request / job (scoped = reset between Octane requests and queue jobs).
         $this->app->scoped(BusinessContext::class);
-        $this->app->scoped(AccessRights::class);
+        // Phase 3 (RBAC)
+        $this->app->scoped(\App\Services\Rbac\BusinessAuthorizer::class);
 
         // Phase 2 (platform)
         $this->app->scoped(\App\Services\Platform\PlatformAccess::class);
@@ -49,7 +49,13 @@ class AppServiceProvider extends ServiceProvider
                 && (string) $record->businessid === (string) app(BusinessContext::class)->id();
         });
 
-        Gate::define('manage-business', fn (User $user) => app(BusinessContext::class)->canManage($user));
+        Gate::define('manage-business', fn (User $user) => app(\App\Services\Rbac\BusinessAuthorizer::class)->has($user, 'roles.manage'));
+
+        // Business permissions: @can('sales.create') — same decision as the `permission` middleware
+        // (including legacy audit-mode leniency), but without writing audit rows for UI rendering.
+        foreach (app(\App\Services\Rbac\PermissionCatalog::class)->keys('business') as $permission) {
+            Gate::define($permission, fn (User $user) => app(\App\Services\Rbac\BusinessAuthorizer::class)->allows($user, $permission, audit: false));
+        }
 
         // Platform abilities: Gate::allows('platform.payments.verify') / @can('platform.payments.verify')
         foreach (\App\Services\Platform\PlatformAccess::allAbilities() as $ability) {

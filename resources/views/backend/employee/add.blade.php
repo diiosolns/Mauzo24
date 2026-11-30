@@ -79,6 +79,22 @@
                                                             </div>
                                                         </div>
 
+                                                        <!-- Phase 3: access role -->
+                                                        @can('roles.manage')
+                                                        <div class="col-lg-6">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="access_role_id">Access role (permissions)</label>
+                                                                <select name="access_role_id" id="access_role_id" class="form-select">
+                                                                    <option value="">Keep legacy access (view-only defaults)</option>
+                                                                    @foreach ($accessRoles as $r)
+                                                                        <option value="{{ $r->id }}" @selected(old('access_role_id') == $r->id)>{{ $r->name }}{{ $r->is_system ? '' : ' (custom)' }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                                <div class="form-text">You can change roles later under the employee's Access page.</div>
+                                                            </div>
+                                                        </div>
+                                                        @endcan
+
                                                         <!-- password -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">

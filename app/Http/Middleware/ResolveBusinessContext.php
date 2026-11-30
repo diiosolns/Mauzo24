@@ -24,6 +24,7 @@ class ResolveBusinessContext
         }
 
         $this->context->forget();
+        app(\App\Services\Rbac\BusinessAuthorizer::class)->forget();
         $business = $this->context->resolve();
 
         if (! $business && ! $this->context->isPlatformAdmin()) {

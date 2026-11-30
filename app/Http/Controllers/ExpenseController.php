@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Expense;
-use App\Models\Dropdown;
 use App\Http\Requests\Finance\ExpenseRequest;
+use App\Models\Dropdown;
+use App\Models\Expense;
 use App\Services\Audit\AuditLogger;
 use App\Services\Finance\TransactionNumber;
 use App\Support\Legacy\LegacyStatus;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Carbon\Carbon; // Import Carbon for date handling
+use Illuminate\Support\Facades\DB; // Import Carbon for date handling
 
 class ExpenseController extends Controller
 {
@@ -20,7 +20,7 @@ class ExpenseController extends Controller
      */
     public function index()
     {
-        $period = "Current month";
+        $period = 'Current month';
         $businessId = $this->businessId();
 
         // Retrieve all expenses for the logged-in user's business
@@ -28,10 +28,10 @@ class ExpenseController extends Controller
         $currentYear = Carbon::now()->year;
 
         $expenses = Expense::where('businessid', $businessId)
-                    ->whereMonth('expdate', $currentMonth)
-                    ->whereYear('expdate', $currentYear)
-                    ->orderBy('expdate', 'desc')
-                    ->get();
+            ->whereMonth('expdate', $currentMonth)
+            ->whereYear('expdate', $currentYear)
+            ->orderBy('expdate', 'desc')
+            ->get();
 
         // Get dropdowns for 'Reason' category
         $Dropdowns = Dropdown::where('businessid', $businessId)
@@ -86,7 +86,8 @@ class ExpenseController extends Controller
                     'unit' => '',
                     'amount' => $request->input('amount'),
                     'remarks' => $request->input('remarks'),
-                    'approval' => 'Accepted',
+                    // Phase 3: self-approved only when the recorder may approve expenses.
+                    'approval' => $this->can('expenses.approve') ? 'Accepted' : 'Pending',
                     'status' => LegacyStatus::CLOSED,
                     'expdate' => Carbon::parse($request->input('date')),
                 ]);
@@ -124,7 +125,8 @@ class ExpenseController extends Controller
                     'unit' => '',
                     'amount' => $request->input('amount'),
                     'remarks' => null,
-                    'approval' => 'Accepted',
+                    // Phase 3: self-approved only when the recorder may approve expenses.
+                    'approval' => $this->can('expenses.approve') ? 'Accepted' : 'Pending',
                     'status' => LegacyStatus::CLOSED,
                     'expdate' => Carbon::parse($request->input('date')),
                 ]);
@@ -166,7 +168,7 @@ class ExpenseController extends Controller
             ->where('id', $id)
             ->firstOrFail();
 
-       // Get dropdowns for 'Reason' category
+        // Get dropdowns for 'Reason' category
         $Dropdowns = Dropdown::where('businessid', $businessId)
             ->whereIn('cat', ['Reason'])
             ->orderBy('keyword', 'asc')
@@ -220,9 +222,9 @@ class ExpenseController extends Controller
      */
     public function filter(Request $request)
     {
-         // Get the logged-in user's businessid
+        // Get the logged-in user's businessid
         $businessId = $this->businessId();
-        $period = "Today";
+        $period = 'Today';
 
         // Get dropdowns for 'Reason' category
         $Dropdowns = Dropdown::where('businessid', $businessId)
@@ -237,71 +239,71 @@ class ExpenseController extends Controller
             $today = Carbon::today();
 
             $query = Expense::where('businessid', $businessId)
-                    ->orderBy('expdate', 'desc');
+                ->orderBy('expdate', 'desc');
 
             switch ($key) {
                 case 'TD': // Today
                     $query->whereDate('expdate', $today);
-                    $period = "Today";
+                    $period = 'Today';
                     break;
                 case 'LD': // Yesterday
                     $query->whereDate('expdate', $today->copy()->subDay());
-                    $period = "Yesterday";
+                    $period = 'Yesterday';
                     break;
                 case 'CW': // Current Week
                     $query->whereBetween('expdate', [
                         $today->copy()->startOfWeek(),
-                        $today->copy()->endOfWeek()
+                        $today->copy()->endOfWeek(),
                     ]);
-                    $period = "Current Week";
+                    $period = 'Current Week';
                     break;
                 case 'LW': // Last Week
                     $query->whereBetween('expdate', [
                         $today->copy()->subWeek()->startOfWeek(),
-                        $today->copy()->subWeek()->endOfWeek()
+                        $today->copy()->subWeek()->endOfWeek(),
                     ]);
-                    $period = "Last Week";
+                    $period = 'Last Week';
                     break;
                 case 'CM': // Current Month
                     $query->whereBetween('expdate', [
                         $today->copy()->startOfMonth(),
-                        $today->copy()->endOfMonth()
+                        $today->copy()->endOfMonth(),
                     ]);
-                    $period = "Current Month";
+                    $period = 'Current Month';
                     break;
                 case 'LM': // Last Month
                     $query->whereBetween('expdate', [
                         $today->copy()->subMonth()->startOfMonth(),
-                        $today->copy()->subMonth()->endOfMonth()
+                        $today->copy()->subMonth()->endOfMonth(),
                     ]);
-                    $period = "Last Month";
+                    $period = 'Last Month';
                     break;
                 case 'CY': // Current Year
                     $query->whereBetween('expdate', [
                         $today->copy()->startOfYear(),
-                        $today->copy()->endOfYear()
+                        $today->copy()->endOfYear(),
                     ]);
-                    $period = "Current Year";
+                    $period = 'Current Year';
                     break;
                 case 'LY': // Last Year
                     $query->whereBetween('expdate', [
                         $today->copy()->subYear()->startOfYear(),
-                        $today->copy()->subYear()->endOfYear()
+                        $today->copy()->subYear()->endOfYear(),
                     ]);
-                    $period = "Last Year";
+                    $period = 'Last Year';
                     break;
                 case 'LT': // Life Time (all records)
                     // No date filter needed, returns all records
-                    $period = "Life Time (all records)";
+                    $period = 'Life Time (all records)';
                     break;
             }
 
             $expenses = $query->get();
 
-        } else if ($request->has('stdate') && $request->has('endate')) {
+        } elseif ($request->has('stdate') && $request->has('endate')) {
             $stdate = $request->input('stdate');
             $endate = $request->input('endate');
-            $period = "From ".$stdate." To ".$endate;
+            $period = 'From '.$stdate.' To '.$endate;
             $startDate = Carbon::parse($request->input('stdate'))->startOfDay();
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
@@ -310,9 +312,9 @@ class ExpenseController extends Controller
                 ->whereBetween('expdate', [$startDate, $endDate])
                 ->get();
 
-        } else if ($request->has('transdate')) {
+        } elseif ($request->has('transdate')) {
             $transdate = $request->input('transdate');
-            $period = "As of ".$transdate;
+            $period = 'As of '.$transdate;
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch expenses created today for the logged-in user's businessid
@@ -321,17 +323,36 @@ class ExpenseController extends Controller
                 ->get();
         } else {
             // Fetch expenses created today for the logged-in user's businessid
-             $expenses = Expense::where('businessid', $businessId)
-                 ->whereDate('expdate', /* was non-existent column transdate */ Carbon::today())
+            $expenses = Expense::where('businessid', $businessId)
+                ->whereDate('expdate', /* was non-existent column transdate */ Carbon::today())
                 ->get();
         }
 
-        
         return view('backend.expense.index', [
             'expenses' => $expenses,
             'Dropdowns' => $Dropdowns,
             'dropdownCount' => $dropdownCount,
             'period' => $period,
         ]);
+    }
+
+    /**
+     * Phase 3: approve an expense recorded by someone without expenses.approve.
+     */
+    public function approve($id)
+    {
+        $expense = Expense::forCurrentBusiness()->findOrFail($id);
+        if ($expense->approval === 'Accepted') {
+            return back()->with('success', 'Expense was already approved.');
+        }
+        if ((int) $expense->userid === (int) Auth::id()) {
+            return back()->with('error', 'You cannot approve an expense you recorded yourself.');
+        }
+
+        $old = $expense->approval;
+        $expense->update(['approval' => 'Accepted']);
+        app(AuditLogger::class)->log('expense.approved', $expense, ['approval' => $old], ['approval' => 'Accepted']);
+
+        return back()->with('success', 'Expense approved.');
     }
 }

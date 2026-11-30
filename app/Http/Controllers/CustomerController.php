@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Customer;
-use App\Models\Dropdown;
-use App\Models\Product;
-use App\Models\Transaction;
-use App\Models\TransactionDetail;
 use App\Http\Requests\CustomerRequest;
+use App\Models\Customer;
+use App\Models\Transaction;
 use App\Services\Audit\AuditLogger;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon; // Import Carbon for date handling
+use Illuminate\Support\Facades\DB; // Import Carbon for date handling
 
 class CustomerController extends Controller
 {
@@ -21,13 +17,13 @@ class CustomerController extends Controller
      */
     public function index()
     {
-        $period = "Today";
+        $period = 'Today';
         // Get the logged-in user's userid
         $businessid = $this->businessId();
 
         // Fetch assets created today for the logged-in user's userid
         $customers = Customer::where('businessid', $businessid)
-            ->with('business','user')  // Eager load the products relation
+            ->with('business', 'user')  // Eager load the products relation
             ->get();
 
         $totalCustomer = $customers->where('type', 'Customer')->count('id');
@@ -41,12 +37,12 @@ class CustomerController extends Controller
         ]);
     }
 
-
     /**
      * Store a newly created resource in storage.
      */
     public function store(CustomerRequest $request)
     {
+        $this->requirePermission($this->permissionFor($request->input('type')));
         //dd($request);
         // Step 1: Validate the input data
 
@@ -63,7 +59,7 @@ class CustomerController extends Controller
                 'email' => $request->input('email'),
                 'type' => $request->input('type'),
                 'location' => $request->input('location'),
-                'status' => "Active",
+                'status' => 'Active',
             ]);
 
             // Step 5: Commit the transaction
@@ -75,6 +71,7 @@ class CustomerController extends Controller
         } catch (\Exception $e) {
             // Rollback the transaction in case of any failure
             DB::rollBack();
+
             //dd($e->getMessage());
             // Return back with the error message
             return $this->failed($e);
@@ -84,7 +81,7 @@ class CustomerController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show( $id)
+    public function show($id)
     {
         // Get the logged-in user's userid
         $businessid = $this->businessId();
@@ -95,27 +92,27 @@ class CustomerController extends Controller
             ->with('transactions')  // Eager load the transactions relation
             ->first();
 
-        if (!$customer) {
+        if (! $customer) {
             // Handle case where customer is not found
             return response()->json(['message' => 'Customer not found'], 404);
         }
 
         // Use the transactions relationship to calculate the totals
         $TotalBuy = $customer->transactions()
-                             ->where('type', 'Purchase')
-                             ->sum('amounttotal');
+            ->where('type', 'Purchase')
+            ->sum('amounttotal');
 
         $TotalSale = $customer->transactions()
-                              ->where('type', 'Income')
-                              ->sum('amounttotal');
+            ->where('type', 'Income')
+            ->sum('amounttotal');
 
         $PaidBuy = $customer->transactions()
-                            ->where('type', 'Purchase')
-                            ->sum('amountpaid');
+            ->where('type', 'Purchase')
+            ->sum('amountpaid');
 
         $PaidSale = $customer->transactions()
-                             ->where('type', 'Income')
-                             ->sum('amountpaid');
+            ->where('type', 'Income')
+            ->sum('amountpaid');
 
         // Debugging totals (optional)
         //dd($TotalBuy, $TotalSale, $PaidBuy, $PaidSale);
@@ -129,7 +126,6 @@ class CustomerController extends Controller
         ]);
     }
 
-
     /**
      * Update the specified resource in storage.
      */
@@ -139,9 +135,12 @@ class CustomerController extends Controller
 
         $customer = Customer::forCurrentBusiness()->find($id); // was unscoped
 
-        if (!$customer) {
+        if (! $customer) {
             return redirect()->back()->with('error', 'Account not found.');
         }
+        // Phase 3: need the permission for the record's current AND new type.
+        $this->requirePermission($this->permissionFor($customer->type));
+        $this->requirePermission($this->permissionFor($request->input('type')));
 
         // Update the existing customer/ supplier record
         $customer->update([
@@ -162,6 +161,7 @@ class CustomerController extends Controller
     {
         // Was route-model-bound without a business check.
         $customer = Customer::forCurrentBusiness()->findOrFail($id);
+        $this->requirePermission($this->permissionFor($customer->type));
 
         // Now delete an customer
         $customer->delete();
@@ -169,5 +169,10 @@ class CustomerController extends Controller
 
         // Redirect with a success message
         return redirect()->route('customer.index')->with('success', 'Record deleted successfully.');
+    }
+
+    private function permissionFor(?string $type): string
+    {
+        return $type === 'Supplier' ? 'suppliers.manage' : 'customers.manage';
     }
 }

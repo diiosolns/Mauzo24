@@ -194,15 +194,15 @@
                                     </div>
 
                                     <div class="table-responsive">
+                                        @can('roles.manage')
+                                        <div class="text-center py-2">
+                                            <a href="{{ route('employee.access', $employee->id) }}" class="btn btn-primary btn-sm"><em class="icon ni ni-shield-check"></em><span>Roles &amp; effective permissions</span></a>
+                                        </div>
+                                        @endcan
                                         @if(!$access_rights)
 
                                         <div class="text-center py-2">
-                                            <p class="text-muted mb-3">No access rights assigned for this employee.</p>
-
-                                            <a href="{{ route('access-rights.create', $employee->id) }}"
-                                               class="btn btn-primary">
-                                                Add Access
-                                            </a>
+                                            <p class="text-muted mb-3">No legacy access rights recorded for this employee.</p>
                                         </div>
 
                                     @else
@@ -221,13 +221,7 @@
                                             ];
                                         @endphp
 
-                                        <!-- EDIT BUTTON -->
-                                        <div class="text-center mb-3">
-                                            <a href="{{ route('access-rights.edit', $access_rights->id) }}"
-                                               class="btn btn-warning btn-sm">
-                                                Update Access
-                                            </a>
-                                        </div>
+                                        <p class="small text-soft text-center mb-2">Legacy access levels (used only while no role is assigned)</p>
 
                                         <!-- TABLE -->
                                         <table class="table table-middle mb-0">

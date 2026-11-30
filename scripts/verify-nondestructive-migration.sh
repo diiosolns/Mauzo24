@@ -17,7 +17,7 @@ H="${DB_HOST:-127.0.0.1}"; U="${DB_USERNAME:-root}"; P="${DB_PASSWORD:-}"
 MYSQL=(mysql -h"$H" -u"$U"); [ -n "$P" ] && MYSQL+=(-p"$P")
 DUMP=(mysqldump -h"$H" -u"$U" --no-data --skip-dump-date); [ -n "$P" ] && DUMP+=(-p"$P")
 TMP="$(mktemp -d)"
-LEGACY_TABLES=$("${MYSQL[@]}" -N "$DB" -e "SHOW TABLES" | grep -vE '^(business_user|audit_logs|migrations|platform_user_roles|business_status_history|access_reset_tokens|subscription_plans|subscription_plan_prices|subscription_plan_features|business_subscriptions|subscription_invoices|payment_transactions|payment_refunds|subscription_events|notifications|notification_preferences|platform_announcements|platform_settings)$' | tr '\n' ' ')
+LEGACY_TABLES=$("${MYSQL[@]}" -N "$DB" -e "SHOW TABLES" | grep -vE '^(business_user|audit_logs|migrations|platform_user_roles|business_status_history|access_reset_tokens|subscription_plans|subscription_plan_prices|subscription_plan_features|business_subscriptions|subscription_invoices|payment_transactions|payment_refunds|subscription_events|notifications|notification_preferences|platform_announcements|platform_settings|permissions|roles|permission_role|business_role_assignments|permission_changes|rbac_managed_users)$' | tr '\n' ' ')
 
 # Fingerprint of every PRE-EXISTING column's data (new columns added by migrations are excluded),
 # so the check proves that no existing value changed, even when columns are appended to a table.

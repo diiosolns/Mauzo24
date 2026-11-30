@@ -12,6 +12,7 @@
             ['Businesses', 'platform.businesses.index', 'ni-building-fill', 'businesses.view', 'platform.businesses.*'],
             ['Categories & types', 'platform.catalog.index', 'ni-list-index-fill', 'catalog.manage', 'platform.catalog.*'],
             ['Users', 'platform.users.index', 'ni-users-fill', 'users.view', 'platform.users.*'],
+            ['Roles & permissions', 'platform.roles.index', 'ni-shield-check-fill', 'roles.manage', 'platform.roles.*'],
         ]],
         ['Billing', null, [
             ['Subscriptions', 'platform.subscriptions.index', 'ni-repeat', 'subscriptions.view', 'platform.subscriptions.*'],
@@ -121,7 +122,7 @@
                                 <li class="dropdown">
                                     <a href="#" data-bs-toggle="dropdown" class="d-flex align-items-center gap-2 text-reset">
                                         <div class="media media-md media-circle text-bg-primary"><span class="text-white fw-bold">{{ strtoupper(mb_substr($me->name, 0, 1)) }}</span></div>
-                                        <div class="d-none d-md-block small lh-sm"><div class="fw-bold">{{ $me->name }}</div><div class="text-soft">{{ implode(', ', array_map(fn($r) => config("platform.roles.$r.label", $r), $access->roles($me))) }}</div></div>
+                                        <div class="d-none d-md-block small lh-sm"><div class="fw-bold">{{ $me->name }}</div><div class="text-soft">{{ implode(', ', array_map(fn($r) => $access->roleLabel($r), $access->roles($me))) }}</div></div>
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-md dropdown-menu-end">
                                         <div class="dropdown-content dropdown-content-x-lg py-3">

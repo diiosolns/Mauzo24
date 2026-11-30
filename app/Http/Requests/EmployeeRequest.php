@@ -9,7 +9,7 @@ class EmployeeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() !== null; // route is behind business.manager
+        return $this->user() !== null; // route is behind permission:users.manage
     }
 
     public function rules(): array
@@ -27,6 +27,7 @@ class EmployeeRequest extends FormRequest
             // Never allow privilege escalation to platform admin.
             'role' => ['required', Rule::in(config('mauzo.assignable_business_roles'))],
             'expdate' => ['nullable', 'date'],
+            'access_role_id' => ['nullable', 'integer', 'exists:roles,id'],
         ];
     }
 }

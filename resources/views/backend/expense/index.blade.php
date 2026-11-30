@@ -89,6 +89,7 @@
                                                             <div class="media-text">
                                                                 <a href="{{ route('expense.show', $expense->id) }}" class="title">{{ $expense->expensename }}</a>
                                                                 <span class="small text">{{ $expense->orderno }}</span>
+                                                                @if (($expense->approval ?? 'Accepted') !== 'Accepted')<span class="badge text-bg-warning-soft">{{ $expense->approval }}</span>@endif
                                                             </div>
                                                         </div>
                                                     </td>
@@ -104,9 +105,21 @@
                                                             <div class="dropdown-menu dropdown-menu-sm dropdown-menu-end">
                                                                 <div class="dropdown-content py-1">
                                                                     <ul class="link-list link-list-hover-bg-primary link-list-md">
+                                                                        @if (($expense->approval ?? 'Accepted') === 'Pending')
+                                                                        @can('expenses.approve')
+                                                                        <li>
+                                                                            <form action="{{ route('expense.approve', $expense->id) }}" method="POST">@csrf
+                                                                                <button type="submit" class="btn btn-link link-list-item p-0 px-3"><em class="icon ni ni-check-circle"></em><span>Approve</span></button>
+                                                                            </form>
+                                                                        </li>
+                                                                        @endcan
+                                                                        @endif
+                                                                        @can('expenses.update')
                                                                         <li>
                                                                             <a href="{{ route('expense.edit', $expense->id) }}"><em class="icon ni ni-edit"></em><span>Edit</span></a>
                                                                         </li>
+                                                                        @endcan
+                                                                        @can('expenses.delete')
                                                                         <li>
                                                                             <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this expense?')) { document.getElementById('delete-form-{{ $expense->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
                                                                             <!-- Hidden Delete Form -->
@@ -115,8 +128,9 @@
                                                                                 @method('DELETE')
                                                                             </form>
                                                                         </li>
+                                                                        @endcan
                                                                         <li>
-                                                                            <a href="#"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                            <a href="{{ route('expense.show', $expense->id) }}"><em class="icon ni ni-eye"></em><span>View Details</span></a>
                                                                         </li>
                                                                     </ul>
                                                                 </div>

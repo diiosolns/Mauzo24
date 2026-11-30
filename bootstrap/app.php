@@ -14,8 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'business' => \App\Http\Middleware\ResolveBusinessContext::class,
             'admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
-            'business.manager' => \App\Http\Middleware\EnsureBusinessManager::class,
-            'module' => \App\Http\Middleware\CheckModuleAccess::class,
+            'permission' => \App\Http\Middleware\RequirePermission::class, // Phase 3 (replaces module / business.manager)
+            'force.json' => \App\Http\Middleware\ForceJsonResponse::class,
             // Phase 2
             'platform' => \App\Http\Middleware\EnsurePlatformAccess::class,
             'subscription' => \App\Http\Middleware\EnsureSubscriptionAllows::class,
@@ -25,5 +25,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureAccountActive::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // The /api/v1 interface always answers in JSON (401/403/404/422), never with login redirects or HTML.
+        $exceptions->shouldRenderJsonWhen(fn (\Illuminate\Http\Request $request) => $request->is('api/*') || $request->expectsJson());
     })->create();

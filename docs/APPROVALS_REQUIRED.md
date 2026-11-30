@@ -75,3 +75,13 @@ Original note:
 | AP-15 | Medium | Mobile-money gateway integration | Requires provider contracts/API keys (M-Pesa, Airtel, or an aggregator) and a signed webhook endpoint |
 | AP-16 | Low | Restore theme images | `public/backend/images/*` and theme avatar/mask images are missing from the repository (404s); copy them from the server |
 | AP-17 | Low | Outbound e-mail | Configure cPanel SMTP (`MAIL_MAILER=smtp`); delivered `.env` uses the `log` mailer |
+
+---
+
+## Phase 3 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-18 | High | Switch legacy employees to enforced RBAC | Run `php artisan mauzo:rbac-convert-legacy --dry-run`, have owners review it, convert, then set `MAUZO_ENFORCE_ACCESS_RIGHTS=true`. Converted users are enforced immediately; employees not yet converted stay in audit mode |
+| AP-19 | Low | Production module screens | `production.view/manage` permissions are reserved, but the module has no screens yet. This is a scope decision for Phase 4 |
+| AP-20 | Medium | API tokens for mobile clients | `/api/v1` is session-based (same-origin). Token auth needs Laravel Sanctum, a new dependency, and a token table |
