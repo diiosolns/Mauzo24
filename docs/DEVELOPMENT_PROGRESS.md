@@ -4,7 +4,81 @@
 |---|---|---|---|
 | 1 — Foundation & stabilization | `phase-01-foundation` (merged to `main`) | ✅ Complete | `PHASE_01_SUMMARY.md`, `SYSTEM_AUDIT.md` |
 | 2 — Platform administration | `phase-02-platform` (pushed, merged to `main`) | ✅ Complete | `PHASE_02_REPORT.md` |
-| 3 — Roles & permissions (RBAC) | `phase-03-access-control` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_03_REPORT.md` |
+| 3 — Roles & permissions (RBAC) | `phase-03-access-control` (pushed, merged to `main`) | ✅ Complete | `PHASE_03_REPORT.md` |
+| 4 — Business dashboard & analytics | `phase-04-business-analytics` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_04_REPORT.md` |
+
+---
+
+## Phase 4 — Business dashboard and analytics
+
+Full details, including every KPI definition: `docs/PHASE_04_REPORT.md`.
+
+### Completed features
+- **New owner/manager dashboard** (`analytics.view`); role dashboards are kept for other users. It shows:
+  - Revenue & cash: total sales, other income, cash received, average transaction value.
+  - Costs & profit: purchases, operating expenses, gross profit, estimated operating profit.
+  - Balances, stock & customers: owed by customers, owed to suppliers, inventory value, low-stock products, customers.
+  - Sales growth vs the previous period.
+- **Correct accounting.**
+  - Profit uses the cost of goods sold captured at sale (average stock cost); purchases are never subtracted from sales.
+  - Revenue, cash, income, costs and profit are clearly separated.
+  - Cancelled and reversed rows are excluded; headers and lines are never double-counted.
+- **Charts:**
+  - daily, weekly and monthly sales trend;
+  - sales vs expenses; revenue vs gross profit; income & expenditure;
+  - top products; top customers; sales by category; payment methods;
+  - inventory movement; receivables aging; business comparison.
+- **Filters:** period presets, custom range, business, category, customer, transaction type and payment status. Every card, chart and list uses the same filter object.
+- **Insights:** low stock, overdue invoices, unusual expense increases, declining sales, best products, slow-moving stock, recent activity and upcoming obligations.
+- **UI:**
+  - KPI cards with icons and definitions; interactive charts with tooltips;
+  - advanced filters modal; filter chips;
+  - recent transactions table; quick actions;
+  - currency formatting; loading and empty states;
+  - light/dark/auto theme; responsive layout.
+- **Data capture:** payment method on sales and purchases; reorder level on products.
+- **Access:** section-level permissions; plan gating of charts; JSON endpoints and `GET /api/v1/analytics` with identical rules.
+- **Performance:** a cache keyed on a data version (always fresh after changes), memoised shared scans, and new indexes.
+
+### Database migrations (additive, idempotent, reversible)
+- `2026_12_20_000001_add_business_analytics_support.php`:
+  - nullable `transactions.payment_method` and `product.reorder_level`;
+  - 6 indexes;
+  - legacy zero-date safe.
+
+### Modified / added files
+- **New:**
+  - `app/Services/Analytics/*` (`AnalyticsFilter`, `BusinessAnalytics`, `BusinessInsights`, `DashboardData`, `DataVersion`)
+  - `app/Support/Money.php`, `config/analytics.php`
+  - `app/Http/Controllers/BusinessDashboardController.php`, `Api/AnalyticsController.php`
+  - `resources/views/backend/analytics/*` (dashboard, KPI, empty, styles, filters modal, scripts)
+  - `resources/views/backend/partials/payment-method.blade.php`
+  - `tests/Feature/Analytics/*` (4 files, 26 tests)
+- **Modified:**
+  - `DashboardController` (analytics users → new dashboard)
+  - `TransactionController`, `PurchaseController`, `ProductController`
+  - sale and purchase requests (`payment_method`)
+  - `Transaction` and `Product` models
+  - `DateBucket` (weekly buckets), `AppServiceProvider`, `routes/web.php`
+  - sale, purchase, scan, edit and product views
+  - Phase 3 RBAC migration test (DDL isolation)
+
+### Test results (2026-11-30)
+- SQLite: **347 passed, 1 skipped**. MariaDB: **348 passed**. Analytics tests: 26 passed on both.
+- Production-schema migration proof: **PASS**.
+- Caches build (245 routes).
+- Browser check: all charts, filters, dark mode and mobile OK, with no JS errors.
+- Performance with 60,000 sales: cold 1.2–3.7 s on this container; cached 150–270 ms.
+
+### Remaining issues
+- Charset mismatch between `transactions` and `trans_detail` slows joins on very large histories (AP-21).
+- No historical stock valuation (AP-22).
+- Payment methods are missing on older sales and quick sales (AP-23).
+
+### Recommended next steps
+1. Review and merge `phase-04-business-analytics`, then run `php artisan migrate`.
+2. Approve the charset unification for large tenants.
+3. Next phase: a reports module (P&L, stock valuation, aging statements with export) on the analytics services.
 
 ---
 

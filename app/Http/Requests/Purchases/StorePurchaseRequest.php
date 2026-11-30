@@ -19,6 +19,7 @@ class StorePurchaseRequest extends FormRequest
             'remarks' => ['nullable', 'string', 'max:2000'],
             'amounttotal' => ['required', 'numeric', 'min:0'],
             'amountpaid' => ['required', 'numeric', 'min:0'],
+            'payment_method' => ['nullable', 'string', \Illuminate\Validation\Rule::in(array_keys(config('analytics.payment_methods')))],
             // The old code did foreach($request->items) without checking it exists.
             'items' => ['required', 'array', 'min:1'],
             'items.*.itemid' => ['required', $this->existsInBusiness('product')],

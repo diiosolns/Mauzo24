@@ -168,6 +168,7 @@ class TransactionController extends Controller
                     'unit' => '',
                     'amounttotal' => $request->input('amounttotal'),
                     'amountpaid' => $request->input('amountpaid'),
+                    'payment_method' => $request->input('payment_method'),
                     'tax' => 0,
                     'itemid' => 0,
                     'productid' => 0,
@@ -408,7 +409,7 @@ class TransactionController extends Controller
         $transaction = Transaction::forBusiness($businessid)->where('transid', $transid)->firstOrFail();
         // Phase 3: invoice managers, or the type-specific update permission.
         $this->requirePermission('invoices.manage', TransactionTypes::normalise($transaction->type) === 'purchase' ? 'purchases.update' : 'sales.update');
-        $old = $transaction->only(['transname', 'type', 'payment', 'amountpaid', 'tax', 'transdate', 'duedate', 'remarks']);
+        $old = $transaction->only(['transname', 'type', 'payment', 'amountpaid', 'payment_method', 'tax', 'transdate', 'duedate', 'remarks']);
 
         // The edit form offers "Sales", but dashboards/reports only count type 'Income'.
         // Saving "Sales" made a sale silently disappear from the dashboard totals.
@@ -419,6 +420,7 @@ class TransactionController extends Controller
             'type' => $type,
             'payment' => $request->payment,
             'amountpaid' => $request->amountpaid,
+            'payment_method' => $request->input('payment_method', $transaction->payment_method),
             'tax' => $request->input('tax', 0) ?? 0,
             'transdate' => $request->transdate,
             'duedate' => $request->duedate,
@@ -537,6 +539,7 @@ class TransactionController extends Controller
                     'unit' => '',
                     'amounttotal' => $request->input('amounttotal'),
                     'amountpaid' => $request->input('amountpaid'),
+                    'payment_method' => $request->input('payment_method'),
                     'tax' => 0,
                     'itemid' => 0,
                     'productid' => 0,

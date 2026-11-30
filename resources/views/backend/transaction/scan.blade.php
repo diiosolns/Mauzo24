@@ -213,6 +213,8 @@
                                     </div>
                                 </div>
 
+                                @include('backend.partials.payment-method')
+
                                 <!-- Submit Button -->
                                 <div class="col-lg-12 d-grid">
                                     <button type="submit" class="btn btn-primary">Save Record</button>

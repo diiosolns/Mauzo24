@@ -153,6 +153,7 @@
                 </div>
             </div>
         </div>
+        @include('backend.partials.payment-method')
 
         <!-- Remarks -->
         <div class="col-lg-12">

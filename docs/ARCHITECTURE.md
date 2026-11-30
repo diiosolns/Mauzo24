@@ -23,6 +23,9 @@ Browser ──► routes/web.php
               ├─ Rbac/BusinessAuthorizer      owner → RBAC roles → legacy mapper (Phase 3)
               ├─ Rbac/RoleManager             role CRUD, assignments, anti-escalation, history
               ├─ Rbac/PermissionCatalog       config/rbac.php ↔ permissions/roles tables
+              ├─ Analytics/BusinessAnalytics  KPIs & chart series (Phase 4; rules in PHASE_04_REPORT.md)
+              ├─ Analytics/BusinessInsights   alerts: low stock, overdue, spikes, decline, slow stock
+              ├─ Analytics/DashboardData      permission-aware, cached dashboard payload (web + API)
               ├─ Tenancy/MembershipBackfill   legacy → business_user
               ├─ Tenancy/BusinessIdGenerator  MB25xxxx identifiers
               ├─ Inventory/StockService       locked stock mutations

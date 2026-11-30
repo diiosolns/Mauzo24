@@ -155,6 +155,8 @@
                                                         </div>
                                                     </div>
 
+                                                    @include('backend.partials.payment-method', ['selected' => $trans->payment_method])
+
                                                     <!-- Tax -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">

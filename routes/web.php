@@ -62,6 +62,10 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
 
     // Dashboard (the controller sends users without dashboard.view to the first page they may open)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    // Phase 4: business analytics dashboard (page = /dashboard for analytics.view users)
+    Route::get('/dashboard/data', [\App\Http\Controllers\BusinessDashboardController::class, 'data'])->middleware('permission:analytics.view')->name('dashboard.data');
+    Route::get('/dashboard/trend', [\App\Http\Controllers\BusinessDashboardController::class, 'trend'])->middleware('permission:analytics.view')->name('dashboard.trend');
+    Route::get('/dashboard/customers', [\App\Http\Controllers\BusinessDashboardController::class, 'customers'])->middleware('permission:analytics.view')->name('dashboard.customers');
     Route::post('/dashboard/filter', [DashboardController::class, 'filter'])->middleware('permission:dashboard.view')->name('dashboard.filter');
     Route::get('/analytics/{year?}', [DashboardController::class, 'analytics'])->whereNumber('year')->middleware(['permission:analytics.view', 'plan.feature:module.analytics'])->name('dashboard.analytics');
     Route::get('/dash2', [DashboardController::class, 'dash2'])->middleware('permission:reports.view')->name('dashboard.dash2');
@@ -247,6 +251,7 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
 */
 Route::prefix('api/v1')->name('api.')->middleware(['force.json', 'auth', 'business', 'subscription'])->group(function () {
     Route::get('me', [\App\Http\Controllers\Api\MeController::class, 'show'])->name('me');
+    Route::get('analytics', [\App\Http\Controllers\Api\AnalyticsController::class, 'show'])->middleware('permission:analytics.view')->name('analytics');
     Route::get('sales', [\App\Http\Controllers\Api\SalesController::class, 'index'])->middleware(['permission:sales.view', 'plan.feature:module.sales'])->name('sales.index');
     Route::get('products', [\App\Http\Controllers\Api\ProductController::class, 'index'])->middleware('permission:inventory.view')->name('products.index');
     Route::get('expenses', [\App\Http\Controllers\Api\ExpenseController::class, 'index'])->middleware(['permission:expenses.view', 'plan.feature:module.expenses'])->name('expenses.index');

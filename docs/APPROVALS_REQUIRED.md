@@ -85,3 +85,13 @@ Original note:
 | AP-18 | High | Switch legacy employees to enforced RBAC | Run `php artisan mauzo:rbac-convert-legacy --dry-run`, have owners review it, convert, then set `MAUZO_ENFORCE_ACCESS_RIGHTS=true`. Converted users are enforced immediately; employees not yet converted stay in audit mode |
 | AP-19 | Low | Production module screens | `production.view/manage` permissions are reserved, but the module has no screens yet. This is a scope decision for Phase 4 |
 | AP-20 | Medium | API tokens for mobile clients | `/api/v1` is session-based (same-origin). Token auth needs Laravel Sanctum, a new dependency, and a token table |
+
+---
+
+## Phase 4 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-21 | Medium | Convert `transactions` (latin1) to utf8mb4 (part of AP-05) | Line↔header joins convert `transid` per row. With 60,000 sales a cold dashboard load takes 1–4 s, compared with ~0.2 s cached. Converting the table rewrites it, so it needs a maintenance window and a backup |
+| AP-22 | Low | Daily stock snapshots | The legacy schema keeps only current stock. An inventory-value trend needs a new snapshot table and a scheduled job (cron on cPanel) |
+| AP-23 | Low | Payment method for quick sales and older sales | Quick sales (store_easy) and pre-Phase 4 sales have no payment method ("Not recorded"). Options: default quick sales to cash, or leave them unknown |

@@ -20,6 +20,7 @@ class ScanStoreRequest extends FormRequest
             'type' => ['required', Rule::in(TransactionTypes::SCAN_TYPES)],
             'amounttotal' => ['required', 'numeric', 'min:0'],
             'amountpaid' => ['required', 'numeric', 'min:0'],
+            'payment_method' => ['nullable', 'string', \Illuminate\Validation\Rule::in(array_keys(config('analytics.payment_methods')))],
             'items' => ['nullable', 'array'],
             'items.*.itemid' => ['required', $this->existsInBusiness('product')],
             'items.*.qnty' => ['required', 'integer', 'min:1'],

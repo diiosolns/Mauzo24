@@ -11,10 +11,10 @@ class Transaction extends Model
     protected $table = 'transactions';
 
     protected $fillable = [
-        'businessid', 'transid', 'transname', 'qnty', 'unit', 
-        'amounttotal', 'amountpaid', 'tax', 'itemid', 'productid', 
-        'userid', 'customerid', 'type', 'category', 'payment', 
-        'approval', 'delivery', 'remarks', 'status', 'transdate', 'duedate'
+        'businessid', 'transid', 'transname', 'qnty', 'unit',
+        'amounttotal', 'amountpaid', 'tax', 'itemid', 'productid',
+        'userid', 'customerid', 'type', 'category', 'payment', 'payment_method',
+        'approval', 'delivery', 'remarks', 'status', 'transdate', 'duedate',
     ];
 
     // Relationship: Transaction belongs to a User

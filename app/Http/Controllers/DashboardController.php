@@ -26,6 +26,10 @@ class DashboardController extends Controller
         if (! $this->can('dashboard.view')) {
             return $this->landingRedirect();
         }
+        // Phase 4: owners, managers and anyone with analytics.view get the analytics dashboard.
+        if ($this->can('analytics.view')) {
+            return app(BusinessDashboardController::class)->page(request());
+        }
 
         //Get business details
         $business = session('business');

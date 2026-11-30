@@ -69,6 +69,17 @@
                                                             </div>
                                                         </div>
 
+                                                        <!-- Reorder level (Phase 4: low-stock alerts) -->
+                                                        <div class="col-lg-6">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="reorder_level">Reorder level <span class="text-soft small">(optional)</span></label>
+                                                                <div class="form-control-wrap">
+                                                                    <input type="number" step="any" min="0" id="reorder_level" name="reorder_level" class="form-control" value="{{ old('reorder_level') }}" placeholder="Default: {{ config('analytics.low_stock_threshold') }}">
+                                                                </div>
+                                                                <div class="form-note">The dashboard warns when stock falls to this quantity.</div>
+                                                            </div>
+                                                        </div>
+
                                                         <!-- Prices-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">

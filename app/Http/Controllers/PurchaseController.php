@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Purchases\StorePurchaseRequest;
+use App\Http\Requests\Sales\StoreEasySaleRequest;
+use App\Http\Requests\Sales\UpdateTransactionRequest;
 use App\Models\Customer;
 use App\Models\Dropdown;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
-use App\Http\Requests\Purchases\StorePurchaseRequest;
-use App\Http\Requests\Sales\StoreEasySaleRequest;
-use App\Http\Requests\Sales\UpdateTransactionRequest;
 use App\Services\Audit\AuditLogger;
 use App\Services\Finance\TransactionNumber;
 use App\Services\Inventory\StockService;
 use App\Support\Legacy\TransactionTypes;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon; // Import Carbon for date handling
+use Illuminate\Support\Facades\DB; // Import Carbon for date handling
 
 class PurchaseController extends Controller
 {
@@ -28,8 +28,8 @@ class PurchaseController extends Controller
      */
     public function index()
     {
-        $period = "Today";
-         // Get the logged-in user's businessid
+        $period = 'Today';
+        // Get the logged-in user's businessid
         $businessId = $this->businessId();
 
         // Fetch transactions created today for the logged-in user's businessid
@@ -39,7 +39,7 @@ class PurchaseController extends Controller
             ->with('transactionDetails.product')  // Eager load the related details and products
             ->get();
 
-        // Calculate total Purchases 
+        // Calculate total Purchases
         $totalPurchasesPaid = $transactions->where('type', 'Purchase')->sum('amountpaid');
 
         // Extract transaction details from the transactions
@@ -52,15 +52,12 @@ class PurchaseController extends Controller
             'transactions' => $transactions,
             'transactionDetails' => $transactionDetails,
             'totalpurchases' => $totalPurchases,
-            'totalpurchasesPaid'  => $totalPurchasesPaid,
+            'totalpurchasesPaid' => $totalPurchasesPaid,
             'period' => $period,
         ]);
     }
 
-    public function analytics()
-    {
-        
-    }
+    public function analytics() {}
 
     /**
      * Show the form for creating a new resource.
@@ -103,7 +100,6 @@ class PurchaseController extends Controller
         ]);
     }
 
-
     /**
      * Record a purchase (stock in) atomically. Products and supplier are
      * validated against the current business; product rows are locked.
@@ -124,6 +120,7 @@ class PurchaseController extends Controller
                     'unit' => '',
                     'amounttotal' => $request->input('amounttotal'),
                     'amountpaid' => $request->input('amountpaid'),
+                    'payment_method' => $request->input('payment_method'),
                     'tax' => 0,
                     'itemid' => 0,
                     'productid' => 0,
@@ -267,7 +264,6 @@ class PurchaseController extends Controller
         ]);
     }
 
-
     /**
      * Purchases share the generic transaction editor (was an empty method).
      */
@@ -299,9 +295,9 @@ class PurchaseController extends Controller
      */
     public function filter(Request $request)
     {
-         // Get the logged-in user's businessid
+        // Get the logged-in user's businessid
         $businessId = $this->businessId();
-        $period = "Today";
+        $period = 'Today';
 
         if ($request->has('period')) {
             $key = $request->input('period');
@@ -309,72 +305,72 @@ class PurchaseController extends Controller
 
             $today = Carbon::today();
             $query = Transaction::where('businessid', $businessId)
-                                ->whereIn('type', ['Purchase'])
-                                ->with('transactionDetails.product');  // Eager load related details and products
+                ->whereIn('type', ['Purchase'])
+                ->with('transactionDetails.product');  // Eager load related details and products
 
             switch ($key) {
                 case 'TD': // Today
                     $query->whereDate('transdate', $today);
-                    $period = "Today";
+                    $period = 'Today';
                     break;
                 case 'LD': // Yesterday
                     $query->whereDate('transdate', $today->copy()->subDay());
-                    $period = "Yesterday";
+                    $period = 'Yesterday';
                     break;
                 case 'CW': // Current Week
                     $query->whereBetween('transdate', [
                         $today->copy()->startOfWeek(),
-                        $today->copy()->endOfWeek()
+                        $today->copy()->endOfWeek(),
                     ]);
-                    $period = "Current Week";
+                    $period = 'Current Week';
                     break;
                 case 'LW': // Last Week
                     $query->whereBetween('transdate', [
                         $today->copy()->subWeek()->startOfWeek(),
-                        $today->copy()->subWeek()->endOfWeek()
+                        $today->copy()->subWeek()->endOfWeek(),
                     ]);
-                    $period = "Last Week";
+                    $period = 'Last Week';
                     break;
                 case 'CM': // Current Month
                     $query->whereBetween('transdate', [
                         $today->copy()->startOfMonth(),
-                        $today->copy()->endOfMonth()
+                        $today->copy()->endOfMonth(),
                     ]);
-                    $period = "Current Month";
+                    $period = 'Current Month';
                     break;
                 case 'LM': // Last Month
                     $query->whereBetween('transdate', [
                         $today->copy()->subMonth()->startOfMonth(),
-                        $today->copy()->subMonth()->endOfMonth()
+                        $today->copy()->subMonth()->endOfMonth(),
                     ]);
-                    $period = "Last Month";
+                    $period = 'Last Month';
                     break;
                 case 'CY': // Current Year
                     $query->whereBetween('transdate', [
                         $today->copy()->startOfYear(),
-                        $today->copy()->endOfYear()
+                        $today->copy()->endOfYear(),
                     ]);
-                    $period = "Current Year";
+                    $period = 'Current Year';
                     break;
                 case 'LY': // Last Year
                     $query->whereBetween('transdate', [
                         $today->copy()->subYear()->startOfYear(),
-                        $today->copy()->subYear()->endOfYear()
+                        $today->copy()->subYear()->endOfYear(),
                     ]);
-                    $period = "Last Year";
+                    $period = 'Last Year';
                     break;
                 case 'LT': // Life Time (all records)
                     // No date filter needed, returns all records
-                    $period = "Life Time (all records)";
+                    $period = 'Life Time (all records)';
                     break;
             }
 
             $transactions = $query->get();
 
-        } else if ($request->has('stdate') && $request->has('endate')) {
+        } elseif ($request->has('stdate') && $request->has('endate')) {
             $stdate = $request->input('stdate');
             $endate = $request->input('endate');
-            $period = "From ".$stdate." To ".$endate;
+            $period = 'From '.$stdate.' To '.$endate;
             $startDate = Carbon::parse($request->input('stdate'))->startOfDay();
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
@@ -385,9 +381,9 @@ class PurchaseController extends Controller
                 ->with('transactionDetails.product')  // Eager load the related details and products
                 ->get();
 
-        } else if ($request->has('transdate')) {
+        } elseif ($request->has('transdate')) {
             $transdate = $request->input('transdate');
-            $period = "As of ".$transdate;
+            $period = 'As of '.$transdate;
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
@@ -406,7 +402,7 @@ class PurchaseController extends Controller
                 ->get();
         }
 
-        // Calculate total Purchases 
+        // Calculate total Purchases
         $totalPurchasesPaid = $transactions->where('type', 'Purchase')->sum('amountpaid');
 
         // Extract transaction details from the transactions
@@ -419,7 +415,7 @@ class PurchaseController extends Controller
             'transactions' => $transactions,
             'transactionDetails' => $transactionDetails,
             'totalpurchases' => $totalPurchases,
-            'totalpurchasesPaid'  => $totalPurchasesPaid,
+            'totalpurchasesPaid' => $totalPurchasesPaid,
             'period' => $period,
         ]);
     }

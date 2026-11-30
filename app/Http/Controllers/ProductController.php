@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Customer;
 use App\Models\Dropdown;
-use App\Models\Product;
 use App\Models\ItemFamily;
+use App\Models\Product;
 use App\Services\Audit\AuditLogger;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon; // Import Carbon for date handling
+use Illuminate\Support\Facades\DB; // Import Carbon for date handling
 use Illuminate\Support\Str;
-use Milon\Barcode\Facades\DNS1DFacade as DNS1D; //For barcode display in drade view
 
+//For barcode display in drade view
 
 class ProductController extends Controller
 {
@@ -54,11 +53,7 @@ class ProductController extends Controller
         ]);
     }
 
-
-    public function analytics()
-    {
-        
-    }
+    public function analytics() {}
 
     /**
      * Show the form for creating a new resource.
@@ -82,7 +77,6 @@ class ProductController extends Controller
             ->limit(8)
             ->get();
 
-
         // Pass the counts along with the data to the view
         return view('backend.product.add', [
             'distinctProductCountPerType' => $distinctProductCountPerType,
@@ -103,6 +97,7 @@ class ProductController extends Controller
             'qnty' => 'required|numeric|min:0',
             'unitprice' => 'required|numeric|min:0',
             'totalprice' => 'required|numeric|min:0',
+            'reorder_level' => 'nullable|numeric|min:0',
         ]);
 
         // Phase 2: plan limit on products per business
@@ -117,7 +112,7 @@ class ProductController extends Controller
         try {
 
             // Step 1: Create product with temporary unique barcode
-            $tempBarcode = 'TMP' . Str::uuid();
+            $tempBarcode = 'TMP'.Str::uuid();
 
             $product = Product::create([
                 'businessid' => $this->businessId(),
@@ -127,11 +122,12 @@ class ProductController extends Controller
                 'qnty' => $request->qnty,
                 'unitprice' => $request->unitprice,
                 'totalprice' => $request->totalprice,
+                'reorder_level' => $request->filled('reorder_level') ? $request->reorder_level : null,
                 'remarks' => $request->remarks,
                 'approval' => 'Accepted',
                 'status' => 'Closed',
                 'userid' => auth()->user()->id,
-                'barcode' => $tempBarcode // temporary unique value
+                'barcode' => $tempBarcode, // temporary unique value
             ]);
 
             // Step 2: Generate final barcode from ID
@@ -193,7 +189,6 @@ class ProductController extends Controller
         ]);
     }
 
-
     /**
      * Show the form for editing the specified resource.
      */
@@ -202,7 +197,7 @@ class ProductController extends Controller
         // Get the logged-in user's businessid
         $businessId = $this->businessId();
 
-         // Get product details
+        // Get product details
         $Product = Product::where('businessid', $businessId)
             ->where('id', $id)
             ->firstOrFail();
@@ -220,7 +215,6 @@ class ProductController extends Controller
             ->groupBy('type')
             ->limit(8)
             ->get();
-
 
         // Pass the counts along with the data to the view
         return view('backend.product.edit', [
@@ -243,6 +237,7 @@ class ProductController extends Controller
             'qnty' => 'required|integer|min:0',
             'unitprice' => 'required|numeric|min:0',
             'totalprice' => 'required|numeric|min:0',
+            'reorder_level' => 'nullable|numeric|min:0',
             'remarks' => 'nullable|string|max:500',
         ]);
 
@@ -252,7 +247,7 @@ class ProductController extends Controller
             ->firstOrFail();
 
         // Update the product with the request data
-        $old = $product->only(['name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice']);
+        $old = $product->only(['name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice', 'reorder_level']);
 
         $product->update([
             'name' => $request->input('name'),
@@ -261,6 +256,7 @@ class ProductController extends Controller
             'qnty' => $request->input('qnty'),
             'unitprice' => $request->input('unitprice'),
             'totalprice' => $request->input('totalprice'),
+            'reorder_level' => $request->filled('reorder_level') ? $request->input('reorder_level') : null,
             'remarks' => $request->input('remarks'),
             'userid' => Auth::id(), // Optionally update the user ID if it represents the last user to modify
         ]);
@@ -269,7 +265,6 @@ class ProductController extends Controller
 
         return redirect()->route('product.index')->with('success', 'Product updated successfully.');
     }
-
 
     /**
      * Remove the specified resource from storage.
@@ -288,7 +283,6 @@ class ProductController extends Controller
         return redirect()->route('product.index')->with('success', 'Product deleted successfully.');
     }
 
-
     public function printBarcodes()
     {
         // Get the logged-in user's businessid
@@ -303,5 +297,4 @@ class ProductController extends Controller
 
         return view('backend.product.barcode_labels', compact('products'));
     }
-
 }

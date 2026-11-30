@@ -140,4 +140,12 @@ test('the RBAC migration is additive and reversible; legacy columns survive', fu
     (require $file)->up();
     (require $file)->up();
     expect(Role::where('is_system', true)->count())->toBe(13);
+
+    // MySQL/MariaDB DDL implicitly commits the RefreshDatabase transaction: remove this test's rows explicitly.
+    $ids = DB::table('business_user')->where('businessid', $biz->businessid)->pluck('user_id')->push($biz->userid)->unique()->all();
+    DB::table('access_rights')->where('businessid', $biz->businessid)->delete();
+    DB::table('business_user')->where('businessid', $biz->businessid)->delete();
+    DB::table('audit_logs')->where('businessid', $biz->businessid)->delete();
+    DB::table('business')->where('businessid', $biz->businessid)->delete();
+    DB::table('users')->whereIn('id', $ids)->delete();
 });
