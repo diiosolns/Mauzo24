@@ -1,0 +1,10 @@
+[24-Sep-2025 13:03:00 UTC] Home directory set to: /home/nizyxhmy
+[24-Sep-2025 13:03:00 UTC] Binary directory: /home/nizyxhmy/bin, Manager path: /home/nizyxhmy/bin/ssl-manager
+[24-Sep-2025 13:03:00 UTC] API Base URL: https://externalautossl.service.spaceship.com/api/v1/externalautossl/user
+[24-Sep-2025 13:03:00 UTC] Download URL: https://ssl-manager.s3.amazonaws.com/bin/ssl-manager
+[24-Sep-2025 13:03:00 UTC] Fetching manager info.
+[24-Sep-2025 13:03:00 UTC] Running command: /home/nizyxhmy/bin/ssl-manager info 2>/dev/null
+[24-Sep-2025 13:03:00 UTC] Manager info: Control panel credentials found
+Vendor credentials found
+Manager is ready
+

@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Transaction extends Model
+{
+    protected $table = 'transactions';
+
+    protected $fillable = [
+        'businessid', 'transid', 'transname', 'qnty', 'unit', 
+        'amounttotal', 'amountpaid', 'tax', 'itemid', 'productid', 
+        'userid', 'customerid', 'type', 'category', 'payment', 
+        'approval', 'delivery', 'remarks', 'status', 'transdate', 'duedate'
+    ];
+
+    // Relationship: Transaction belongs to a User
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'userid', 'id');
+    }
+
+    // Relationship: Transaction belongs to a Product
+    public function product()
+    {
+        return $this->belongsTo(Product::class, 'productid', 'id');
+    }
+
+    // Relationship: Transaction belongs to a Business
+    public function business()
+    {
+        return $this->belongsTo(Business::class, 'businessid', 'businessid');
+    }
+
+    // Relationship: Transaction has many Transaction Details
+    public function transactionDetails()
+    {
+        return $this->hasMany(TransactionDetail::class, 'transid', 'transid');
+    }
+}

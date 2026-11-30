@@ -1,0 +1,297 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Customer;
+use App\Models\Dropdown;
+use App\Models\Product;
+use App\Models\ItemFamily;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon; // Import Carbon for date handling
+use Illuminate\Support\Str;
+use Milon\Barcode\Facades\DNS1DFacade as DNS1D; //For barcode display in drade view
+
+
+class ProductController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+
+        // Get dropdowns for 'Reason' & 'Service' category
+        $Dropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Reason', 'Service'])
+            ->orderBy('keyword', 'asc')
+            ->get();
+        $dropdownCount = $Dropdowns->count(); // Count dropdowns
+
+        // Get active products
+        $Products = Product::where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->orderBy('name', 'asc')
+            ->get();
+
+        // Get distinct product count per type
+        $distinctProductCountPerType = Product::select('type', DB::raw('count(distinct id) as product_count'))
+            ->where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->groupBy('type')
+            ->get();
+
+        return view('backend.product.index', [
+            'Products' => $Products,
+            'productCount' => $Products->count(), // Count all products
+            'Dropdowns' => $Dropdowns,
+            'dropdownCount' => $dropdownCount,
+            'distinctProductCountPerType' => $distinctProductCountPerType, // Pass distinct product count per type
+        ]);
+    }
+
+
+    public function analytics()
+    {
+        
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+
+        // Get items family categories
+        $ItemFamily = ItemFamily::where('businessid', $businessId)
+            ->whereIn('cat', ['Product'])
+            ->orderBy('type', 'asc')
+            ->get();
+
+        // Get distinct product count per type with a limit of 10
+        $distinctProductCountPerType = Product::select('type', DB::raw('count(distinct id) as product_count'))
+            ->where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->groupBy('type')
+            ->limit(8)
+            ->get();
+
+
+        // Pass the counts along with the data to the view
+        return view('backend.product.add', [
+            'distinctProductCountPerType' => $distinctProductCountPerType,
+            'ItemFamily' => $ItemFamily,
+        ]);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'type' => 'required|string',
+            'cat' => 'required|string',
+            'remarks' => 'nullable|string',
+            'qnty' => 'required|numeric|min:0',
+            'unitprice' => 'required|numeric|min:0',
+            'totalprice' => 'required|numeric|min:0',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+
+            // Step 1: Create product with temporary unique barcode
+            $tempBarcode = 'TMP' . Str::uuid();
+
+            $product = Product::create([
+                'businessid' => auth()->user()->businessid,
+                'name' => $request->name,
+                'type' => $request->type,
+                'cat' => $request->cat,
+                'qnty' => $request->qnty,
+                'unitprice' => $request->unitprice,
+                'totalprice' => $request->totalprice,
+                'remarks' => $request->remarks,
+                'approval' => 'Accepted',
+                'status' => 'Closed',
+                'userid' => auth()->user()->id,
+                'barcode' => $tempBarcode // temporary unique value
+            ]);
+
+            // Step 2: Generate final barcode from ID
+            $finalBarcode =
+                str_pad($product->id, 8, '0', STR_PAD_LEFT);
+
+            // Step 3: Update barcode
+            $product->barcode = $finalBarcode;
+            $product->save();
+
+            DB::commit();
+
+            return redirect()
+                ->route('product.index')
+                ->with('success', 'Item recorded successfully!');
+
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return back()->withErrors([
+                'error' => 'An error occurred: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($id)
+    {
+        // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+
+        // Get dropdowns for 'Reason' & 'Service' category
+        $Dropdowns = Dropdown::where('businessid', $businessId)
+            ->where('cat', ['Reason', 'Service'])
+            ->orderBy('keyword', 'asc')
+            ->get();
+        $dropdownCount = $Dropdowns->count(); // Count dropdowns
+
+        // Get active products
+        $Products = Product::where('businessid', $businessId)
+            ->where('type', $id)
+            ->orderBy('name', 'asc')
+            ->get();
+
+        // Get distinct product count per type
+        $distinctProductCountPerType = Product::select('type', DB::raw('count(distinct id) as product_count'))
+            ->where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->groupBy('type')
+            ->get();
+
+        return view('backend.product.index', [
+            'Products' => $Products,
+            'productCount' => $Products->count(), // Count all products
+            'Dropdowns' => $Dropdowns,
+            'dropdownCount' => $dropdownCount,
+            'distinctProductCountPerType' => $distinctProductCountPerType, // Pass distinct product count per type
+        ]);
+    }
+
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+
+         // Get product details
+        $Product = Product::where('businessid', $businessId)
+            ->where('id', $id)
+            ->first();
+
+        // Get items family categories
+        $ItemFamily = ItemFamily::where('businessid', $businessId)
+            ->whereIn('cat', ['Product'])
+            ->orderBy('type', 'asc')
+            ->get();
+
+        // Get distinct product count per type with a limit of 10
+        $distinctProductCountPerType = Product::select('type', DB::raw('count(distinct id) as product_count'))
+            ->where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->groupBy('type')
+            ->limit(8)
+            ->get();
+
+
+        // Pass the counts along with the data to the view
+        return view('backend.product.edit', [
+            'distinctProductCountPerType' => $distinctProductCountPerType,
+            'ItemFamily' => $ItemFamily,
+            'Product' => $Product,
+        ]);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        // Validate the incoming data
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|string|max:100',
+            'cat' => 'required|string|max:100',
+            'qnty' => 'required|integer|min:0',
+            'unitprice' => 'required|numeric|min:0',
+            'totalprice' => 'required|numeric|min:0',
+            'remarks' => 'nullable|string|max:500',
+        ]);
+
+        // Find the product by ID and check if it belongs to the user's business
+        $product = Product::where('id', $id)
+            ->where('businessid', Auth::user()->businessid)
+            ->firstOrFail();
+
+        // Update the product with the request data
+        $product->update([
+            'name' => $request->input('name'),
+            'type' => $request->input('type'),
+            'cat' => $request->input('type'),
+            'qnty' => $request->input('qnty'),
+            'unitprice' => $request->input('unitprice'),
+            'totalprice' => $request->input('totalprice'),
+            'remarks' => $request->input('remarks'),
+            'userid' => Auth::id(), // Optionally update the user ID if it represents the last user to modify
+        ]);
+
+        return redirect()->route('product.index')->with('success', 'Product updated successfully.');
+    }
+
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        // Find the product by ID and check if it belongs to the user's business
+        $product = Product::where('id', $id)
+            ->where('businessid', Auth::user()->businessid)
+            ->firstOrFail();
+
+        // Attempt to delete the product
+        $product->delete();
+
+        // Redirect back with a success message
+        return redirect()->route('product.index')->with('success', 'Product deleted successfully.');
+    }
+
+
+    public function printBarcodes()
+    {
+        // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+
+        // Get active products
+        $products = Product::where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->orderBy('name', 'asc')
+            //->take(100) // number per sheet
+            ->get();
+
+        return view('backend.product.barcode_labels', compact('products'));
+    }
+
+}

@@ -1,0 +1,1069 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BankTrans;
+use App\Models\Business;
+use App\Models\BusinessCat;
+use App\Models\BusinessType;
+use App\Models\Cache;
+use App\Models\CacheLock;
+use App\Models\Country;
+use App\Models\Customer;
+use App\Models\Doc;
+use App\Models\Dropdown;
+use App\Models\Electricity;
+use App\Models\ElectricityExpense;
+use App\Models\EmailVerify;
+use App\Models\Employee;
+use App\Models\Expense;
+use App\Models\Product;
+use App\Models\Test;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
+use App\Models\User;
+use App\Models\WakalaBalance;
+use App\Models\WakalaInfo;
+use App\Models\WakalaTrans;
+use App\Models\AccessRight;
+use App\Models\Asset;
+use App\Models\BankInfo;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon; // Import Carbon for date handling
+
+
+class DashboardController extends Controller
+{
+    //
+    public function index()
+    {
+        //Get business details
+        $business = session('business');
+        $period = "Current month";
+         // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+        $role = Auth::user()->role;
+
+        //dd($business);
+
+        /// WAKALA
+        $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+            ->whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)
+            ->sum('amount');
+        $wakalaAmount = WakalaTrans::where('businessid', $businessId)
+            ->whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)
+            ->selectRaw('DATE(created_at) as date, SUM(amount) as amount')
+            ->groupBy('date')
+            ->get();
+        $totalWakalaAmount = $wakalaAmount->sum('amount');
+        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+            ->whereDate('created_at', Carbon::today())
+            ->sum('amount');
+
+        /// TRANSACTIONS (SALES &INCOME)
+        $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->sum('amounttotal');
+        $salesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->selectRaw('DATE(transdate) as date, SUM(amounttotal) as amounttotal')
+            ->groupBy('date')
+            ->get();
+        $totalSalesAmount = $salesAmount->sum('amounttotal');
+        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// PURCHASES
+        $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->sum('amounttotal');
+        $purchasesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->selectRaw('DATE(transdate) as date, SUM(amounttotal) as amounttotal')
+            ->groupBy('date')
+            ->get();
+        $totalPurchasesAmount = $purchasesAmount->sum('amounttotal');
+        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// EXPENSES
+        $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+            ->whereMonth('expdate', Carbon::now()->month)
+            ->whereYear('expdate', Carbon::now()->year)
+            ->sum('amount');
+        $expensesAmount = Expense::where('businessid', $businessId)
+            ->whereMonth('expdate', Carbon::now()->month)
+            ->whereYear('expdate', Carbon::now()->year)
+            ->selectRaw('DATE(expdate) as date, SUM(amount) as amount')
+            ->groupBy('date')
+            ->get();
+        $totalExpensesAmount = $expensesAmount->sum('amount');
+        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+            ->whereDate('expdate', Carbon::today())
+            ->sum('amount');
+
+        // Get employees
+        $Employees = User::where('businessid', $businessId)
+            ->get();
+
+        // Calculate the percentage of the month completed
+        $currentDay = date('j'); 
+        $totalDaysInMonth = date('t'); 
+        $percentageOfMonth = round(($currentDay / $totalDaysInMonth) * 100, 0);
+
+        // Retrieve categories and items for dropdowns
+        $Dropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Reason'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        $ServiceDropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Source'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        // Get active products
+        $Products = Product::where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->where('name', 'LIKE', '%PRD01%') 
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $lastSupplierId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Supplier'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        $lastCustomerId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Customer'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        if($role === "admin")
+        {
+            return view('backend.admin.dashboard', [
+                'totalWakalaAmountCurrentMonth' => $totalWakalaAmountCurrentMonth,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'period' => $period,
+            ]);
+        } else if($role === "Owner")
+        {
+            return view('backend.owner.dashboard', [
+                'totalWakalaAmountCurrentMonth' => $totalWakalaAmountCurrentMonth,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'Employees' => $Employees,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+
+                /*'wakalaAmount' => $wakalaAmount,
+                'totalWakalaAmount' => $totalWakalaAmount,
+                'salesAmount' => $salesAmount,
+                'totalSalesAmount' => $totalSalesAmount,
+                'purchasesAmount' => $purchasesAmount,
+                'totalPurchasesAmount' => $totalPurchasesAmount,
+                'expensesAmount' => $expensesAmount,
+                'totalExpensesAmount' => $totalExpensesAmount,*/
+            ]);
+        } else if($role === "Worker")
+        {
+            return view('backend.worker.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+            ]);
+        } else if($role === "Worker2")
+        {
+            return view('backend.worker2.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+                'Dropdowns' => $Dropdowns,
+                'Products' => $Products,
+                'lastSupplierId' => $lastSupplierId,
+                'lastCustomerId' => $lastCustomerId,
+                'ServiceDropdowns' => $ServiceDropdowns,
+                'salesAmount' => $salesAmount,
+                'purchasesAmount' => $purchasesAmount,
+                'expensesAmount' => $expensesAmount,
+            ]);
+        } else
+        {
+            //
+        }
+        
+    }
+
+    // Switch Business
+    public function switch_business(Request $request, $id)
+    {
+        // Get the logged-in user's ID
+        $user = Auth::user();
+
+        // Find the business by ID
+        $business = Business::where('businessid', $id)->first();
+
+        // Check if business exists
+        if (!$business) {
+            return back()->withErrors(['error' => 'Business not found']);
+        }
+
+        // Update user's business ID
+        $user->businessid = $id;
+        $user->save();
+
+        // Update business session details
+        $request->session()->put('business', [
+            'id' => $business->id,
+            'businessid' => $business->businessid,
+            'name' => $business->name,
+            'country' => $business->country,
+            'city' => $business->city,
+            'street' => $business->street,
+            'website' => $business->website,
+            'currency' => $business->currency,
+            'type' => $business->type,
+            'phone' => $business->phone,
+            'email' => $business->email,
+            'img' => $business->img,
+            'status' => $business->status,
+            'expdate' => $business->expdate,
+        ]);
+
+        // Optional: Add a success message or redirect
+        return redirect()->route('dashboard')->with('success', 'Business switched successfully.');
+    }
+
+     /**
+     * Show the trends.
+     */
+    public function analytics($year = null)
+    {
+        //Get business details
+        $business = session('business');
+        $period = "Current Year";
+         // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+        $role = Auth::user()->role;
+        $year = $year ?? Carbon::now()->year;
+        
+        //Transaction Years
+        $TransYears = Transaction::where('businessid', $businessId)
+            ->selectRaw('DISTINCT YEAR(transdate) as year')
+            ->orderBy('year', 'desc')
+            ->get();
+        
+        //Monthly Amounts
+        $salesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereYear('transdate', $year)
+            ->selectRaw("DATE_FORMAT(transdate, '%Y-%m') as month, SUM(amounttotal) as amounttotal")
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+            
+        $PurchasesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereYear('transdate', $year)
+            ->selectRaw("DATE_FORMAT(transdate, '%Y-%m') as month, SUM(amounttotal) as amounttotal")
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+            
+        $expensesAmount = Expense::where('businessid', $businessId)
+            ->whereYear('expdate', $year)
+            ->selectRaw("DATE_FORMAT(expdate, '%Y-%m') as month, SUM(amount) as amounttotal")
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+
+
+
+        return view('backend.owner.analytics', [
+                'period' => $year,
+                'salesAmount' => $salesAmount,
+                'PurchasesAmount' => $PurchasesAmount,
+                'expensesAmount' => $expensesAmount,
+                'TransYears' => $TransYears,
+            ]);
+    }
+    
+    
+     /**
+     * Show the second dashboard - Dash 2.
+     */
+    public function dash2()
+    {
+        //Get business details
+        $business = session('business');
+        $period = "Current month";
+         // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+        $role = Auth::user()->role;
+
+        //dd($business);
+
+        /// WAKALA
+        $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+            ->whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)
+            ->sum('amount');
+        $wakalaAmount = WakalaTrans::where('businessid', $businessId)
+            ->whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)
+            ->selectRaw('DATE(created_at) as date, SUM(amount) as amount')
+            ->groupBy('date')
+            ->get();
+        $totalWakalaAmount = $wakalaAmount->sum('amount');
+        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+            ->whereDate('created_at', Carbon::today())
+            ->sum('amount');
+
+        /// TRANSACTIONS (SALES &INCOME)
+        $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->sum('amounttotal');
+        $salesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->selectRaw('DATE(transdate) as date, SUM(amounttotal) as amounttotal')
+            ->groupBy('date')
+            ->get();
+        $totalSalesAmount = $salesAmount->sum('amounttotal');
+        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// PURCHASES
+        $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->sum('amounttotal');
+        $purchasesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereMonth('transdate', Carbon::now()->month)
+            ->whereYear('transdate', Carbon::now()->year)
+            ->selectRaw('DATE(transdate) as date, SUM(amounttotal) as amounttotal')
+            ->groupBy('date')
+            ->get();
+        $totalPurchasesAmount = $purchasesAmount->sum('amounttotal');
+        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// EXPENSES
+        $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+            ->whereMonth('expdate', Carbon::now()->month)
+            ->whereYear('expdate', Carbon::now()->year)
+            ->sum('amount');
+        $expensesAmount = Expense::where('businessid', $businessId)
+            ->whereMonth('expdate', Carbon::now()->month)
+            ->whereYear('expdate', Carbon::now()->year)
+            ->selectRaw('DATE(expdate) as date, SUM(amount) as amount')
+            ->groupBy('date')
+            ->get();
+        $totalExpensesAmount = $expensesAmount->sum('amount');
+        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+            ->whereDate('expdate', Carbon::today())
+            ->sum('amount');
+
+        // Get employees
+        $Employees = User::where('businessid', $businessId)
+            ->get();
+
+        // Calculate the percentage of the month completed
+        $currentDay = date('j'); 
+        $totalDaysInMonth = date('t'); 
+        $percentageOfMonth = round(($currentDay / $totalDaysInMonth) * 100, 0);
+
+        // Retrieve categories and items for dropdowns
+        $Dropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Reason'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        $ServiceDropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Source'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        // Get active products
+        $Products = Product::where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->where('name', 'LIKE', '%PRD01%') 
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $lastSupplierId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Supplier'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        $lastCustomerId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Customer'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        if($role === "admin")
+        {
+            return view('backend.admin.dashboard', [
+                'totalWakalaAmountCurrentMonth' => $totalWakalaAmountCurrentMonth,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'period' => $period,
+            ]);
+        }  else if($role === "Worker")
+        {
+            return view('backend.worker.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+            ]);
+        } else if($role === "Owner")
+        {
+            return view('backend.owner.dash2', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+                'Dropdowns' => $Dropdowns,
+                'Products' => $Products,
+                'lastSupplierId' => $lastSupplierId,
+                'lastCustomerId' => $lastCustomerId,
+                'ServiceDropdowns' => $ServiceDropdowns,
+                'salesAmount' => $salesAmount,
+                'purchasesAmount' => $purchasesAmount,
+                'expensesAmount' => $expensesAmount,
+            ]);
+        } else
+        {
+            //
+        }
+    }
+
+    /**
+     * Filter a listing of the resource.
+     */
+    public function filter(Request $request)
+    {
+        $role = Auth::user()->role;
+         // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+        $period = "Today";
+
+        /// WAKALA
+        $totalWakalaAmountCurrentMonth_query = WakalaTrans::where('businessid', $businessId);
+        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+            ->whereDate('created_at', Carbon::today())
+            ->sum('amount');
+
+        /// TRANSACTIONS (SALES &INCOME)
+        $totalSalesAmountCurrentMonth_query = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income');
+        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// PURCHASES
+        $totalPurchasesAmountCurrentMonth_query = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase');
+        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// EXPENSES
+        $totalExpensesAmountCurrentMonth_query = Expense::where('businessid', $businessId);
+        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+            ->whereDate('expdate', Carbon::today())
+            ->sum('amount');
+
+        // Get employees
+        $Employees = User::where('businessid', $businessId)
+            ->get();
+
+        if ($request->has('period')) {
+            $key = $request->input('period');
+            //dd($key);
+            $today = Carbon::today();
+
+            switch ($key) {
+                case 'TD': // Today
+                    $totalSalesAmountCurrentMonth_query->whereDate('transdate', $today);
+                    $totalPurchasesAmountCurrentMonth_query->whereDate('transdate', $today);
+                    $totalExpensesAmountCurrentMonth_query->whereDate('expdate', $today);
+                    $totalWakalaAmountCurrentMonth_query->whereDate('created_at', $today);
+                    $period = "Today";
+                    break;
+                case 'LD': // Yesterday
+                    $totalSalesAmountCurrentMonth_query->whereDate('transdate', $today->copy()->subDay());
+                    $totalPurchasesAmountCurrentMonth_query->whereDate('transdate', $today->copy()->subDay());
+                    $totalExpensesAmountCurrentMonth_query->whereDate('expdate', $today->copy()->subDay());
+                    $totalWakalaAmountCurrentMonth_query->whereDate('created_at', $today->copy()->subDay());
+                    $period = "Yesterday";
+                    break;
+                case 'CW': // Current Week
+                    $totalSalesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->startOfWeek(),
+                        $today->copy()->endOfWeek()
+                    ]);
+                    $totalPurchasesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->startOfWeek(),
+                        $today->copy()->endOfWeek()
+                    ]);
+                    $totalExpensesAmountCurrentMonth_query->whereBetween('expdate', [
+                        $today->copy()->startOfWeek(),
+                        $today->copy()->endOfWeek()
+                    ]);
+                    $totalWakalaAmountCurrentMonth_query->whereBetween('created_at', [
+                        $today->copy()->startOfWeek(),
+                        $today->copy()->endOfWeek()
+                    ]);
+                    $period = "Current Week";
+                    break;
+                case 'LW': // Last Week
+                    $totalSalesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->subWeek()->startOfWeek(),
+                        $today->copy()->subWeek()->endOfWeek()
+                    ]);
+                    $totalPurchasesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->subWeek()->startOfWeek(),
+                        $today->copy()->subWeek()->endOfWeek()
+                    ]);
+                    $totalExpensesAmountCurrentMonth_query->whereBetween('expdate', [
+                        $today->copy()->subWeek()->startOfWeek(),
+                        $today->copy()->subWeek()->endOfWeek()
+                    ]);
+                    $totalWakalaAmountCurrentMonth_query->whereBetween('created_at', [
+                        $today->copy()->subWeek()->startOfWeek(),
+                        $today->copy()->subWeek()->endOfWeek()
+                    ]);
+                    $period = "Last Week";
+                    break;
+                case 'CM': // Current Month
+                    $totalSalesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->startOfMonth(),
+                        $today->copy()->endOfMonth()
+                    ]);
+                    $totalPurchasesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->startOfMonth(),
+                        $today->copy()->endOfMonth()
+                    ]);
+                    $totalExpensesAmountCurrentMonth_query->whereBetween('expdate', [
+                        $today->copy()->startOfMonth(),
+                        $today->copy()->endOfMonth()
+                    ]);
+                    $totalWakalaAmountCurrentMonth_query->whereBetween('created_at', [
+                        $today->copy()->startOfMonth(),
+                        $today->copy()->endOfMonth()
+                    ]);
+                    $period = "Current Month";
+                    break;
+                case 'LM': // Last Month
+                    $totalSalesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->subMonth()->startOfMonth(),
+                        $today->copy()->subMonth()->endOfMonth()
+                    ]);
+                    $totalPurchasesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->subMonth()->startOfMonth(),
+                        $today->copy()->subMonth()->endOfMonth()
+                    ]);
+                    $totalExpensesAmountCurrentMonth_query->whereBetween('expdate', [
+                        $today->copy()->subMonth()->startOfMonth(),
+                        $today->copy()->subMonth()->endOfMonth()
+                    ]);
+                    $totalWakalaAmountCurrentMonth_query->whereBetween('created_at', [
+                        $today->copy()->subMonth()->startOfMonth(),
+                        $today->copy()->subMonth()->endOfMonth()
+                    ]);
+                    $period = "Last Month";
+                    break;
+                case 'CY': // Current Year
+                    $totalSalesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->startOfYear(),
+                        $today->copy()->endOfYear()
+                    ]);
+                    $totalPurchasesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->startOfYear(),
+                        $today->copy()->endOfYear()
+                    ]);
+                    $totalExpensesAmountCurrentMonth_query->whereBetween('expdate', [
+                        $today->copy()->startOfYear(),
+                        $today->copy()->endOfYear()
+                    ]);
+                    $totalWakalaAmountCurrentMonth_query->whereBetween('created_at', [
+                        $today->copy()->startOfYear(),
+                        $today->copy()->endOfYear()
+                    ]);
+                    $period = "Current Year";
+                    break;
+                case 'LY': // Last Year
+                    $totalSalesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->subYear()->startOfYear(),
+                        $today->copy()->subYear()->endOfYear()
+                    ]);
+                    $totalPurchasesAmountCurrentMonth_query->whereBetween('transdate', [
+                        $today->copy()->subYear()->startOfYear(),
+                        $today->copy()->subYear()->endOfYear()
+                    ]);
+                    $totalExpensesAmountCurrentMonth_query->whereBetween('expdate', [
+                        $today->copy()->subYear()->startOfYear(),
+                        $today->copy()->subYear()->endOfYear()
+                    ]);
+                    $totalWakalaAmountCurrentMonth_query->whereBetween('created_at', [
+                        $today->copy()->subYear()->startOfYear(),
+                        $today->copy()->subYear()->endOfYear()
+                    ]);
+                    $period = "Last Year";
+                    break;
+                case 'LT': // Life Time (all records)
+                    // No date filter needed, returns all records
+                    $period = "Life Time (all records)";
+                    break;
+            }
+
+            $totalWakalaAmountCurrentMonth = $totalWakalaAmountCurrentMonth_query->sum('amount');
+            $totalSalesAmountCurrentMonth = $totalSalesAmountCurrentMonth_query->sum('amounttotal');
+            $totalPurchasesAmountCurrentMonth = $totalPurchasesAmountCurrentMonth_query->sum('amounttotal');
+            $totalExpensesAmountCurrentMonth = $totalExpensesAmountCurrentMonth_query->sum('amount');
+
+        } else if ($request->has('stdate') && $request->has('endate')) {
+            $stdate = $request->input('stdate');
+            $endate = $request->input('endate');
+            $period = "From ".$stdate." To ".$endate;
+            $startDate = Carbon::parse($request->input('stdate'))->startOfDay();
+            $endDate = Carbon::parse($request->input('endate'))->endOfDay();
+
+            // Fetch data for the logged-in user's businessid
+            /// WAKALA
+            $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+                 ->whereBetween('created_at', [$startDate, $endDate])
+                ->sum('amount');
+
+            /// TRANSACTIONS (SALES &INCOME)
+            $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+                ->where('type', 'Income')
+                 ->whereBetween('transdate', [$startDate, $endDate])
+                ->sum('amounttotal');
+
+            /// PURCHASES
+            $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+                ->where('type', 'Purchase')
+                 ->whereBetween('transdate', [$startDate, $endDate])
+                ->sum('amounttotal');
+
+            /// EXPENSES
+            $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+                 ->whereBetween('expdate', [$startDate, $endDate])
+                ->sum('amount');
+
+        } else if ($request->has('transdate')) {
+            $transdate = $request->input('transdate');
+            $period = "As of ".$transdate;
+            $Date = Carbon::parse($request->input('transdate'))->startOfDay();
+
+            // Fetch data for the logged-in user's businessid
+            /// WAKALA
+            $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+                ->whereDate('created_at', $Date)
+                ->sum('amount');
+
+            /// TRANSACTIONS (SALES &INCOME)
+            $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+                ->where('type', 'Income')
+                 ->whereDate('transdate', $Date)
+                ->sum('amounttotal');
+
+            /// PURCHASES
+            $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+                ->where('type', 'Purchase')
+                ->whereDate('transdate', $Date)
+                ->sum('amounttotal');
+
+            /// EXPENSES
+            $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+                ->whereDate('expdate', $Date)
+                ->sum('amount');
+
+        } else {
+            // Fetch data for the logged-in user's businessid
+            /// WAKALA
+            $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+                ->whereDate('created_at', Carbon::today())
+                ->sum('amount');
+
+            /// TRANSACTIONS (SALES &INCOME)
+            $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+                ->where('type', 'Income')
+                 ->whereDate('transdate', Carbon::today())
+                ->sum('amounttotal');
+
+            /// PURCHASES
+            $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+                ->where('type', 'Purchase')
+                ->whereDate('transdate', Carbon::today())
+                ->sum('amounttotal');
+
+            /// EXPENSES
+            $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+                ->whereDate('expdate', Carbon::today())
+                ->sum('amount');
+        }
+
+        // Calculate the percentage of the month completed
+        $currentDay = date('j'); 
+        $totalDaysInMonth = date('t'); 
+        $percentageOfMonth = round(($currentDay / $totalDaysInMonth) * 100, 0);
+
+        // Retrieve categories and items for dropdowns
+        $Dropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Reason'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        $ServiceDropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Source'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        // Get active products
+        $Products = Product::where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->where('name', 'LIKE', '%PRD01%') 
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $lastSupplierId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Supplier'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        $lastCustomerId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Customer'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        if($role === "admin")
+        {
+            return view('backend.admin.dashboard', [
+                'totalWakalaAmountCurrentMonth' => $totalWakalaAmountCurrentMonth,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'period' => $period,
+            ]);
+        } 
+        else if($role === "Owner")
+        {
+            return view('backend.owner.dashboard', [
+                'totalWakalaAmountCurrentMonth' => $totalWakalaAmountCurrentMonth,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'Employees' => $Employees,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+            ]);
+        } 
+        else if($role === "Worker")
+        {
+            return view('backend.worker.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+            ]);
+        } 
+        else if($role === "Worker2")
+        {
+            return view('backend.worker2.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+                'Dropdowns' => $Dropdowns,
+                'Products' => $Products,
+                'lastSupplierId' => $lastSupplierId,
+                'lastCustomerId' => $lastCustomerId,
+                'ServiceDropdowns' => $ServiceDropdowns,
+                'salesAmount' => $salesAmount,
+                'purchasesAmount' => $purchasesAmount,
+                'expensesAmount' => $expensesAmount,
+            ]);
+        } 
+        else
+        {
+            //
+        }
+    }
+
+
+     /**
+     * Show the second dashboard - Dash 2.
+     */
+    public function filter2(Request $request)
+    {
+        //Get business details
+        $business = session('business');
+        
+         // Get the logged-in user's businessid
+        $businessId = Auth::user()->businessid;
+        $role = Auth::user()->role;
+
+        //dd($business);
+
+        if ($request->has('transmonth')) {
+            $date = Carbon::parse($request->input('transmonth'));
+            $transmonth = Carbon::parse($request->input('transmonth'))->format('F Y');
+            $period = $transmonth;
+            $month = $date->month;
+            $year = $date->year;
+        } else {
+            $month = Carbon::now()->month;
+            $year = Carbon::now()->year;
+            $period = "Current month";
+        }
+
+        /// WAKALA
+        $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+            ->whereMonth('created_at', $month)
+            ->whereYear('created_at', $year)
+            ->sum('amount');
+        $wakalaAmount = WakalaTrans::where('businessid', $businessId)
+            ->whereMonth('created_at', $month)
+            ->whereYear('created_at', $year)
+            ->selectRaw('DATE(created_at) as date, SUM(amount) as amount')
+            ->groupBy('date')
+            ->get();
+        $totalWakalaAmount = $wakalaAmount->sum('amount');
+        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+            ->whereDate('created_at', Carbon::today())
+            ->sum('amount');
+
+        /// TRANSACTIONS (SALES &INCOME)
+        $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereMonth('transdate', $month)
+            ->whereYear('transdate', $year)
+            ->sum('amounttotal');
+        $salesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereMonth('transdate', $month)
+            ->whereYear('transdate', $year)
+            ->selectRaw('DATE(transdate) as date, SUM(amounttotal) as amounttotal')
+            ->groupBy('date')
+            ->get();
+        $totalSalesAmount = $salesAmount->sum('amounttotal');
+        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Income')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// PURCHASES
+        $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereMonth('transdate', $month)
+            ->whereYear('transdate', $year)
+            ->sum('amounttotal');
+        $purchasesAmount = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereMonth('transdate', $month)
+            ->whereYear('transdate', $year)
+            ->selectRaw('DATE(transdate) as date, SUM(amounttotal) as amounttotal')
+            ->groupBy('date')
+            ->get();
+        $totalPurchasesAmount = $purchasesAmount->sum('amounttotal');
+        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+            ->where('type', 'Purchase')
+            ->whereDate('transdate', Carbon::today())
+            ->sum('amounttotal');
+
+        /// EXPENSES
+        $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+            ->whereMonth('expdate', $month)
+            ->whereYear('expdate', $year)
+            ->sum('amount');
+        $expensesAmount = Expense::where('businessid', $businessId)
+            ->whereMonth('expdate', $month)
+            ->whereYear('expdate', $year)
+            ->selectRaw('DATE(expdate) as date, SUM(amount) as amount')
+            ->groupBy('date')
+            ->get();
+        $totalExpensesAmount = $expensesAmount->sum('amount');
+        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+            ->whereDate('expdate', Carbon::today())
+            ->sum('amount');
+
+        // Get employees
+        $Employees = User::where('businessid', $businessId)
+            ->get();
+
+        // Calculate the percentage of the month completed
+        $currentDay = date('j'); 
+        $totalDaysInMonth = date('t'); 
+        $percentageOfMonth = round(($currentDay / $totalDaysInMonth) * 100, 0);
+
+        // Retrieve categories and items for dropdowns
+        $Dropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Reason'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        $ServiceDropdowns = Dropdown::where('businessid', $businessId)
+            ->whereIn('cat', ['Source'])
+            ->where('keyword', 'LIKE', '%KWD01%') 
+            ->orderBy('keyword', 'asc')
+            ->get();
+
+        // Get active products
+        $Products = Product::where('businessid', $businessId)
+            ->whereIn('status', ['Closed'])
+            ->where('name', 'LIKE', '%PRD01%') 
+            ->orderBy('name', 'asc')
+            ->get();
+
+        $lastSupplierId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Supplier'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        $lastCustomerId = Customer::where('businessid', $businessId)
+            ->whereIn('type', ['Customer'])
+            ->whereIn('status', ['Active'])
+            ->latest('id') 
+            ->value('id'); 
+
+        if($role === "admin")
+        {
+            return view('backend.admin.dashboard', [
+                'totalWakalaAmountCurrentMonth' => $totalWakalaAmountCurrentMonth,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'period' => $period,
+            ]);
+        }  else if($role === "Worker")
+        {
+            return view('backend.worker.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+            ]);
+        } 
+        else if($role === "Worker2")
+        {
+            return view('backend.worker2.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+                'Dropdowns' => $Dropdowns,
+                'Products' => $Products,
+                'lastSupplierId' => $lastSupplierId,
+                'lastCustomerId' => $lastCustomerId,
+                'ServiceDropdowns' => $ServiceDropdowns,
+                'salesAmount' => $salesAmount,
+                'purchasesAmount' => $purchasesAmount,
+                'expensesAmount' => $expensesAmount,
+            ]);
+        } 
+        else if($role === "Owner")
+        {
+            return view('backend.owner.dash2', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'totalSalesAmountCurrentMonth' => $totalSalesAmountCurrentMonth,
+                'totalPurchasesAmountCurrentMonth' => $totalPurchasesAmountCurrentMonth,
+                'totalExpensesAmountCurrentMonth' => $totalExpensesAmountCurrentMonth,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+                'Dropdowns' => $Dropdowns,
+                'Products' => $Products,
+                'lastSupplierId' => $lastSupplierId,
+                'lastCustomerId' => $lastCustomerId,
+                'ServiceDropdowns' => $ServiceDropdowns,
+                'salesAmount' => $salesAmount,
+                'purchasesAmount' => $purchasesAmount,
+                'expensesAmount' => $expensesAmount,
+            ]);
+        } else
+        {
+            //
+        }
+    }
+
+}
