@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Employee;
 use App\Models\AccessRight;
+use App\Models\BusinessMembership;
+use App\Http\Requests\EmployeeRequest;
+use App\Models\Business;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -20,7 +24,7 @@ class EmployeeController extends Controller
     {
         $period = "Today";
         // Get the logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Fetch assets created today for the logged-in user's businessid
         $employees = Employee::where('businessid', $businessid)
@@ -39,7 +43,7 @@ class EmployeeController extends Controller
     public function create()
     {
         // Get the logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Fetch assets created today for the logged-in user's businessid
         $employees = Employee::where('businessid', $businessid)
@@ -54,55 +58,52 @@ class EmployeeController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(EmployeeRequest $request)
     {
-        // Get logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
+        $owner = Auth::user();
 
-        // Default values
-        $online = 0;
-        $userimg = "def.png";
+        $employee = DB::transaction(function () use ($request, $businessid, $owner) {
+            $employee = Employee::create([
+                'businessid' => $businessid,
+                'name'       => $request->name,
+                'phone'      => $request->phone,
+                'email'      => $request->email,
+                'username'   => $request->phone,
+                'password'   => Hash::make($request->password),
+                'role'       => $request->role,
+                'userimg'    => 'def.png',
+                'online'     => 0,
+                // users.expdate is NOT NULL; the old code inserted NULL when the field was empty.
+                'expdate'    => $request->filled('expdate') ? $request->expdate : $owner->expdate,
+            ]);
 
-        // Validate request
-        $request->validate([
-            'name'  => 'required|string|max:255',
-            'phone' => 'required|string|max:20|unique:users,phone',
-            'email' => 'nullable|email|unique:users,email',
-            'password' => 'required|min:8',
-            'role' => 'required'
-        ]);
+            // CREATE DEFAULT ACCESS RIGHTS (View Only = 1)
+            AccessRight::create([
+                'businessid' => $businessid,
+                'userid'     => $employee->id,
+                'store'      => 1,
+                'production' => 1,
+                'sales'      => 1,
+                'expenses'   => 1,
+                'banking'    => 1,
+                'assets'     => 1,
+                'settings'   => 1,
+                'dashboard'  => 1,
+                'wakala'     => 1,
+                'income'     => 1,
+            ]);
 
-        // Create Employee
-        $employee = Employee::create([
-            'businessid' => $businessid,
-            'name'       => $request->name,
-            'phone'      => $request->phone,
-            'email'      => $request->email,
-            'username'   => $request->phone,
-            'password'   => Hash::make($request->password),
-            'role'       => $request->role,
-            'userimg'    => $userimg,
-            'online'     => $online,
-            'expdate'    => $request->expdate
-        ]);
+            BusinessMembership::updateOrCreate(
+                ['businessid' => $businessid, 'user_id' => $employee->id],
+                ['role' => $request->role, 'status' => BusinessMembership::STATUS_ACTIVE, 'source' => 'created'],
+            );
 
-        // CREATE DEFAULT ACCESS RIGHTS (View Only = 1)
-        AccessRight::create([
-            'businessid' => $businessid,
-            'userid'     => $employee->id,
-            'store'      => 1,
-            'production' => 1,
-            'sales'      => 1,
-            'expenses'   => 1,
-            'banking'    => 1,
-            'assets'     => 1,
-            'settings'   => 1,
-            'dashboard'  => 1,
-            'wakala'     => 1,
-            'income'     => 1,
-        ]);
+            return $employee;
+        });
 
-        // Redirect back
+        app(AuditLogger::class)->log('employee.created', $employee, new: $employee->only(['name', 'phone', 'role', 'businessid']));
+
         return redirect()
             ->route('employee.index')
             ->with('success', 'Employee created successfully with default access rights.');
@@ -113,7 +114,7 @@ class EmployeeController extends Controller
      */
     public function show($id)
     {
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         $employee = Employee::where('id', $id)
             ->where('businessid', $businessid)
@@ -137,7 +138,7 @@ class EmployeeController extends Controller
     public function edit($id)
     {
         // Get logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Find employee belonging to this business
         $employee = Employee::where('id', $id)
@@ -160,44 +161,45 @@ class EmployeeController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(EmployeeRequest $request, $id)
     {
-        // Get logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
-        // Find employee
         $employee = Employee::where('id', $id)
             ->where('businessid', $businessid)
             ->firstOrFail();
 
-        // Validate input
-        $request->validate([
-            'name'  => 'required|string|max:255',
-            'phone' => 'required|string|max:20|unique:users,phone,' . $employee->id,
-            'email' => 'nullable|email|unique:users,email,' . $employee->id,
-            'role'  => 'required'
-        ]);
+        $isBusinessOwner = Business::where('businessid', $businessid)->where('userid', $employee->id)->exists();
+        if ($isBusinessOwner && $request->role !== 'Owner') {
+            return back()->withErrors(['role' => 'The business owner\'s role cannot be changed.'])->withInput();
+        }
 
-        // Update data
+        $old = $employee->only(['name', 'phone', 'email', 'role', 'expdate']);
+
         $employee->name  = $request->name;
         $employee->phone = $request->phone;
         $employee->email = $request->email;
         $employee->username = $request->phone; // keep username same as phone
         $employee->role  = $request->role;
 
-        // Update password only if provided
         if ($request->filled('password')) {
             $employee->password = Hash::make($request->password);
         }
 
-        // Optional expdate update
         if ($request->filled('expdate')) {
             $employee->expdate = $request->expdate;
         }
 
-        $employee->save();
+        DB::transaction(function () use ($employee, $businessid, $request) {
+            $employee->save();
+            BusinessMembership::where('businessid', $businessid)->where('user_id', $employee->id)
+                ->update(['role' => $request->role]);
+        });
 
-        // Redirect after update
+        app(AuditLogger::class)->log('employee.updated', $employee, $old, $employee->only(array_keys($old)) + [
+            'password_changed' => $request->filled('password'),
+        ]);
+
         return redirect()
             ->route('employee.index')
             ->with('success', 'Employee updated successfully.');
@@ -209,7 +211,7 @@ class EmployeeController extends Controller
     public function destroy($id)
     {
         // Get logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Find employee belonging to this business
         $employee = Employee::where('id', $id)
@@ -223,8 +225,19 @@ class EmployeeController extends Controller
                 ->with('error', 'You cannot delete your own account.');
         }
 
+        if (Business::where('businessid', $businessid)->where('userid', $employee->id)->exists()) {
+            return redirect()
+                ->route('employee.index')
+                ->with('error', 'The business owner cannot be deleted.');
+        }
+
         // Delete employee
-        $employee->delete();
+        DB::transaction(function () use ($employee, $businessid) {
+            BusinessMembership::where('businessid', $businessid)->where('user_id', $employee->id)->delete();
+            $employee->delete();
+        });
+
+        app(AuditLogger::class)->log('employee.deleted', $employee, $employee->only(['name', 'phone', 'role', 'businessid']));
 
         return redirect()
             ->route('employee.index')

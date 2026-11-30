@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TransactionDetail extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'trans_detail';
 
     protected $fillable = [

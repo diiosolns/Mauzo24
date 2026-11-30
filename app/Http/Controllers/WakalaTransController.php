@@ -4,12 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\WakalaTrans;
 use App\Models\WakalaInfo;
+use App\Http\Requests\Finance\WakalaTransactionRequest;
+use App\Services\Audit\AuditLogger;
+use App\Services\Finance\BalanceService;
+use App\Services\Finance\InsufficientBalance;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon; // Import Carbon for date handling
 
 class WakalaTransController extends Controller
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -17,7 +24,7 @@ class WakalaTransController extends Controller
     {
         $period = "Today";
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Fetch transactions created today for the logged-in user's businessid
         $transactions = WakalaTrans::where('businessid', $businessId)
@@ -48,127 +55,89 @@ class WakalaTransController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
-     * Store a newly created resource in storage.
+     * Cash-In (customer deposits cash, agent float decreases) /
+     * Cash-Out (customer withdraws cash, agent float increases).
+     * Phase 1: agent must belong to the current business, row locked, atomic.
      */
-    public function store(Request $request)
+    public function store(WakalaTransactionRequest $request, BalanceService $balances)
     {
-        // Validate the request data
-        $request->validate([
-            'transdate' => 'required|date',
-            'agentid' => 'required|integer',
-            'phone' => 'nullable|string|max:20',
-            'amount' => 'required|numeric',
-            'type' => 'required|string|in:Cash-In,Cash-Out',
-            'remarks' => 'nullable|string',
-        ]);
+        $businessid = $this->businessId();
+        $amount = (float) $request->input('amount');
 
-        // Get the agent's balance from wakala_info
-        $wakalaInfo = WakalaInfo::find($request->input('agentid'));
+        try {
+            $trans = DB::transaction(function () use ($request, $balances, $businessid, $amount) {
+                $wakalaInfo = $balances->lockAgent($businessid, $request->input('agentid'));
 
-        // Check if it's a Cash-In transaction and validate the balance
-        if ($request->input('type') === 'Cash-In') {
-            if ($wakalaInfo->balance < $request->input('amount')) {
-                // If balance is insufficient, redirect back with an error
-                return redirect()->back()->with('error', 'Transaction amount exceeds the agent balance.');
-            }
+                if ($request->input('type') === 'Cash-In') {
+                    $balances->debit($wakalaInfo, $amount, 'Transaction amount exceeds the agent balance.');
+                } else {
+                    $balances->credit($wakalaInfo, $amount);
+                }
 
-            // Update agent's balance for Cash-In (subtract amount)
-            $wakalaInfo->balance -= $request->input('amount');
+                return WakalaTrans::create([
+                    'businessid' => $businessid,
+                    'userid' => Auth::id(),
+                    'agentid' => $wakalaInfo->id,
+                    'phone' => $request->input('phone'),
+                    'service' => $wakalaInfo->service,
+                    'amount' => $amount,
+                    'type' => $request->input('type'),
+                    'remarks' => $request->input('remarks'),
+                    'status' => 'Active',
+                    'transdate' => $request->input('transdate'), // legacy varchar format kept as submitted (validated date)
+                ]);
+            });
+        } catch (InsufficientBalance $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
 
-        // If it's a Cash-Out transaction, increase the agent's balance
-        if ($request->input('type') === 'Cash-Out') {
-            // Update agent's balance for Cash-Out (add amount)
-            $wakalaInfo->balance += $request->input('amount');
-        }
+        $this->audit->log('wakala.transaction_created', $trans, new: $trans->only(['agentid', 'amount', 'type']));
 
-        // Save the updated balance
-        $wakalaInfo->save();
-
-        // Proceed to create the transaction
-        WakalaTrans::create([
-            'businessid' => Auth::user()->businessid, // Get the logged-in user's businessid
-            'userid' => Auth::id(), // Get the logged-in user's id
-            'agentid' => $request->input('agentid'),
-            'phone' => $request->input('phone'),
-            'service' => $wakalaInfo->service, // Get service from wakala_info
-            'amount' => $request->input('amount'),
-            'type' => $request->input('type'),
-            'remarks' => $request->input('remarks'),
-            'status' => 'Active',
-            'transdate' => $request->input('transdate'),
-        ]);
-
-        // Redirect back with success message
         return redirect()->route('wakala.transactions')->with('success', 'Transaction added successfully');
     }
 
 
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(WakalaTrans $wakalaTrans)
-    {
-        //
-    }
+
+
 
     /**
-     * Show the form for editing the specified resource.
+     * Reverse and delete a wakala transaction (was unscoped: any business's
+     * transaction could be deleted and its agent balance altered).
      */
-    public function edit(WakalaTrans $wakalaTrans)
+    public function destroy($id, BalanceService $balances)
     {
-        //
-    }
+        $businessid = $this->businessId();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, WakalaTrans $wakalaTrans)
-    {
-        //
-    }
+        try {
+            $trans = DB::transaction(function () use ($id, $balances, $businessid) {
+                $wakalaTrans = WakalaTrans::forBusiness($businessid)->lockForUpdate()->findOrFail($id);
+                $wakalaInfo = $balances->lockAgent($businessid, $wakalaTrans->agentid);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(WakalaTrans $wakalaTrans)
-    {
-        // Retrieve the agent's information
-        $wakalaInfo = WakalaInfo::find($wakalaTrans->agentid);
+                if ($wakalaTrans->type === 'Cash-In') {
+                    $balances->credit($wakalaInfo, (float) $wakalaTrans->amount);
+                } elseif ($wakalaTrans->type === 'Cash-Out') {
+                    $balances->debit($wakalaInfo, (float) $wakalaTrans->amount, 'Insufficient balance to undo the Cash-Out transaction.');
+                }
 
-        // Check the type of transaction and update the balance accordingly
-        if ($wakalaTrans->type === 'Cash-In') {
-            // If it's a Cash-In transaction, add the amount back to the agent's balance
-            $wakalaInfo->balance += $wakalaTrans->amount;
+                $wakalaTrans->delete();
+
+                return $wakalaTrans;
+            });
+        } catch (InsufficientBalance $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            abort(404);
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
 
-        if ($wakalaTrans->type === 'Cash-Out') {
-            // If it's a Cash-Out transaction, subtract the amount from the agent's balance
-            if ($wakalaInfo->balance >= $wakalaTrans->amount) {
-                $wakalaInfo->balance -= $wakalaTrans->amount;
-            } else {
-                // If for some reason the balance is insufficient to subtract, give an error (optional)
-                return redirect()->back()->with('error', 'Insufficient balance to undo the Cash-Out transaction.');
-            }
-        }
+        $this->audit->log('wakala.transaction_deleted', $trans, $trans->toArray());
 
-        // Save the updated agent balance
-        $wakalaInfo->save();
-
-        // Now delete the transaction
-        $wakalaTrans->delete();
-
-        // Redirect with a success message
         return redirect()->route('wakala.transactions')->with('success', 'Transaction deleted successfully.');
     }
 
@@ -179,7 +148,7 @@ class WakalaTransController extends Controller
     public function filter(Request $request)
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         $wakalainfos = WakalaInfo::where('businessid', $businessId)

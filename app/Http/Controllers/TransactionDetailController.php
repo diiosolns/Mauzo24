@@ -5,91 +5,73 @@ namespace App\Http\Controllers;
 use App\Models\TransactionDetail;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Transaction;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TransactionDetailController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
+
+
 
     /**
-     * Show the form for creating a new resource.
+     * Line items have no screen of their own; show the parent transaction.
+     * (Views link here with either a line id or a transid.)
      */
-    public function create()
+    public function show($id)
     {
-        //
+        return redirect()->route('transaction.show', $this->resolveTransid($id));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function edit($id)
     {
-        //
+        return redirect()->route('transaction.edit', $this->resolveTransid($id));
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(TransactionDetail $transactionDetail)
+    private function resolveTransid($id): string
     {
-        //
+        $businessid = $this->businessId();
+
+        $detail = TransactionDetail::forBusiness($businessid)->find($id);
+        if ($detail) {
+            return $detail->transid;
+        }
+
+        return Transaction::forBusiness($businessid)->where('transid', $id)->firstOrFail()->transid;
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(TransactionDetail $transactionDetail)
-    {
-        //
-    }
 
     /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, TransactionDetail $transactionDetail)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
+     * Delete one line item and recompute the transaction total atomically.
+     * NOTE: legacy behaviour kept - stock is not restored and amountpaid is
+     * forced to the new total (both listed in docs/APPROVALS_REQUIRED.md).
      */
     public function destroy($id)
     {
-        // Get logged-in businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
-        // Find the detail record
-        $detail = TransactionDetail::where('id', $id)
-            ->where('businessid', $businessid)
-            ->firstOrFail();
-
-        // Get transaction id before deleting
+        $detail = TransactionDetail::forBusiness($businessid)->findOrFail($id);
         $transid = $detail->transid;
 
-        // Delete the item
-        $detail->delete();
+        $newTotal = DB::transaction(function () use ($detail, $businessid, $transid) {
+            $detail->delete();
 
-        // Recalculate new total
-        $newTotal = TransactionDetail::where('transid', $transid)
-            ->where('businessid', $businessid)
-            ->sum('total_amount');
+            $newTotal = TransactionDetail::forBusiness($businessid)
+                ->where('transid', $transid)
+                ->sum('total_amount');
 
-        // Update transaction total
-        Transaction::where('transid', $transid)
-            ->where('businessid', $businessid)
-            ->update([
-                'amounttotal' => $newTotal,
-                'amountpaid' => $newTotal
-            ]);
+            Transaction::forBusiness($businessid)
+                ->where('transid', $transid)
+                ->update([
+                    'amounttotal' => $newTotal,
+                    'amountpaid' => $newTotal,
+                ]);
 
-        // Redirect back
+            return $newTotal;
+        });
+
+        app(AuditLogger::class)->log('transaction.line_deleted', $detail, $detail->toArray(), ['transid' => $transid, 'new_total' => $newTotal]);
+
         return redirect()
             ->back()
             ->with('success', 'Item deleted and total updated successfully.');

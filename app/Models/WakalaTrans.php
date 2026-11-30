@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class WakalaTrans extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     use HasFactory;
 
     protected $table = 'wakala_trans';

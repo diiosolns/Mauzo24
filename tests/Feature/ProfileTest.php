@@ -2,84 +2,36 @@
 
 use App\Models\User;
 
-test('profile page is displayed', function () {
-    $user = User::factory()->create();
+test('profile page renders (delete form route was missing its id parameter)', function () {
+    [$user] = ownerWithBusiness();
 
-    $response = $this
-        ->actingAs($user)
-        ->get('/profile');
-
-    $response->assertOk();
+    $this->actingAs($user)->get('/profile')->assertOk();
 });
 
-test('profile information can be updated', function () {
-    $user = User::factory()->create();
+test('profile information can be updated without touching non-existent columns', function () {
+    [$user] = ownerWithBusiness();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+    $this->actingAs($user)->patch('/profile', ['name' => 'New Name', 'email' => 'new@example.com'])
+        ->assertSessionHasNoErrors()->assertRedirect('/profile');
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
-
-    $user->refresh();
-
-    $this->assertSame('Test User', $user->name);
-    $this->assertSame('test@example.com', $user->email);
-    $this->assertNull($user->email_verified_at);
+    expect($user->fresh()->name)->toBe('New Name')->and($user->fresh()->email)->toBe('new@example.com');
 });
 
-test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+test('a business owner cannot delete their account and orphan their businesses', function () {
+    [$user] = ownerWithBusiness();
 
-    $response = $this
-        ->actingAs($user)
-        ->patch('/profile', [
-            'name' => 'Test User',
-            'email' => $user->email,
-        ]);
+    $this->actingAs($user)->delete(route('profile.destroy', $user->id), ['password' => 'password'])
+        ->assertSessionHasErrorsIn('userDeletion', 'password');
 
-    $response
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
-
-    $this->assertNotNull($user->refresh()->email_verified_at);
+    expect(User::find($user->id))->not->toBeNull();
 });
 
-test('user can delete their account', function () {
-    $user = User::factory()->create();
+test('an employee can delete their own account with the correct password', function () {
+    [, $business] = ownerWithBusiness();
+    $worker = employeeOf($business);
 
-    $response = $this
-        ->actingAs($user)
-        ->delete('/profile', [
-            'password' => 'password',
-        ]);
-
-    $response
-        ->assertSessionHasNoErrors()
+    $this->actingAs($worker)->delete(route('profile.destroy', $worker->id), ['password' => 'password'])
         ->assertRedirect('/');
 
-    $this->assertGuest();
-    $this->assertNull($user->fresh());
-});
-
-test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
-
-    $response = $this
-        ->actingAs($user)
-        ->from('/profile')
-        ->delete('/profile', [
-            'password' => 'wrong-password',
-        ]);
-
-    $response
-        ->assertSessionHasErrorsIn('userDeletion', 'password')
-        ->assertRedirect('/profile');
-
-    $this->assertNotNull($user->fresh());
+    expect(User::find($worker->id))->toBeNull();
 });

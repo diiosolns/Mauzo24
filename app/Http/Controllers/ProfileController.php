@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Business;
+use App\Models\BusinessMembership;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,13 +29,15 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $old = $user->only(['name', 'email']);
+        $user->fill($request->validated());
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
-        }
+        // The legacy users table has no email_verified_at column; the Breeze code
+        // that reset it produced an SQL error whenever the e-mail changed.
 
-        $request->user()->save();
+        $user->save();
+        app(AuditLogger::class)->log('user.profile_updated', $user, $old, $user->only(['name', 'email']));
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
@@ -48,8 +53,19 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Deleting an owner would orphan every business, product and transaction they own.
+        if (Business::where('userid', $user->id)->exists()) {
+            return Redirect::back()->withErrors(
+                ['password' => 'Business owners cannot delete their account while they own businesses. Please contact support.'],
+                'userDeletion'
+            );
+        }
+
+        app(AuditLogger::class)->log('user.self_deleted', $user);
+
         Auth::logout();
 
+        BusinessMembership::where('user_id', $user->id)->delete();
         $user->delete();
 
         $request->session()->invalidate();

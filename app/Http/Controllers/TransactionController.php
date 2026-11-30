@@ -7,6 +7,14 @@ use App\Models\Dropdown;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Http\Requests\Sales\ScanStoreRequest;
+use App\Http\Requests\Sales\StoreEasySaleRequest;
+use App\Http\Requests\Sales\StoreSaleRequest;
+use App\Http\Requests\Sales\UpdateTransactionRequest;
+use App\Services\Audit\AuditLogger;
+use App\Services\Finance\TransactionNumber;
+use App\Services\Inventory\StockService;
+use App\Support\Legacy\TransactionTypes;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -14,13 +22,15 @@ use Carbon\Carbon; // Import Carbon for date handling
 
 class TransactionController extends Controller
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         // Fetch transactions created today for the logged-in user's businessid
@@ -55,7 +65,7 @@ class TransactionController extends Controller
     public function index_transactions()
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         // Fetch transactions created today for the logged-in user's businessid
@@ -102,7 +112,7 @@ class TransactionController extends Controller
     public function create()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get active customers
         $Customers = Customer::where('businessid', $businessId)
@@ -139,252 +149,169 @@ class TransactionController extends Controller
 
 
     /**
-     * Store a newly created resource in storage.
+     * Record a sale (products and/or services) atomically.
+     *
+     * Phase 1: products/services/customers are validated against the CURRENT
+     * business (previously any business's ids were accepted and that other
+     * business's stock was decremented), product rows are locked to prevent
+     * overselling, and stock arithmetic is unchanged from the legacy code.
      */
-    public function store(Request $request)
+    public function store(StoreSaleRequest $request, StockService $stock)
     {
-        //dd($request->input('transdate'));
-        // Step 1: Validate the input data
-        $request->validate([
-            'transdate' => 'required|date', // Validate transdate
-            'customerid' => 'required|exists:customer,id',
-            'duedate' => 'required|date',
-            'transdate' => 'required|date',
-            'delivery' => 'required|string',
-            'remarks' => 'nullable|string',
-            'amounttotal' => 'required|numeric|min:0',
-            'amountpaid' => 'required|numeric|min:0',
-
-            // Validate each item in the "items" array
-            'items.*.itemid' => 'required|exists:product,id',
-            'items.*.qnty' => 'required|integer|min:1',
-            'items.*.total_amount' => 'required|numeric|min:0',
-
-            // Validate each service in the "services" array
-            'services.*.serviceid' => 'required|exists:dropdown,id',
-            'services.*.qnty' => 'nullable|integer|min:1',
-            'services.*.total_amount' => 'nullable|numeric|min:0',
-        ]);
-
-        // Step 2: Begin database transaction for atomicity
-        DB::beginTransaction();
-
-        //Get transaction ID
-        $transid = '00000000';
+        $businessid = $this->businessId();
+        $userid = Auth::id();
+        $transdate = Carbon::parse($request->input('transdate'));
 
         try {
-            // Step 3: Create the Transaction
-            $transaction = Transaction::create([
-                'businessid' => auth()->user()->businessid,
-                'transid' => $transid,
-                'transname' => 'Sales',
-                'qnty' => 0,
-                'unit' => '',
-                'amounttotal' => $request->input('amounttotal'),
-                'amountpaid' => $request->input('amountpaid'),
-                'tax' => 0,
-                'itemid' => 0,
-                'productid' => 0,
-                'customerid' => $request->input('customerid'),
-                'duedate' => $request->input('duedate'),
-                'delivery' => $request->input('delivery'),
-                'remarks' => $request->input('remarks'),
-                'type' => 'Income',
-                'category' => 'Invoice', 
-                'payment' => 'Paid', 
-                'approval' => 'Accepted',
-                'status' => 'Closed',
-                'userid' => auth()->user()->id,
-                'transdate' => Carbon::parse($request->input('transdate')), // Store transdate in created_at
-            ]);
+            $transaction = DB::transaction(function () use ($request, $stock, $businessid, $userid, $transdate) {
+                $transaction = Transaction::create([
+                    'businessid' => $businessid,
+                    'transid' => TransactionNumber::PLACEHOLDER,
+                    'transname' => 'Sales',
+                    'qnty' => 0,
+                    'unit' => '',
+                    'amounttotal' => $request->input('amounttotal'),
+                    'amountpaid' => $request->input('amountpaid'),
+                    'tax' => 0,
+                    'itemid' => 0,
+                    'productid' => 0,
+                    'customerid' => $request->input('customerid'),
+                    'duedate' => $request->input('duedate'),
+                    'delivery' => $request->input('delivery'),
+                    'remarks' => $request->input('remarks'),
+                    'type' => TransactionTypes::SALE,
+                    'category' => 'Invoice',
+                    'payment' => 'Paid',
+                    'approval' => 'Accepted',
+                    'status' => 'Closed',
+                    'userid' => $userid,
+                    'transdate' => $transdate,
+                ]);
+                TransactionNumber::assign($transaction, 'transid');
 
-            // Generate businessid in the format MB + 6-digit user ID
-            $transaction->transid = '24' . str_pad($transaction->id, 6, '0', STR_PAD_LEFT);
-            $transaction->save();  // Save the updated businessid
+                foreach ((array) $request->input('items', []) as $item) {
+                    $qnty = (float) $item['qnty'];
+                    $product = $stock->lockProduct($businessid, $item['itemid']);
+                    $stock->assertAvailable($product, $qnty);
+                    $unitprice = $stock->averageCost($product);
 
-            // Step 4: Process Sold Items (items array)
-            if (is_array($request->items) && !empty($request->items)) {
-                foreach ($request->items as $item) {
-                    // Check if quantity exceeds the available stock in Product
-                    $product = Product::find($item['itemid']);
-                    if ($item['qnty'] > $product->qnty) {
-                        throw new \Exception("Quantity exceeds available stock for product: " . $product->name);
-                    }
-
-                    if ($item['qnty'] == 0) {
-                        throw new \Exception("Quantity can not be zero: " . $product->name);
-                    }
-
-                    //Calculate the current unit price
-                    $unitprice = 0; 
-                    if ($product->qnty != 0) {
-                        $unitprice = $product->totalprice / $product->qnty;
-                    } else {
-                        $unitprice = 0; 
-                    }
-
-                    // Insert the transaction details for sold items
                     TransactionDetail::create([
-                        'businessid' => auth()->user()->businessid,
-                        'userid' => auth()->user()->id,
+                        'businessid' => $businessid,
+                        'userid' => $userid,
                         'transid' => $transaction->transid,
-                        'itemid' => $item['itemid'],
+                        'itemid' => $product->id,
                         'name' => $product->name,
-                        'qnty' => $item['qnty'],
-                        'unit_cost' => $item['total_amount']/$item['qnty'],
+                        'qnty' => $qnty,
+                        'unit_cost' => $item['total_amount'] / $qnty,
                         'total_amount' => $item['total_amount'],
-                        'material_cost' => ($item['qnty']*$unitprice),
-                        'profit_bex' => $item['total_amount']-($item['qnty']*$unitprice),
-                        'type' => 'Sale',
+                        'material_cost' => $qnty * $unitprice,
+                        'profit_bex' => $item['total_amount'] - ($qnty * $unitprice),
+                        'type' => TransactionTypes::DETAIL_PRODUCT_SALE,
                         'status' => 'Active',
-                        'transdate' => Carbon::parse($request->input('transdate')), // Store transdate in created_at
+                        'transdate' => $transdate,
                     ]);
 
-                    // Update product stock after the sale
-                    $product->qnty -= $item['qnty'];
-                    if ($product->qnty < 0) {
-                        $product->qnty = 0;
-                    }
-
-                    $product->totalprice -= ($item['qnty'] * $product->unitprice);
-                    if ($product->totalprice < 0) {
-                        $product->totalprice = 0;
-                    }
-
-                    /*if ($product->qnty != 0) {
-                        $product->unitprice = $product->totalprice / $product->qnty;
-                    } else {
-                        $product->unitprice = 0; 
-                    }*/
-                    $product->save();
+                    $stock->removeForSale($product, $qnty);
                 }
-            }       
 
-            //dd($request->services);
+                foreach ((array) $request->input('services', []) as $service) {
+                    $my_service = Dropdown::forBusiness($businessid)->findOrFail($service['serviceid']);
+                    $qnty = (float) ($service['qnty'] ?? 0);
+                    $total = (float) ($service['total_amount'] ?? 0);
 
-            // Step 5: Process Other Services (services array)
-            if (is_array($request->services) && !empty($request->services)) {
-                foreach ($request->services as $service) {
-                    $my_service = Dropdown::find($service['serviceid']);
-                    //dd($my_service);
-                    if ($service['qnty'] == 0) {
-                        $unit_cost = 0;
-                    } else {
-                        $unit_cost = $service['total_amount'] / $service['qnty'];
-                    }
                     TransactionDetail::create([
-                        'businessid' => auth()->user()->businessid,
-                        'userid' => auth()->user()->id,
+                        'businessid' => $businessid,
+                        'userid' => $userid,
                         'transid' => $transaction->transid,
-                        'itemid' => $service['serviceid'],
+                        'itemid' => $my_service->id,
                         'name' => $my_service->keyword,
-                        'qnty' => $service['qnty'],
-                        'unit_cost' => $unit_cost,
-                        'total_amount' => $service['total_amount'],
-                        'material_cost' => ($service['total_amount']*(1-($my_service->rate/100))),
-                        'profit_bex' => ($service['total_amount']*($my_service->rate/100)),
-                        'type' => 'Income',
+                        'qnty' => $qnty,
+                        'unit_cost' => $qnty == 0.0 ? 0 : $total / $qnty,
+                        'total_amount' => $total,
+                        'material_cost' => $total * (1 - ($my_service->rate / 100)),
+                        'profit_bex' => $total * ($my_service->rate / 100),
+                        'type' => TransactionTypes::DETAIL_SERVICE,
                         'status' => 'Active',
-                        'transdate' => Carbon::parse($request->input('transdate')), // Store transdate in created_at
+                        'transdate' => $transdate,
                     ]);
                 }
-            }
 
-            // Step 6: Commit the transaction
-            DB::commit();
-
-            // Step 7: Redirect with success message
-            return redirect()->route('sales.index')->with('success', 'Transaction recorded successfully!');
-
-        } catch (\Exception $e) {
-            // Rollback the transaction in case of any failure
-            DB::rollBack();
-            //dd($e->getMessage());
-            // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+                return $transaction;
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
+
+        $this->audit->log('sale.created', $transaction, new: $transaction->only(['transid', 'amounttotal', 'amountpaid', 'customerid']));
+
+        return redirect()->route('sales.index')->with('success', 'Transaction recorded successfully!');
     }
 
-    public function store_easy(Request $request)
+    /**
+     * Quick single-line sale (Worker2 dashboard). Legacy behaviour kept:
+     * qnty 1, 80/20 cost/profit split, no stock movement.
+     */
+    public function store_easy(StoreEasySaleRequest $request)
     {
-        //dd($request->input('transdate'));
-        // Step 1: Validate the input data
-        $request->validate([
-            'transdate' => 'required|date', // Validate transdate
-            'customerid' => 'required|exists:customer,id',
-            'amounttotal' => 'required|numeric|min:0',
-            'itemid' => 'required|exists:product,id',
-        ]);
-
-        // Step 2: Begin database transaction for atomicity
-        DB::beginTransaction();
-
-        //Get transaction ID
-        $transid = '00000000';
-        $userid = Auth::user()->id;
+        $businessid = $this->businessId();
+        $userid = Auth::id();
+        $transdate = Carbon::parse($request->input('transdate'));
+        $amount = (float) $request->input('amounttotal');
 
         try {
-            // Step 3: Create the Transaction
-            $transaction = Transaction::create([
-                'businessid' => auth()->user()->businessid,
-                'transid' => $transid,
-                'transname' => 'Sales',
-                'qnty' => 0,
-                'unit' => '',
-                'amounttotal' => $request->input('amounttotal'),
-                'amountpaid' => $request->input('amounttotal'),
-                'tax' => 0,
-                'itemid' => 0,
-                'productid' => 0,
-                'customerid' => $request->input('customerid'),
-                'duedate' => $request->input('transdate'),
-                'delivery' => 'Done',
-                'remarks' => 'Multiple items',
-                'type' => 'Income',
-                'category' => 'Invoice', 
-                'payment' => 'Paid', 
-                'approval' => 'Accepted',
-                'status' => 'Closed',
-                'userid' => $userid,
-                'transdate' => Carbon::parse($request->input('transdate')), // Store transdate in created_at
-            ]);
+            $transaction = DB::transaction(function () use ($request, $businessid, $userid, $transdate, $amount) {
+                $product = Product::forBusiness($businessid)->findOrFail($request->input('itemid'));
 
-            // Generate businessid in the format MB + 6-digit user ID
-            $transaction->transid = '24' . str_pad($transaction->id, 6, '0', STR_PAD_LEFT);
-            $transaction->save();  // Save the updated businessid
+                $transaction = Transaction::create([
+                    'businessid' => $businessid,
+                    'transid' => TransactionNumber::PLACEHOLDER,
+                    'transname' => 'Sales',
+                    'qnty' => 0,
+                    'unit' => '',
+                    'amounttotal' => $amount,
+                    'amountpaid' => $amount,
+                    'tax' => 0,
+                    'itemid' => 0,
+                    'productid' => 0,
+                    'customerid' => $request->input('customerid'),
+                    'duedate' => $transdate,
+                    'delivery' => 'Done',
+                    'remarks' => 'Multiple items',
+                    'type' => TransactionTypes::SALE,
+                    'category' => 'Invoice',
+                    'payment' => 'Paid',
+                    'approval' => 'Accepted',
+                    'status' => 'Closed',
+                    'userid' => $userid,
+                    'transdate' => $transdate,
+                ]);
+                TransactionNumber::assign($transaction, 'transid');
 
-            // Step 4: Process Sold Items (items array)
-            // Insert the transaction details for sold items
-            $product = Product::find($request->input('itemid'));
-            TransactionDetail::create([
-                'businessid' => auth()->user()->businessid,
-                'userid' => $userid,
-                'transid' => $transaction->transid,
-                'itemid' => $request->input('itemid'),
-                'name' => $product->name,
-                'qnty' => 1,
-                'unit_cost' => $request->input('amounttotal'),
-                'total_amount' => $request->input('amounttotal'),
-                'material_cost' => $request->input('amounttotal')*(0.80),
-                'profit_bex' => $request->input('amounttotal')*(0.20),
-                'type' => 'Sale',
-                'status' => 'Active',
-                'transdate' => Carbon::parse($request->input('transdate')), // Store transdate in created_at
-            ]);
+                TransactionDetail::create([
+                    'businessid' => $businessid,
+                    'userid' => $userid,
+                    'transid' => $transaction->transid,
+                    'itemid' => $product->id,
+                    'name' => $product->name,
+                    'qnty' => 1,
+                    'unit_cost' => $amount,
+                    'total_amount' => $amount,
+                    'material_cost' => $amount * 0.80,
+                    'profit_bex' => $amount * 0.20,
+                    'type' => TransactionTypes::DETAIL_PRODUCT_SALE,
+                    'status' => 'Active',
+                    'transdate' => $transdate,
+                ]);
 
-            // Step 6: Commit the transaction
-            DB::commit();
-
-            // Step 7: Redirect with success message
-            return redirect()->back()->with('success', 'Transaction recorded successfully!');
-
-        } catch (\Exception $e) {
-            // Rollback the transaction in case of any failure
-            DB::rollBack();
-            //dd($e->getMessage());
-            // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+                return $transaction;
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
+
+        $this->audit->log('sale.created', $transaction, new: $transaction->only(['transid', 'amounttotal']) + ['mode' => 'easy']);
+
+        return redirect()->back()->with('success', 'Transaction recorded successfully!');
     }
 
     /**
@@ -393,7 +320,7 @@ class TransactionController extends Controller
     public function show($id)
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = $id;
 
         // Fetch the specific transaction by id for the logged-in user's businessid
@@ -428,7 +355,7 @@ class TransactionController extends Controller
     public function show_transaction($id)
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = $id;
 
         // Fetch the specific transaction by id for the logged-in user's businessid
@@ -456,7 +383,7 @@ class TransactionController extends Controller
     public function edit( $id)
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = $id;
 
         // Fetch the specific transaction by id for the logged-in user's businessid
@@ -477,24 +404,32 @@ class TransactionController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * Update transaction header fields (validated; previously raw input).
+     * Line items and stock are not touched (legacy behaviour).
      */
-    public function update(Request $request, $transid)
+    public function update(UpdateTransactionRequest $request, $transid)
     {
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
-        Transaction::where('transid', $transid)
-            ->where('businessid', $businessid)
-            ->update([
-                'transname'   => $request->transname,
-                'type'        => $request->type,
-                'payment'     => $request->payment,
-                'amountpaid'  => $request->amountpaid,
-                'tax'         => $request->tax,
-                'transdate'   => $request->transdate,
-                'duedate'     => $request->duedate,
-                'remarks'     => $request->remarks,
-            ]);
+        $transaction = Transaction::forBusiness($businessid)->where('transid', $transid)->firstOrFail();
+        $old = $transaction->only(['transname', 'type', 'payment', 'amountpaid', 'tax', 'transdate', 'duedate', 'remarks']);
+
+        // The edit form offers "Sales", but dashboards/reports only count type 'Income'.
+        // Saving "Sales" made a sale silently disappear from the dashboard totals.
+        $type = TransactionTypes::normalise($request->type) === 'sale' ? TransactionTypes::SALE : TransactionTypes::PURCHASE;
+
+        $transaction->update([
+            'transname'   => $request->transname,
+            'type'        => $type,
+            'payment'     => $request->payment,
+            'amountpaid'  => $request->amountpaid,
+            'tax'         => $request->input('tax', 0) ?? 0,
+            'transdate'   => $request->transdate,
+            'duedate'     => $request->duedate,
+            'remarks'     => $request->remarks,
+        ]);
+
+        $this->audit->log('transaction.updated', $transaction, $old, $transaction->only(array_keys($old)));
 
         return redirect()
             ->route('transaction.edit', $transid)
@@ -502,32 +437,29 @@ class TransactionController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Delete a transaction and its lines (scoped to the current business).
+     * NOTE: legacy behaviour retained - stock is NOT restored on delete.
+     * Restoring stock is listed in docs/APPROVALS_REQUIRED.md.
      */
     public function destroy($transid)
     {
-        // Get logged-in businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
-        // Delete Transaction Details first
-        TransactionDetail::where('transid', $transid)
-            ->where('businessid', $businessid)
-            ->delete();
+        $transaction = Transaction::forBusiness($businessid)->where('transid', $transid)->firstOrFail();
+        $details = TransactionDetail::forBusiness($businessid)->where('transid', $transid)->get();
 
-        // Delete Transactions
-        Transaction::where('transid', $transid)
-            ->where('businessid', $businessid)
-            ->delete();
+        DB::transaction(function () use ($businessid, $transid) {
+            TransactionDetail::forBusiness($businessid)->where('transid', $transid)->delete();
+            Transaction::forBusiness($businessid)->where('transid', $transid)->delete();
+        });
 
-        // Redirect to transactions index
-        //return redirect()
-        //    ->back()
-         //   ->with('success', 'Transaction deleted successfully.');
+        $this->audit->log('transaction.deleted', $transaction, $transaction->toArray() + [
+            'lines' => $details->map->only(['itemid', 'name', 'qnty', 'total_amount', 'type'])->all(),
+        ]);
 
-        // Redirect safely to index
         return redirect()
-        ->route('transaction.index')
-        ->with('success', 'Transaction deleted successfully.');
+            ->route('transaction.index')
+            ->with('success', 'Transaction deleted successfully.');
     }
 
     /**
@@ -536,7 +468,7 @@ class TransactionController extends Controller
     public function scan()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get active customers
         $Customers = Customer::where('businessid', $businessId)
@@ -561,7 +493,8 @@ class TransactionController extends Controller
         $productCount = $Products->count(); // Count products
 
         $ScannedItems = TransactionDetail::with([
-                'product:id,product_name,price'
+                // was 'product:id,product_name,price' - columns that do not exist (SQL error)
+                'product:id,name,unitprice'
             ])
             ->where('businessid', $businessId)
             ->where('transid', '00000000')
@@ -583,149 +516,90 @@ class TransactionController extends Controller
      /**
      * Store Scanned Items a newly created resource in storage.
      */
-    public function scan_store(Request $request)
+    /**
+     * Store scanned (barcode) items as a sale ('Income') or purchase ('Purchase').
+     * Phase 1: `type` restricted to those two values (was free text written to
+     * transactions.type), tenant-scoped product lookup, row locks.
+     */
+    public function scan_store(ScanStoreRequest $request, StockService $stock)
     {
-        //dd($request->input('transdate'));
-        // Step 1: Validate the input data
-        $request->validate([
-            'transdate' => 'required|date', // Validate transdate
-            'customerid' => 'required|exists:customer,id',
-            'transdate' => 'required|date',
-            'type' => 'required|string',
-            'amounttotal' => 'required|numeric|min:0',
-            'amountpaid' => 'required|numeric|min:0',
-
-            // Validate each item in the "items" array
-            'items.*.itemid' => 'required|exists:product,id',
-            'items.*.qnty' => 'required|integer|min:1',
-            'items.*.price' => 'required|numeric|min:0',
-        ]);
-
-        // Step 2: Begin database transaction for atomicity
-        DB::beginTransaction();
-
-        //Get transaction ID
-        //$transid = '00000000';
-        $transid = now()->format('ymdHis');
+        $businessid = $this->businessId();
+        $userid = Auth::id();
+        $type = $request->input('type');
+        $transdate = Carbon::parse($request->input('transdate'));
 
         try {
-            // Step 3: Create the Transaction
-            $transaction = Transaction::create([
-                'businessid' => auth()->user()->businessid,
-                'transid' => $transid,
-                'transname' => $request->input('type'),
-                'qnty' => 0,
-                'unit' => '',
-                'amounttotal' => $request->input('amounttotal'),
-                'amountpaid' => $request->input('amountpaid'),
-                'tax' => 0,
-                'itemid' => 0,
-                'productid' => 0,
-                'customerid' => $request->input('customerid'),
-                'duedate' => $request->input('transdate'),
-                'delivery' => 'Done',
-                'remarks' => '',
-                'type' => $request->input('type'),
-                'category' => $request->input('type'), 
-                'payment' => 'Paid', 
-                'approval' => 'Accepted',
-                'status' => 'Closed',
-                'userid' => auth()->user()->id,
-                'transdate' => Carbon::parse($request->input('transdate')), 
-            ]);
+            $transaction = DB::transaction(function () use ($request, $stock, $businessid, $userid, $type, $transdate) {
+                $transaction = Transaction::create([
+                    'businessid' => $businessid,
+                    'transid' => now()->format('ymdHis'),
+                    'transname' => $type,
+                    'qnty' => 0,
+                    'unit' => '',
+                    'amounttotal' => $request->input('amounttotal'),
+                    'amountpaid' => $request->input('amountpaid'),
+                    'tax' => 0,
+                    'itemid' => 0,
+                    'productid' => 0,
+                    'customerid' => $request->input('customerid'),
+                    'duedate' => $transdate,
+                    'delivery' => 'Done',
+                    'remarks' => '',
+                    'type' => $type,
+                    'category' => $type,
+                    'payment' => 'Paid',
+                    'approval' => 'Accepted',
+                    'status' => 'Closed',
+                    'userid' => $userid,
+                    'transdate' => $transdate,
+                ]);
+                TransactionNumber::assign($transaction, 'transid');
 
-            // Generate businessid in the format MB + 6-digit user ID
-            $transaction->transid = '24' . str_pad($transaction->id, 6, '0', STR_PAD_LEFT);
-            $transaction->save();  // Save the updated businessid
+                foreach ((array) $request->input('items', []) as $item) {
+                    $qnty = (float) $item['qnty'];
+                    $price = (float) $item['price'];
+                    $product = $stock->lockProduct($businessid, $item['itemid']);
+                    $isStockItem = $product->cat === 'Item';
 
-            // Step 4: Process Sold Items (items array)
-            if (is_array($request->items) && !empty($request->items)) {
-                foreach ($request->items as $item) {
-                    // Check if quantity exceeds the available stock in Product
-                    $product = Product::find($item['itemid']);
-                    if (($product->cat === 'Item') && ($item['qnty'] > $product->qnty)) {
-                        throw new \Exception("Quantity exceeds available stock for product: " . $product->name);
+                    if ($isStockItem && $type === TransactionTypes::SALE) {
+                        $stock->assertAvailable($product, $qnty);
                     }
 
-                    if ($item['qnty'] == 0) {
-                        throw new \Exception("Quantity can not be zero: " . $product->name);
-                    }
+                    $unitprice = $isStockItem ? $stock->averageCost($product) : 0;
+                    $totalamount = $price * $qnty;
 
-                    //Calculate the current unit price
-                    $unitprice = 0; 
-                    if (($product->cat === 'Item') && ($product->qnty != 0)) {
-                        $unitprice = $product->totalprice / $product->qnty;
-                    } else {
-                        $unitprice = 0; 
-                    }
-                    $totalamount = $item['price'] * $item['qnty']; 
-
-                    // Insert the transaction details for sold items
                     TransactionDetail::create([
-                        'businessid' => auth()->user()->businessid,
-                        'userid' => auth()->user()->id,
+                        'businessid' => $businessid,
+                        'userid' => $userid,
                         'transid' => $transaction->transid,
-                        'itemid' => $item['itemid'],
+                        'itemid' => $product->id,
                         'name' => $product->name,
-                        'qnty' => $item['qnty'],
-                        'unit_cost' => $item['price'],
-                        'total_amount' => $item['price'] * $item['qnty'],
-                        'material_cost' => ($item['qnty']*$unitprice),
-                        'profit_bex' => $totalamount-($item['qnty']*$unitprice),
-                        'type' => $request->input('type'),
+                        'qnty' => $qnty,
+                        'unit_cost' => $price,
+                        'total_amount' => $totalamount,
+                        'material_cost' => $qnty * $unitprice,
+                        'profit_bex' => $totalamount - ($qnty * $unitprice),
+                        'type' => $type,
                         'status' => 'Active',
-                        'transdate' => Carbon::parse($request->input('transdate')), // Store transdate in created_at
+                        'transdate' => $transdate,
                     ]);
 
-                    // Update product stock after the sale
-                    if ($product->cat === 'Item') {
-                        if($request->input('type') === 'Income') {
-                            $product->qnty -= $item['qnty'];
-                            if ($product->qnty < 0) {
-                                $product->qnty = 0;
-                            }
-
-                            $product->totalprice -= ($item['qnty'] * $product->unitprice);
-                            if ($product->totalprice < 0) {
-                                $product->totalprice = 0;
-                            }
-
-                            $product->save();
-
-                        } else if($request->input('type') === 'Purchase') {
-                            $product->qnty += $item['qnty'];
-                            if ($product->qnty < 0) {
-                                $product->qnty = 0;
-                            }
-
-                            $product->totalprice += ($item['qnty'] * $product->unitprice);
-                            if ($product->totalprice < 0) {
-                                $product->totalprice = 0;
-                            }
-
-                            $product->save();
-                        } 
-                    }  
-                    
+                    if ($isStockItem) {
+                        $type === TransactionTypes::SALE
+                            ? $stock->removeForSale($product, $qnty)
+                            : $stock->addAtUnitPrice($product, $qnty);
+                    }
                 }
-            }       
 
-            //dd($request->services);
-
-            // Step 5: Commit the transaction
-            DB::commit();
-
-            // Step 6: Redirect with success message
-            //return redirect()->route('sales.index')->with('success', 'Transaction recorded successfully!');
-            return back()->with(['success' => 'Transaction recorded successfully!']);
-
-        } catch (\Exception $e) {
-            // Rollback the transaction in case of any failure
-            DB::rollBack();
-            //dd($e->getMessage());
-            // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+                return $transaction;
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
+
+        $this->audit->log('transaction.scan_created', $transaction, new: $transaction->only(['transid', 'type', 'amounttotal']));
+
+        return back()->with(['success' => 'Transaction recorded successfully!']);
     }
 
     /**
@@ -734,7 +608,7 @@ class TransactionController extends Controller
     public function filter(Request $request)
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         if ($request->has('period')) {
@@ -869,7 +743,7 @@ class TransactionController extends Controller
     public function filter_transactions(Request $request)
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         if ($request->has('period')) {

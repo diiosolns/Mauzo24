@@ -28,6 +28,7 @@ use App\Models\WakalaTrans;
 use App\Models\AccessRight;
 use App\Models\Asset;
 use App\Models\BankInfo;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon; // Import Carbon for date handling
@@ -42,8 +43,8 @@ class DashboardController extends Controller
         $business = session('business');
         $period = "Current month";
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
-        $role = Auth::user()->role;
+        $businessId = $this->dashboardBusinessId();
+        $role = $this->dashboardRole();
 
         //dd($business);
 
@@ -220,48 +221,34 @@ class DashboardController extends Controller
             ]);
         } else
         {
-            //
+            // Unknown/legacy role values previously rendered a blank page.
+            return view('backend.worker.dashboard', [
+                'totalWakalaAmountToday' => $totalWakalaAmountToday,
+                'totalSalesAmountToday' => $totalSalesAmountToday,
+                'totalPurchasesAmountToday' => $totalPurchasesAmountToday,
+                'totalExpensesAmountToday' => $totalExpensesAmountToday,
+                'percentageOfMonth' => $percentageOfMonth,
+                'period' => $period,
+            ]);
         }
         
     }
 
-    // Switch Business
+    /**
+     * Switch the active business.
+     *
+     * Previously ANY authenticated user could switch to ANY businessid and then
+     * read/write that tenant's data. Membership/ownership is now verified by
+     * BusinessContext and every attempt is audited.
+     */
     public function switch_business(Request $request, $id)
     {
-        // Get the logged-in user's ID
-        $user = Auth::user();
-
-        // Find the business by ID
-        $business = Business::where('businessid', $id)->first();
-
-        // Check if business exists
-        if (!$business) {
-            return back()->withErrors(['error' => 'Business not found']);
+        try {
+            $this->context()->switchTo((string) $id);
+        } catch (AuthorizationException $e) {
+            abort(403, 'You are not authorised to access this business.');
         }
 
-        // Update user's business ID
-        $user->businessid = $id;
-        $user->save();
-
-        // Update business session details
-        $request->session()->put('business', [
-            'id' => $business->id,
-            'businessid' => $business->businessid,
-            'name' => $business->name,
-            'country' => $business->country,
-            'city' => $business->city,
-            'street' => $business->street,
-            'website' => $business->website,
-            'currency' => $business->currency,
-            'type' => $business->type,
-            'phone' => $business->phone,
-            'email' => $business->email,
-            'img' => $business->img,
-            'status' => $business->status,
-            'expdate' => $business->expdate,
-        ]);
-
-        // Optional: Add a success message or redirect
         return redirect()->route('dashboard')->with('success', 'Business switched successfully.');
     }
 
@@ -274,8 +261,8 @@ class DashboardController extends Controller
         $business = session('business');
         $period = "Current Year";
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
-        $role = Auth::user()->role;
+        $businessId = $this->dashboardBusinessId();
+        $role = $this->dashboardRole();
         $year = $year ?? Carbon::now()->year;
         
         //Transaction Years
@@ -329,8 +316,8 @@ class DashboardController extends Controller
         $business = session('business');
         $period = "Current month";
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
-        $role = Auth::user()->role;
+        $businessId = $this->dashboardBusinessId();
+        $role = $this->dashboardRole();
 
         //dd($business);
 
@@ -496,9 +483,9 @@ class DashboardController extends Controller
      */
     public function filter(Request $request)
     {
-        $role = Auth::user()->role;
+        $role = $this->dashboardRole();
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->dashboardBusinessId();
         $period = "Today";
 
         /// WAKALA
@@ -869,8 +856,8 @@ class DashboardController extends Controller
         $business = session('business');
         
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
-        $role = Auth::user()->role;
+        $businessId = $this->dashboardBusinessId();
+        $role = $this->dashboardRole();
 
         //dd($business);
 
@@ -1066,4 +1053,29 @@ class DashboardController extends Controller
         }
     }
 
+
+    /**
+     * Platform admins keep the admin dashboard; everyone else sees the dashboard
+     * for their role INSIDE the active business (a user can be Owner of one
+     * business and Worker in another).
+     */
+    private function dashboardRole(): ?string
+    {
+        $user = Auth::user();
+        if ($this->context()->isPlatformAdmin($user)) {
+            return 'admin';
+        }
+
+        return $this->context()->roleIn() ?? $user->role;
+    }
+
+    /** Platform admins may have no tenant; their dashboard then shows zero totals. */
+    private function dashboardBusinessId(): string
+    {
+        if ($this->context()->isPlatformAdmin()) {
+            return (string) ($this->context()->id() ?? '');
+        }
+
+        return $this->businessId();
+    }
 }

@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Business;
+use App\Models\User;
+use App\Services\Audit\AuditLogger;
+use App\Services\Tenancy\BusinessContext;
+use App\Services\Tenancy\BusinessIdGenerator;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
@@ -25,61 +29,72 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request.
+     * Register an Owner and their default business.
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * Phase 1 fixes: the businessid used to be guessed as MAX(business.id)+1,
+     * which crashed on an empty table and could collide under concurrency, and
+     * user + business were created outside a transaction (a failure left an
+     * orphan user with businessid 'MB000000'). `username` (= phone) is unique in
+     * the database but was not validated, producing a raw SQL error.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, BusinessIdGenerator $ids, AuditLogger $audit): RedirectResponse
     {
         $request->validate([
-            'username' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'numeric', Rule::unique('users', 'phone')],
+            'username' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'numeric', 'max_digits:20',
+                Rule::unique('users', 'phone'), Rule::unique('users', 'username')],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Create the user without businessid
-        $user = User::create([
-            'businessid' => 'MB000000',
-            'name' => $request->username,
-            'username' => $request->phone,
-            'phone' => $request->phone,
-            'email' => '',
-            'role' => 'Owner',
-            'password' => Hash::make($request->password),
-            'expdate' => now()->addDays(30), // Set expdate to 30 days from now
-        ]);
+        $expdate = now()->addDays(30);
 
-        // Generate businessid in the format MB + 6-digit user ID
-        $business_all = Business::orderBy('id', 'desc')->first();
-        //dd($business_all);
-        $user->businessid = 'MB25' . str_pad($business_all->id + 1, 4, '0', STR_PAD_LEFT);
-        $user->save();  // Save the updated businessid
+        [$user, $business] = DB::transaction(function () use ($request, $ids, $expdate) {
+            $user = User::create([
+                'businessid' => BusinessIdGenerator::PLACEHOLDER,
+                'name' => $request->username,
+                'username' => $request->phone,
+                'phone' => $request->phone,
+                'email' => '',
+                'role' => 'Owner',
+                'password' => Hash::make($request->password),
+                'expdate' => $expdate,
+            ]);
 
-        // Trigger the Registered event for new user registration
+            $business = Business::create([
+                'businessid' => BusinessIdGenerator::PLACEHOLDER,
+                'userid' => $user->id,
+                'name' => $user->name,
+                'country' => 'Tanzania',
+                'city' => 'Dar es Salaam',
+                'street' => '',
+                'website' => '',
+                'currency' => 'TZS',
+                'type' => 2,
+                'phone' => $user->phone,
+                'email' => '',
+                'img' => 'def.png',
+                'status' => 'Active',
+                'expdate' => $expdate,
+            ]);
+
+            $business->businessid = $ids->forBusiness($business);
+            $business->save();
+
+            $user->businessid = $business->businessid;
+            $user->save();
+
+            return [$user, $business];
+        });
+
+        app(BusinessContext::class)->grantMembership($business->businessid, $user, 'Owner', 'owner');
+
         event(new Registered($user));
 
-        //Create default business
-        $business = Business::create([
-            'businessid' => $user->businessid,
-            'userid' => $user->id,
-            'name' => $user->name,
-            'country' => "Tanzania",
-            'city' => "Dar es Salaam",
-            'street' => "",
-            'website' => "",
-            'currency' => "TZS",
-            'type' => 2,
-            'phone' => $user->phone,
-            'email' => $user->email,
-            'img' => "def.png",
-            'status' => "Active",
-            'expdate' => $user->expdate, //now()->addDays(30), // Set expdate to 30 days from now
-        ]);
-
-        // Log the user in after registration
         Auth::login($user);
+        $request->session()->regenerate();
 
-        // Redirect to the dashboard after successful login
+        $audit->log('auth.registered', $user, new: ['businessid' => $business->businessid], businessid: $business->businessid);
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 }

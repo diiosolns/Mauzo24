@@ -14,19 +14,16 @@ use Carbon\Carbon; // Import Carbon for date handling
 class ItemFamilyController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * There is no item-family screen; families are managed from the product pages.
      */
     public function index()
     {
-        //
+        return redirect()->route('product.index');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return redirect()->route('product.add');
     }
 
     /**
@@ -37,7 +34,7 @@ class ItemFamilyController extends Controller
         //dd($request);
         // Step 1: Validate the input data
         $request->validate([
-            'type' => 'required|string',
+            'type' => 'required|string|max:200',
         ]);
 
         // Step 2: Begin database transaction for atomicity
@@ -46,7 +43,7 @@ class ItemFamilyController extends Controller
         try {
             // Step 3: Create the Transaction
             $itemFamily = ItemFamily::create([
-                'businessid' => auth()->user()->businessid,
+                'businessid' => $this->businessId(),
                 'userid' => auth()->user()->id,
                 'type' => $request->input('type'),
                 'cat' => 'Product',
@@ -63,39 +60,18 @@ class ItemFamilyController extends Controller
             DB::rollBack();
             //dd($e->getMessage());
             // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+            return $this->failed($e);
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(ItemFamily $itemFamily)
-    {
-        //
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(ItemFamily $itemFamily)
-    {
-        //
-    }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, ItemFamily $itemFamily)
-    {
-        //
-    }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(ItemFamily $itemFamily)
+    public function destroy($id)
     {
-        //
+        $family = ItemFamily::forCurrentBusiness()->findOrFail($id);
+        $family->delete();
+
+        return redirect()->route('product.index')->with('success', 'Item category deleted.');
     }
 }

@@ -1,47 +1,77 @@
 <?php
 
-/*
-|--------------------------------------------------------------------------
-| Test Case
-|--------------------------------------------------------------------------
-|
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind a different classes or traits.
-|
-*/
+use App\Models\AccessRight;
+use App\Models\Business;
+use App\Models\BusinessMembership;
+use App\Models\Customer;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 
 pest()->extend(Tests\TestCase::class)
-    ->use(Illuminate\Foundation\Testing\RefreshDatabase::class)
+    ->use(RefreshDatabase::class)
     ->in('Feature');
 
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
-*/
-
-expect()->extend('toBeOne', function () {
-    return $this->toBe(1);
-});
+pest()->extend(Tests\TestCase::class)->in('Unit');
 
 /*
 |--------------------------------------------------------------------------
-| Functions
+| Mauzo24 test fixtures (legacy schema)
 |--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
 */
 
-function something()
+/** Owner + their business, with membership and active pointer set. */
+function ownerWithBusiness(array $userAttrs = [], array $bizAttrs = []): array
 {
-    // ..
+    $user = User::factory()->create(array_merge(['role' => 'Owner'], $userAttrs));
+    $business = Business::factory()->create(array_merge(['userid' => $user->id], $bizAttrs));
+    BusinessMembership::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role' => 'Owner', 'source' => 'owner']);
+    $user->forceFill(['businessid' => $business->businessid])->save();
+
+    return [$user->fresh(), $business];
+}
+
+/** Employee of a business (users.businessid + access_rights + membership). */
+function employeeOf(Business $business, string $role = 'Worker', int $level = 3): User
+{
+    $user = User::factory()->create(['role' => $role, 'businessid' => $business->businessid]);
+    AccessRight::create(array_merge(
+        ['businessid' => $business->businessid, 'userid' => $user->id],
+        array_fill_keys(['store', 'production', 'sales', 'expenses', 'banking', 'assets', 'settings', 'dashboard', 'wakala', 'income'], $level)
+    ));
+    BusinessMembership::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role' => $role, 'source' => 'created']);
+
+    return $user;
+}
+
+function productFor(Business $business, array $attrs = []): Product
+{
+    static $n = 0;
+    $n++;
+
+    return Product::create(array_merge([
+        'barcode' => 'T'.str_pad((string) $n, 7, '0', STR_PAD_LEFT).uniqid(),
+        'businessid' => $business->businessid,
+        'name' => 'Product '.$n,
+        'type' => 'General',
+        'cat' => 'Item',
+        'qnty' => 10,
+        'unitprice' => 100,
+        'totalprice' => 1000,
+        'remarks' => '',
+        'userid' => $business->userid,
+        'approval' => 'Accepted',
+        'status' => 'Closed',
+    ], $attrs));
+}
+
+function customerFor(Business $business, string $type = 'Customer'): Customer
+{
+    return Customer::create([
+        'businessid' => $business->businessid,
+        'userid' => $business->userid,
+        'name' => $type.' '.uniqid(),
+        'type' => $type,
+        'status' => 'Active',
+    ]);
 }

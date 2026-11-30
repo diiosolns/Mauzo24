@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class BankInfo extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'bank_info';
 
     protected $fillable = [
@@ -14,7 +16,7 @@ class BankInfo extends Model
 
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'userid', 'id');
     }
 
     public function business()

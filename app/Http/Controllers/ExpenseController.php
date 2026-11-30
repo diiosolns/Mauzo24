@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Expense;
 use App\Models\Dropdown;
+use App\Http\Requests\Finance\ExpenseRequest;
+use App\Services\Audit\AuditLogger;
+use App\Services\Finance\TransactionNumber;
+use App\Support\Legacy\LegacyStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +21,7 @@ class ExpenseController extends Controller
     public function index()
     {
         $period = "Current month";
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Retrieve all expenses for the logged-in user's business
         $currentMonth = Carbon::now()->month;
@@ -49,7 +53,7 @@ class ExpenseController extends Controller
      */
     public function create()
     {
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Retrieve categories and items for dropdowns
         $Dropdowns = Dropdown::where('businessid', $businessId)
@@ -64,127 +68,88 @@ class ExpenseController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created expense.
+     * Fixed: status was written as the typo 'Clpsed'; raw exception text was shown.
      */
-    public function store(Request $request)
+    public function store(ExpenseRequest $request)
     {
-        // Validate incoming request data
-        $validatedData = $request->validate([
-            'category' => 'required|integer|min:1',
-            'expensename' => 'required|string|max:255',
-            'qnty' => 'required|integer|min:1',
-            'amount' => 'required|numeric|min:0',
-            'date' => 'required|date',
-            'remarks' => 'nullable|string|max:1000',
-        ]);
-
-        //dd($request);
-
-        // Step 2: Begin database transaction for atomicity
-        DB::beginTransaction();
-
-        //Get transaction ID
-        $orderno = '00000000';
-
         try {
-             // Create a new expense record
-            $expense = Expense::create(array_merge($validatedData, [
-                'businessid' => Auth::user()->businessid,
-                'userid' => Auth::id(),
-                'category' => $request->input('category'),
-                'orderno' => $orderno,
-                'itemid' => $request->input('category'),
-                'expensename' => $request->input('expensename'),
-                'qnty' => $request->input('qnty'),
-                'unit' => '',
-                'amount' => $request->input('amount'),
-                'remarks' => $request->input('remarks'),
-                'approval' => 'Accepted', 
-                'status' => 'Clpsed', 
-                'expdate' => Carbon::parse($request->input('date')), // Store transdate in created_at
-            ]));
+            $expense = DB::transaction(function () use ($request) {
+                $expense = Expense::create([
+                    'businessid' => $this->businessId(),
+                    'userid' => Auth::id(),
+                    'category' => $request->input('category'),
+                    'orderno' => TransactionNumber::PLACEHOLDER,
+                    'itemid' => $request->input('category'),
+                    'expensename' => $request->input('expensename'),
+                    'qnty' => $request->input('qnty'),
+                    'unit' => '',
+                    'amount' => $request->input('amount'),
+                    'remarks' => $request->input('remarks'),
+                    'approval' => 'Accepted',
+                    'status' => LegacyStatus::CLOSED,
+                    'expdate' => Carbon::parse($request->input('date')),
+                ]);
+                TransactionNumber::assign($expense, 'orderno');
 
-            // Generate businessid in the format MB + 6-digit user ID
-            $expense->orderno = '24' . str_pad($expense->id, 6, '0', STR_PAD_LEFT);
-            $expense->save();  // Save the updated businessid
-
-            // Step 5: Commit the transaction
-            DB::commit();
-
-            // Step 6: Redirect with success message
-            return redirect()->route('expense.index')->with('success', 'Expense recorded successfully!');
-
-        } catch (\Exception $e) {
-            // Rollback the transaction in case of any failure
-            DB::rollBack();
-            //dd($e->getMessage());
-            // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+                return $expense;
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
+
+        app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount']));
+
+        return redirect()->route('expense.index')->with('success', 'Expense recorded successfully!');
     }
 
     public function store_easy(Request $request)
     {
-        // Validate incoming request data
-        $validatedData = $request->validate([
-            'expensename' => 'required|string|max:255',
+        $request->validate([
+            'expensename' => 'required|string|max:100',
             'amount' => 'required|numeric|min:0',
             'date' => 'required|date',
         ]);
 
-        //dd($request);
-
-        // Step 2: Begin database transaction for atomicity
-        DB::beginTransaction();
-
-        //Get transaction ID
-        $orderno = '00000000';
-
         try {
-             // Create a new expense record
-            $expense = Expense::create(array_merge($validatedData, [
-                'businessid' => Auth::user()->businessid,
-                'userid' => Auth::id(),
-                'category' => 1,
-                'orderno' => $orderno,
-                'itemid' => 1,
-                'expensename' => $request->input('expensename'),
-                'qnty' => 1,
-                'unit' => '',
-                'amount' => $request->input('amount'),
-                'remarks' => null,
-                'approval' => 'Accepted', 
-                'status' => 'Clpsed', 
-                'expdate' => Carbon::parse($request->input('date')), // Store transdate in created_at
-            ]));
+            $expense = DB::transaction(function () use ($request) {
+                $expense = Expense::create([
+                    'businessid' => $this->businessId(),
+                    'userid' => Auth::id(),
+                    'category' => 1,
+                    'orderno' => TransactionNumber::PLACEHOLDER,
+                    'itemid' => 1,
+                    'expensename' => $request->input('expensename'),
+                    'qnty' => 1,
+                    'unit' => '',
+                    'amount' => $request->input('amount'),
+                    'remarks' => null,
+                    'approval' => 'Accepted',
+                    'status' => LegacyStatus::CLOSED,
+                    'expdate' => Carbon::parse($request->input('date')),
+                ]);
+                TransactionNumber::assign($expense, 'orderno');
 
-            // Generate businessid in the format MB + 6-digit user ID
-            $expense->orderno = '24' . str_pad($expense->id, 6, '0', STR_PAD_LEFT);
-            $expense->save();  // Save the updated businessid
-
-            // Step 5: Commit the transaction
-            DB::commit();
-
-            // Step 6: Redirect with success message
-            return redirect()->back()->with('success', 'Expense recorded successfully!');
-
-        } catch (\Exception $e) {
-            // Rollback the transaction in case of any failure
-            DB::rollBack();
-            //dd($e->getMessage());
-            // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+                return $expense;
+            });
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
+
+        app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount']) + ['mode' => 'easy']);
+
+        return redirect()->back()->with('success', 'Expense recorded successfully!');
     }
 
     /**
-     * Display the specified resource.
+     * There is no expense detail view; the old code called an undefined policy
+     * (always 403/500) and a missing view. Redirect to the editor instead.
      */
-    public function show(Expense $expense)
+    public function show($id)
     {
-        $this->authorize('view', $expense);
+        $expense = Expense::forCurrentBusiness()->findOrFail($id);
 
-        return view('backend.expense.show', compact('expense'));
+        return redirect()->route('expense.edit', $expense->id);
     }
 
     /**
@@ -194,12 +159,12 @@ class ExpenseController extends Controller
     {
         //$this->authorize('update', $expense);
 
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get product details
         $expenses = Expense::where('businessid', $businessId)
             ->where('id', $id)
-            ->first();
+            ->firstOrFail();
 
        // Get dropdowns for 'Reason' category
         $Dropdowns = Dropdown::where('businessid', $businessId)
@@ -218,33 +183,21 @@ class ExpenseController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update($id, Request $request)
+    public function update(ExpenseRequest $request, $id)
     {
-        //$this->authorize('update', $expense);
+        $expense = Expense::forCurrentBusiness()->findOrFail($id);
+        $old = $expense->only(['category', 'expensename', 'qnty', 'amount', 'remarks']);
 
-        // Validate incoming request data
-        $validatedData = $request->validate([
-            'category' => 'required|string|max:255',
-            'expensename' => 'required|string|max:255',
-            'qnty' => 'required|integer|min:1',
-            'amount' => 'required|numeric|min:0',
-            'remarks' => 'nullable|string|max:1000',
-        ]);
-
-        // Find the expense by ID and check if it belongs to the user's business
-        $expense = Expense::where('id', $id)
-            ->where('businessid', Auth::user()->businessid)
-            ->firstOrFail();
-
-        // Update the expense with the request data
         $expense->update([
             'category' => $request->input('category'),
             'expensename' => $request->input('expensename'),
             'qnty' => $request->input('qnty'),
             'amount' => $request->input('amount'),
             'remarks' => $request->input('remarks'),
-            'userid' => Auth::id(), // Optionally update the user ID if it represents the last user to modify
+            'userid' => Auth::id(), // last user to modify (legacy behaviour)
         ]);
+
+        app(AuditLogger::class)->log('expense.updated', $expense, $old, $expense->only(array_keys($old)));
 
         return redirect()->route('expense.index')->with('success', 'Expense updated successfully.');
     }
@@ -254,15 +207,10 @@ class ExpenseController extends Controller
      */
     public function destroy($id)
     {
-        //$this->authorize('delete', $expense);
-
-         // Find the product by ID and check if it belongs to the user's business
-        $expense = Expense::where('id', $id)
-            ->where('businessid', Auth::user()->businessid)
-            ->firstOrFail();
-
-        // Attempt to delete the product
+        $expense = Expense::forCurrentBusiness()->findOrFail($id);
         $expense->delete();
+
+        app(AuditLogger::class)->log('expense.deleted', $expense, $expense->toArray());
 
         return redirect()->route('expense.index')->with('success', 'Expense deleted successfully.');
     }
@@ -273,7 +221,7 @@ class ExpenseController extends Controller
     public function filter(Request $request)
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         // Get dropdowns for 'Reason' category
@@ -369,12 +317,12 @@ class ExpenseController extends Controller
 
             // Fetch expenses created today for the logged-in user's businessid
             $expenses = Expense::where('businessid', $businessId)
-                ->whereDate('transdate', $Date)
+                ->whereDate('expdate', /* was non-existent column transdate */ $Date)
                 ->get();
         } else {
             // Fetch expenses created today for the logged-in user's businessid
              $expenses = Expense::where('businessid', $businessId)
-                 ->whereDate('transdate', Carbon::today())
+                 ->whereDate('expdate', /* was non-existent column transdate */ Carbon::today())
                 ->get();
         }
 

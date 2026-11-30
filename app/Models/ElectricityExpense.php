@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ElectricityExpense extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'electricity_expense';
     
     protected $fillable = [
@@ -18,7 +20,7 @@ class ElectricityExpense extends Model
     }
 
     public function business() {
-        return $this->belongsTo(Business::class, 'businessid');
+        return $this->belongsTo(Business::class, 'businessid', 'businessid');
     }
 
     public function user() {

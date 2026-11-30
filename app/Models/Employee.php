@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Employee extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'users';
 
     protected $fillable = [

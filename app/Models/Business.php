@@ -6,6 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Business extends Model
 {
+    use \Illuminate\Database\Eloquent\Factories\HasFactory;
+
+    protected static function newFactory()
+    {
+        return \Database\Factories\BusinessFactory::new();
+    }
+
+    public function memberships()
+    {
+        return $this->hasMany(BusinessMembership::class, 'businessid', 'businessid');
+    }
+
     protected $table = 'business';
 
     protected $fillable = [

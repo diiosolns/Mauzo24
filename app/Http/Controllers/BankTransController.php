@@ -4,12 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\BankTrans;
 use App\Models\BankInfo;
+use App\Http\Requests\Finance\BankTransactionRequest;
+use App\Services\Audit\AuditLogger;
+use App\Services\Finance\BalanceService;
+use App\Services\Finance\InsufficientBalance;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon; // Import Carbon for date handling
 
 class BankTransController extends Controller
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -17,7 +24,7 @@ class BankTransController extends Controller
     {
         $period = "Today";
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Fetch transactions created today for the logged-in user's businessid
         $transactions = BankTrans::where('businessid', $businessId)
@@ -46,129 +53,90 @@ class BankTransController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
-     * Store a newly created resource in storage.
+     * Deposit / withdraw. Phase 1: the account must belong to the current
+     * business (previously ANY account id was accepted), the balance row is
+     * locked, and balance + ledger row are written atomically.
      */
-    public function store(Request $request)
+    public function store(BankTransactionRequest $request, BalanceService $balances)
     {
+        $businessid = $this->businessId();
+        $amount = (float) $request->input('amount');
 
-        // Validate the request data
-        $request->validate([
-            'transdate' => 'required|date',
-            'accid' => 'required|integer',
-            'amount' => 'required|numeric',
-            'type' => 'required|string|in:Deposite,Withdraw',
-            'remarks' => 'nullable|string',
-        ]);
+        try {
+            $trans = DB::transaction(function () use ($request, $balances, $businessid, $amount) {
+                $account = $balances->lockBankAccount($businessid, $request->input('accid'));
 
-        //dd($request);
+                if ($request->input('type') === 'Withdraw') {
+                    $balances->debit($account, $amount, 'Transaction amount exceeds the account balance.');
+                } else {
+                    $balances->credit($account, $amount);
+                }
 
-        // Get the agent's balance from banking_info
-        $BankInfo = BankInfo::find($request->input('accid'));
-
-        // Check if it's a Cash-In transaction and validate the balance
-        if ($request->input('type') === 'Withdraw') {
-            if ($BankInfo->balance < $request->input('amount')) {
-                // If balance is insufficient, redirect back with an error
-                return redirect()->back()->with('error', 'Transaction amount exceeds the account balance.');
-            }
-
-            // Update agent's balance for Cash-In (subtract amount)
-            $BankInfo->balance -= $request->input('amount');
+                return BankTrans::create([
+                    'businessid' => $businessid,
+                    'userid' => Auth::id(),
+                    'accid' => $account->id,
+                    'amount' => $amount,
+                    'type' => $request->input('type'),
+                    'remarks' => $request->input('remarks'),
+                    'status' => 'Active',
+                    'transdate' => $request->input('transdate'), // legacy varchar format kept as submitted (validated date)
+                ]);
+            });
+        } catch (InsufficientBalance $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
 
-        // If it's a Cash-Out transaction, increase the agent's balance
-        if ($request->input('type') === 'Deposite') {
-            // Update agent's balance for Cash-Out (add amount)
-            $BankInfo->balance += $request->input('amount');
-        }
+        $this->audit->log('bank.transaction_created', $trans, new: $trans->only(['accid', 'amount', 'type']));
 
-        // Save the updated balance
-        $BankInfo->save();
-
-        // Proceed to create the transaction
-        BankTrans::create([
-            'businessid' => Auth::user()->businessid, // Get the logged-in user's businessid
-            'userid' => Auth::id(), // Get the logged-in user's id
-            'accid' => $request->input('accid'),
-            'amount' => $request->input('amount'),
-            'type' => $request->input('type'),
-            'remarks' => $request->input('remarks'),
-            'status' => 'Active',
-            'transdate' => $request->input('transdate'),
-        ]);
-
-        // Redirect back with success message
         return redirect()->route('banking.index')->with('success', 'Transaction added successfully');
     }
 
 
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(BankTrans $BankTrans)
-    {
-        //
-    }
+
+
 
     /**
-     * Show the form for editing the specified resource.
+     * Reverse and delete a bank transaction.
+     * Fixed: the route parameter name did not match the type-hinted model, so a
+     * blank model was injected and the call crashed; it then redirected to a
+     * route ('banking.transactions') that does not exist.
      */
-    public function edit(BankTrans $BankTrans)
+    public function destroy($id, BalanceService $balances)
     {
-        //
-    }
+        $businessid = $this->businessId();
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, BankTrans $BankTrans)
-    {
-        //
-    }
+        try {
+            $trans = DB::transaction(function () use ($id, $balances, $businessid) {
+                $trans = BankTrans::forBusiness($businessid)->lockForUpdate()->findOrFail($id);
+                $account = $balances->lockBankAccount($businessid, $trans->accid);
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(BankTrans $BankTrans)
-    {
-        //dd($BankTrans);
-        // Retrieve the agent's information
-        $BankInfo = BankInfo::find($BankTrans->accid);
-//dd($BankTrans->accid);
-        // Check the type of transaction and update the balance accordingly
-        if ($BankTrans->type === 'Withdraw') {
-            // If it's a Cash-In transaction, add the amount back to the agent's balance
-            $BankInfo->balance += $BankTrans->amount;
+                if ($trans->type === 'Withdraw') {
+                    $balances->credit($account, (float) $trans->amount);
+                } elseif ($trans->type === 'Deposite') {
+                    $balances->debit($account, (float) $trans->amount, 'Insufficient balance to undo the deposite transaction.');
+                }
+
+                $trans->delete();
+
+                return $trans;
+            });
+        } catch (InsufficientBalance $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            abort(404);
+        } catch (\Throwable $e) {
+            return $this->failed($e);
         }
 
-        if ($BankTrans->type === 'Deposite') {
-            // If it's a Cash-Out transaction, subtract the amount from the agent's balance
-            if ($BankInfo->balance >= $BankTrans->amount) {
-                $BankInfo->balance -= $BankTrans->amount;
-            } else {
-                // If for some reason the balance is insufficient to subtract, give an error (optional)
-                return redirect()->back()->with('error', 'Insufficient balance to undo the deposite transaction.');
-            }
-        }
+        $this->audit->log('bank.transaction_deleted', $trans, $trans->toArray());
 
-        // Save the updated agent balance
-        $BankInfo->save();
-
-        // Now delete the transaction
-        $BankTrans->delete();
-
-        // Redirect with a success message
-        return redirect()->route('banking.transactions')->with('success', 'Transaction deleted successfully.');
+        return redirect()->route('banking.index')->with('success', 'Transaction deleted successfully.');
     }
 
 
@@ -178,7 +146,7 @@ class BankTransController extends Controller
     public function filter(Request $request)
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         $BankInfos = BankInfo::where('businessid', $businessId)
@@ -190,7 +158,7 @@ class BankTransController extends Controller
 
             $today = Carbon::today();
             $query = BankTrans::where('businessid', $businessId)
-                        ->with('BankInfo') ; // Eager load the BankInfo relation
+                        ->with('account') /* relation 'BankInfo' does not exist */ ; // Eager load the BankInfo relation
 
             switch ($key) {
                 case 'TD': // Today
@@ -261,7 +229,7 @@ class BankTransController extends Controller
             // Fetch transactions created today for the logged-in user's businessid
             $transactions = BankTrans::where('businessid', $businessId)
                 ->whereBetween('created_at', [$startDate, $endDate])
-                ->with('BankInfo')  // Eager load the BankInfo relation
+                ->with('account') /* relation 'BankInfo' does not exist */  // Eager load the BankInfo relation
                 ->get();
         } else if ($request->has('transdate')) {
             $transdate = $request->input('transdate');
@@ -271,13 +239,13 @@ class BankTransController extends Controller
             // Fetch transactions created today for the logged-in user's businessid
             $transactions = BankTrans::where('businessid', $businessId)
                 ->whereDate('created_at', $Date)
-                ->with('BankInfo')  // Eager load the BankInfo relation
+                ->with('account') /* relation 'BankInfo' does not exist */  // Eager load the BankInfo relation
                 ->get();
         } else {
             // Fetch transactions created today for the logged-in user's businessid
             $transactions = BankTrans::where('businessid', $businessId)
                 ->whereDate('created_at', Carbon::today())
-                ->with('BankInfo')  // Eager load the BankInfo relation
+                ->with('account') /* relation 'BankInfo' does not exist */  // Eager load the BankInfo relation
                 ->get();
         }
 

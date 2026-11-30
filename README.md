@@ -1,3 +1,33 @@
+# Mauzo24
+
+Multi-business management system (sales, purchases, stock, expenses, banking, Wakala mobile-money agency, assets) — Laravel 11 + MariaDB.
+
+## Phase 1 documentation
+
+| Document | Contents |
+|---|---|
+| [docs/PHASE_01_SUMMARY.md](docs/PHASE_01_SUMMARY.md) | What changed, migration impact, deployment checklist |
+| [docs/SYSTEM_AUDIT.md](docs/SYSTEM_AUDIT.md) | Module-by-module findings, severity, references, status |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | BusinessContext, membership, permissions, financial write paths, audit log |
+| [docs/DATABASE_COMPATIBILITY.md](docs/DATABASE_COMPATIBILITY.md) | Reference dump vs migrations, legacy types/values, compatibility services |
+| [docs/MODULE_INVENTORY.md](docs/MODULE_INVENTORY.md) | Module inventory & missing-feature matrix |
+| [docs/APPROVALS_REQUIRED.md](docs/APPROVALS_REQUIRED.md) | Changes awaiting a decision |
+| [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Test suite & verification results |
+
+## Development
+
+```bash
+composer install && npm ci && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan migrate          # builds the legacy schema on an empty database; additive-only on production
+./vendor/bin/pest            # in-memory SQLite; never touches the .env database
+./vendor/bin/pest -c phpunit.mariadb.xml   # against a MariaDB database named mauzo_test
+```
+
+> `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` and `db:wipe` are blocked outside the test environment unless `MAUZO_ALLOW_DESTRUCTIVE_DB_COMMANDS=true`.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">

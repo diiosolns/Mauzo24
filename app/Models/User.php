@@ -2,33 +2,54 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Database\Eloquent\Model;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * Legacy Mauzo24 `users` table (latin1). NOTE: `users_laravel` is an unused
+ * leftover of the Laravel skeleton; authentication uses this table.
+ *
+ * `businessid` = the user's ACTIVE business pointer. It is validated on every
+ * request by App\Services\Tenancy\BusinessContext; never trust it elsewhere.
+ */
 class User extends Authenticatable
 {
+    use HasFactory, Notifiable;
+
     protected $table = 'users';
 
     protected $fillable = [
-        'businessid', 'name', 'phone', 'email', 'username', 
-        'password', 'role', 'userimg', 'online', 'expdate'
+        'businessid', 'name', 'phone', 'email', 'username',
+        'password', 'role', 'userimg', 'online', 'expdate',
     ];
 
-    // Relationship: User belongs to a Business
+    // Never serialise credentials (previously exposed via toArray()/JSON).
+    protected $hidden = ['password', 'remember_token'];
+
+    protected static function newFactory()
+    {
+        return UserFactory::new();
+    }
+
+    // Relationship: User's active business
     public function business()
     {
         return $this->belongsTo(Business::class, 'businessid', 'businessid');
     }
 
-    //  Relationship: All businesses user belongs to
+    // Relationship: businesses this user OWNS (business.userid)
     public function businesses()
     {
         return $this->hasMany(Business::class, 'userid', 'id');
     }
 
+    // Relationship: explicit memberships (business_user)
+    public function memberships()
+    {
+        return $this->hasMany(BusinessMembership::class, 'user_id', 'id');
+    }
 
     // Relationship: User has many transactions
     public function transactions()
@@ -40,5 +61,10 @@ class User extends Authenticatable
     public function expenses()
     {
         return $this->hasMany(Expense::class, 'userid', 'id');
+    }
+
+    public function isPlatformAdmin(): bool
+    {
+        return in_array($this->role, config('mauzo.platform_admin_roles', ['admin']), true);
     }
 }

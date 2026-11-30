@@ -2,43 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BusinessRequest;
 use App\Models\Business;
-use App\Models\BusinessCategory;
+use App\Models\BusinessMembership;
 use App\Models\BusinessType;
 use App\Models\Country;
-use Illuminate\Http\Request;
+use App\Services\Audit\AuditLogger;
+use App\Services\Tenancy\BusinessIdGenerator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon; // Import Carbon for date handling
-
 
 class BusinessController extends Controller
 {
+    public function __construct(private AuditLogger $audit) {}
+
     /**
-     * Display a listing of the resource.
+     * Businesses the user can access (owned first). Previously only owned ones.
      */
     public function index()
     {
-        $period = "Today";
-        // Get the logged-in user's userid
-        $userid = Auth::user()->id;
+        $period = 'Today';
 
-        // Fetch assets created today for the logged-in user's userid
-        $businesses = Business::where('userid', $userid)
-            ->with('products','transactions')  // Eager load the products relation
+        $businesses = Business::whereIn('businessid', $this->context()->accessibleBusinessIds())
+            ->with('products', 'transactions')
             ->get();
 
-        //dd($businesses);
-
-        $types = BusinessType::where('status', "Active")
-            ->get();
+        $types = BusinessType::where('status', 'Active')->get();
         $countries = Country::get();
-
-        // Calculate total 
-        //$stock = $businesses->sum('products.totalprice');
-        //$revenue = $businesses->where('transactions.category', 'Income')->sum('transactions.amounttotal');
-        //$purchases = $businesses->where('transactions.category', 'Purchase')->sum('transactions.amounttotal');
-        //$expenses = $businesses->sum('expenses.amount');
 
         return view('backend.business.index', [
             'businesses' => $businesses,
@@ -48,121 +38,92 @@ class BusinessController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function store(BusinessRequest $request, BusinessIdGenerator $ids)
     {
-        //
-    }
+        $user = Auth::user();
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        // Validate the request data
-        $request->validate([
-            'name' => 'required|string',
-            'country' =>  'required|string',
-            'city' => 'required|string',
-            'street' => 'required|string',
-            'currency' => 'required|string',
-        ]);
+        $business = DB::transaction(function () use ($request, $ids, $user) {
+            $business = Business::create([
+                'businessid' => BusinessIdGenerator::PLACEHOLDER,
+                'userid' => $user->id,
+                'name' => $request->input('name'),
+                'country' => $request->input('country'),
+                'city' => $request->input('city'),
+                'street' => $request->input('street'),
+                'website' => '',
+                'currency' => $request->input('currency'),
+                'type' => (int) $request->input('type', 2),
+                'phone' => (string) $request->input('phone', ''),
+                'email' => (string) $request->input('email', ''),
+                'img' => 'def.png',
+                'status' => 'Active',
+                'expdate' => $user->expdate,
+            ]);
 
-        $businessid = "MB250000";
+            $business->businessid = $ids->forBusiness($business);
+            $business->save();
 
-        // Proceed to create the business
-        $business = Business::create([
-            'businessid' => $businessid,
-            'userid' => Auth::user()->id,
-            'name' => $request->input('name'),
-            'country' => $request->input('country'),
-            'city' => $request->input('city'),
-            'street' => $request->input('street'),
-            'website' => "",
-            'currency' => $request->input('currency'),
-            'type' => $request->input('type'),
-            'phone' => $request->input('phone'),
-            'email' => $request->input('email'),
-            'img' => "def.png",
-            'status' => "Active",
-            'expdate' => Auth::user()->expdate, //now()->addDays(30), // Set expdate to 30 days from now
-        ]);
+            return $business;
+        });
 
-        $business->businessid = 'MB25' . str_pad($business->id, 4, '0', STR_PAD_LEFT);
-        $business->save();  // Save the updated businessid
+        $this->context()->grantMembership($business->businessid, $user, 'Owner', 'owner');
+        $this->audit->log('business.created', $business, new: $business->only(['businessid', 'name']), businessid: $business->businessid);
 
-        // Step 5: Commit the business
-        DB::commit();
-
-        // Redirect back with success message
         return redirect()->route('business.index')->with('success', 'Business added successfully');
     }
 
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Business $business)
+    public function update(BusinessRequest $request, $id)
     {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Business $business)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        // Validate the request data
-        $request->validate([
-            'name' => 'required|string',
-            'country' =>  'required|string',
-            'city' => 'required|string',
-            'street' => 'required|string',
-            'currency' => 'required|string',
-        ]);
-
         $business = Business::find($id);
 
-        if (!$business) {
+        if (! $business) {
             return redirect()->back()->with('error', 'Business not found.');
         }
 
-        // Update the existing business record
+        $this->authorize('update', $business);
+
+        $old = $business->only(['name', 'country', 'city', 'street', 'currency', 'type', 'phone', 'email']);
+
         $business->update([
             'name' => $request->input('name'),
             'country' => $request->input('country'),
             'city' => $request->input('city'),
             'street' => $request->input('street'),
-            'website' => "",
+            'website' => '',
             'currency' => $request->input('currency'),
-            'type' => $request->input('type'),
-            'phone' => $request->input('phone'),
-            'email' => $request->input('email'),
+            'type' => (int) $request->input('type', $business->type),
+            'phone' => (string) $request->input('phone', ''),
+            'email' => (string) $request->input('email', ''),
         ]);
+
+        $this->audit->log('business.updated', $business, $old, $business->only(array_keys($old)), businessid: $business->businessid);
 
         return redirect()->back()->with('success', 'Business updated successfully.');
     }
 
-
     /**
-     * Remove the specified resource from storage.
+     * Owner-only. Related records (products, transactions, ...) are NOT deleted;
+     * they stay keyed by businessid. The active business cannot be deleted.
      */
-    public function destroy(Business $business)
+    public function destroy($id)
     {
-        // Now delete an business
-        $business->delete();
+        $business = Business::findOrFail($id);
 
-        // Redirect with a success message
+        $this->authorize('delete', $business);
+
+        if ((string) $business->businessid === (string) $this->context()->id()) {
+            return redirect()->route('business.index')
+                ->with('error', 'Switch to another business before deleting this one.');
+        }
+
+        DB::transaction(function () use ($business) {
+            BusinessMembership::where('businessid', $business->businessid)->delete();
+            $business->delete();
+        });
+        $this->context()->forget();
+
+        $this->audit->log('business.deleted', $business, $business->toArray(), businessid: $business->businessid);
+
         return redirect()->route('business.index')->with('success', 'Business deleted successfully.');
     }
 }

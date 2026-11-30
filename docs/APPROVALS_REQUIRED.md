@@ -1,0 +1,62 @@
+# Mauzo24 — Issues Requiring Approval
+
+Items below were **deliberately not changed** in Phase 1 because they alter existing data, reported figures, user-visible behaviour, column definitions, or production infrastructure. Each has a recommendation and the exact action proposed.
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-01 | High | Enforce `access_rights` | Will restrict employees who work today |
+| AP-02 | **Urgent** | Secrets & production hardening | Infrastructure / credentials |
+| AP-03 | High | Restore stock when sales/purchases/lines are deleted | Changes inventory figures |
+| AP-04 | High | Money column types | Alters column definitions |
+| AP-05 | Medium | Charset/collation unification | Alters column definitions, table rebuild |
+| AP-06 | Medium | Unique keys & foreign keys | Requires data clean-up |
+| AP-07 | Low | Normalise historic `Clpsed` / `Sales` values | Updates existing rows |
+| AP-08 | Low | Archive `users_laravel` and unused tables | Removes tables |
+| AP-09 | Low | Sales index "paid" totals | Changes reported figures |
+| AP-10 | Low | Make business switching POST-only | UI change in header |
+| AP-11 | Medium | Review users flagged by `mauzo:sync-memberships` | Account access decisions |
+| AP-12 | Medium | Subscription expiry enforcement | Could lock out paying users |
+
+---
+
+### AP-01 — Enforce access rights
+**Now:** `module:*` middleware runs in audit mode; would-be denials logged as `authz.module_would_deny`.
+**Problem:** every employee was created with level 1 ("View only") for all modules although the app ignored it. Turning enforcement on immediately would stop workers from recording sales.
+**Proposal:** (1) build the access-rights editor (Phase 2); (2) owners review rights, using the audit log to see what each worker actually does; (3) set `MAUZO_ENFORCE_ACCESS_RIGHTS=true`.
+
+### AP-02 — Secrets & production hardening (urgent, ops)
+1. **Rotate the production DB password** — the delivered archive contained the live `.env`. Consider rotating `APP_KEY` (invalidates sessions/remember cookies; no encrypted columns exist in the schema).
+2. Production `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `LOG_LEVEL=warning`, `SESSION_SECURE_COOKIE=true`, `APP_URL=https://…`.
+3. Remove or password-protect `public/ssl-manager.php` (hosting provider's Auto-SSL installer; unauthenticated, can download & execute a binary) and the copy in the project root; block `public/error_log`.
+4. Deploy step `npm ci && npm run build` (Breeze pages need `public/build/manifest.json`).
+
+### AP-03 — Stock on delete
+`transaction.destroy`, `purchases.destroy` and `transactionitem.destroy` remove rows without reversing stock (`product.qnty/totalprice`). Deleting a line also sets `amountpaid = amounttotal`.
+**Proposal:** reverse stock with `StockService` inside the same transaction (sale: add back `qnty` and `qnty × unitprice`; purchase: subtract `qnty` and line total, floored at 0); keep `amountpaid` unless it exceeds the new total. Historic deletes cannot be reconstructed (only audit-logged from Phase 1 on).
+
+### AP-04 — Money column types
+Change to `DECIMAL(15,2)`: `bank_info.balance`, `wakala_info.balance` (FLOAT), `trans_detail.material_cost`, `trans_detail.profit_bex` (`DECIMAL(10,0)` truncates cents), `asset.buying_price`, `asset.current_value`, `electricity_expense.amount` (varchar), and the `double` amount columns. Requires `mauzo:audit-data` to show 0 unparseable values first, a backup, and a maintenance window.
+
+### AP-05 — Charset unification
+Convert latin1 tables (`users`, `transactions`, `product`, `expenses`, `inventory`, `production`, `sysconfig`) to `utf8mb4_general_ci`. Fixes collation-mix errors, Swahili/emoji text, and is a prerequisite for FKs on `businessid`. Table rebuild; schedule off-hours.
+
+### AP-06 — Constraints
+After clean-up reported by `mauzo:audit-data`: `UNIQUE(business.businessid)`, `UNIQUE(transactions.businessid, transid)`, `UNIQUE(access_rights.businessid, userid)`, `UNIQUE(users.phone)`; then FKs (`trans_detail.transid`, `bank_trans.accid`, `wakala_trans.agentid`, `business.userid`, …). Change `units.businessid` from `int` to `varchar(100)` (table unused).
+
+### AP-07 — Normalise historic vocabulary
+`UPDATE expenses SET status='Closed' WHERE status='Clpsed'`; `UPDATE transactions SET type='Income' WHERE type='Sales'` (rows created via the edit form, invisible on dashboards). Readers already accept both.
+
+### AP-08 — Archive unused tables
+`users_laravel` (unused skeleton table with typo column), plus confirm whether `sysconfig`, `record_id` are still needed. Rename to `_archived_*` rather than drop.
+
+### AP-09 — Sales index totals
+`TransactionController@index` sums header `type = 'Sale'` (never stored), so "Sales paid" is always 0. Confirm intended meaning before changing the figure.
+
+### AP-10 — POST-only switching
+GET switching is kept for the existing header links. Changing the links to small forms and removing GET removes the (now low-impact) CSRF vector.
+
+### AP-11 — Untrusted business pointers
+Run `php artisan mauzo:sync-memberships` on production after deploying. Each listed user pointed at a business they neither own nor have rights in — possibly via the old open switch. They are moved back automatically; owners/admin should confirm whether any of them legitimately worked for that business (then add a membership) and review that business's data for tampering.
+
+### AP-12 — Subscription expiry
+`business.expdate` / `users.expdate` are set (registration: +30 days) but never checked. Enforcing them is a commercial decision (grace period, read-only mode, payment flow via `subscription_payment`).

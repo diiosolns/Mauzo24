@@ -3,63 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\AccessRight;
-use Illuminate\Http\Request;
+use App\Models\Employee;
 
+/**
+ * Access-rights management UI is NOT implemented yet (no view exists).
+ * Routes are referenced from backend/employee/show.blade.php, so they redirect
+ * back to the employee page instead of rendering a blank response.
+ * Scoped to the current business (previously these routes had no auth at all).
+ */
 class AccessRightController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function create($userid)
     {
-        //
+        $employee = Employee::forCurrentBusiness()->findOrFail($userid);
+
+        return redirect()->route('employee.show', $employee->id)
+            ->with('error', 'Editing access rights is not available yet.');
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function edit($id)
     {
-        //
-    }
+        $rights = AccessRight::forCurrentBusiness()->findOrFail($id);
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(AccessRight $accessRight)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(AccessRight $accessRight)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, AccessRight $accessRight)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(AccessRight $accessRight)
-    {
-        //
+        return redirect()->route('employee.show', $rights->userid)
+            ->with('error', 'Editing access rights is not available yet.');
     }
 }

@@ -2,19 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
-class BusinessCategory extends Model
+/**
+ * Backwards-compatible alias. The original BusinessCat.php file declared
+ * class BusinessCategory (PSR-4 mismatch, so neither name autoloaded reliably).
+ */
+class BusinessCat extends BusinessCategory
 {
-    protected $table = 'business_cat';
-
-    protected $fillable = [
-        'typeid', 'category', 'sub_category', 'remarks', 'status'
-    ];
-
-    // Relationship: BusinessCategory belongs to a BusinessType
-    public function businessType()
-    {
-        return $this->belongsTo(BusinessType::class, 'typeid', 'id');
-    }
 }

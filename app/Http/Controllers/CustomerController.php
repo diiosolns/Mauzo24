@@ -7,6 +7,8 @@ use App\Models\Dropdown;
 use App\Models\Product;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
+use App\Http\Requests\CustomerRequest;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -21,7 +23,7 @@ class CustomerController extends Controller
     {
         $period = "Today";
         // Get the logged-in user's userid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Fetch assets created today for the logged-in user's userid
         $customers = Customer::where('businessid', $businessid)
@@ -39,24 +41,14 @@ class CustomerController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(CustomerRequest $request)
     {
         //dd($request);
         // Step 1: Validate the input data
-        $request->validate([
-            'name' => 'required|string',
-        ]);
 
         // Step 2: Begin database transaction for atomicity
         DB::beginTransaction();
@@ -64,7 +56,7 @@ class CustomerController extends Controller
         try {
             // Step 3: Create the Transaction
             $itemFamily = Customer::create([
-                'businessid' => auth()->user()->businessid,
+                'businessid' => $this->businessId(),
                 'userid' => auth()->user()->id,
                 'name' => $request->input('name'),
                 'phone' => $request->input('phone'),
@@ -85,7 +77,7 @@ class CustomerController extends Controller
             DB::rollBack();
             //dd($e->getMessage());
             // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+            return $this->failed($e);
         }
     }
 
@@ -95,10 +87,11 @@ class CustomerController extends Controller
     public function show( $id)
     {
         // Get the logged-in user's userid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Fetch assets created today for the logged-in user's userid
-        $customer = Customer::where('id', $id)
+        // Was unscoped: any business's customer (and its totals) could be viewed.
+        $customer = Customer::forCurrentBusiness()->where('id', $id)
             ->with('transactions')  // Eager load the transactions relation
             ->first();
 
@@ -136,25 +129,15 @@ class CustomerController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Customer $customer)
-    {
-        //
-    }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(CustomerRequest $request, $id)
     {
         // Validate the request data
-        $request->validate([
-            'name' => 'required|string',
-        ]);
 
-        $customer = Customer::find($id);
+        $customer = Customer::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$customer) {
             return redirect()->back()->with('error', 'Account not found.');
@@ -175,10 +158,14 @@ class CustomerController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Customer $customer)
+    public function destroy($id)
     {
+        // Was route-model-bound without a business check.
+        $customer = Customer::forCurrentBusiness()->findOrFail($id);
+
         // Now delete an customer
         $customer->delete();
+        app(AuditLogger::class)->log('customer.deleted', $customer, $customer->toArray());
 
         // Redirect with a success message
         return redirect()->route('customer.index')->with('success', 'Record deleted successfully.');

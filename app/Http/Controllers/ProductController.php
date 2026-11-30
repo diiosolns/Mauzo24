@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Dropdown;
 use App\Models\Product;
 use App\Models\ItemFamily;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +23,7 @@ class ProductController extends Controller
     public function index()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get dropdowns for 'Reason' & 'Service' category
         $Dropdowns = Dropdown::where('businessid', $businessId)
@@ -65,7 +66,7 @@ class ProductController extends Controller
     public function create()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get items family categories
         $ItemFamily = ItemFamily::where('businessid', $businessId)
@@ -95,9 +96,9 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string',
-            'type' => 'required|string',
-            'cat' => 'required|string',
+            'name' => 'required|string|max:100',
+            'type' => 'required|string|max:20',
+            'cat' => 'required|string|max:20',
             'remarks' => 'nullable|string',
             'qnty' => 'required|numeric|min:0',
             'unitprice' => 'required|numeric|min:0',
@@ -112,7 +113,7 @@ class ProductController extends Controller
             $tempBarcode = 'TMP' . Str::uuid();
 
             $product = Product::create([
-                'businessid' => auth()->user()->businessid,
+                'businessid' => $this->businessId(),
                 'name' => $request->name,
                 'type' => $request->type,
                 'cat' => $request->cat,
@@ -144,9 +145,7 @@ class ProductController extends Controller
 
             DB::rollBack();
 
-            return back()->withErrors([
-                'error' => 'An error occurred: ' . $e->getMessage()
-            ]);
+            return $this->failed($e);
         }
     }
 
@@ -156,11 +155,11 @@ class ProductController extends Controller
     public function show($id)
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get dropdowns for 'Reason' & 'Service' category
         $Dropdowns = Dropdown::where('businessid', $businessId)
-            ->where('cat', ['Reason', 'Service'])
+            ->whereIn('cat', ['Reason', 'Service']) // was where() with an array
             ->orderBy('keyword', 'asc')
             ->get();
         $dropdownCount = $Dropdowns->count(); // Count dropdowns
@@ -194,12 +193,12 @@ class ProductController extends Controller
     public function edit($id)
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
          // Get product details
         $Product = Product::where('businessid', $businessId)
             ->where('id', $id)
-            ->first();
+            ->firstOrFail();
 
         // Get items family categories
         $ItemFamily = ItemFamily::where('businessid', $businessId)
@@ -232,8 +231,8 @@ class ProductController extends Controller
         // Validate the incoming data
         $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|string|max:100',
-            'cat' => 'required|string|max:100',
+            'type' => 'required|string|max:20',
+            'cat' => 'required|string|max:20',
             'qnty' => 'required|integer|min:0',
             'unitprice' => 'required|numeric|min:0',
             'totalprice' => 'required|numeric|min:0',
@@ -242,20 +241,24 @@ class ProductController extends Controller
 
         // Find the product by ID and check if it belongs to the user's business
         $product = Product::where('id', $id)
-            ->where('businessid', Auth::user()->businessid)
+            ->where('businessid', $this->businessId())
             ->firstOrFail();
 
         // Update the product with the request data
+        $old = $product->only(['name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice']);
+
         $product->update([
             'name' => $request->input('name'),
             'type' => $request->input('type'),
-            'cat' => $request->input('type'),
+            'cat' => $request->input('cat'), // was $request->input('type'): category overwritten with the item family
             'qnty' => $request->input('qnty'),
             'unitprice' => $request->input('unitprice'),
             'totalprice' => $request->input('totalprice'),
             'remarks' => $request->input('remarks'),
             'userid' => Auth::id(), // Optionally update the user ID if it represents the last user to modify
         ]);
+
+        app(AuditLogger::class)->log('product.updated', $product, $old, $product->only(array_keys($old)));
 
         return redirect()->route('product.index')->with('success', 'Product updated successfully.');
     }
@@ -268,7 +271,7 @@ class ProductController extends Controller
     {
         // Find the product by ID and check if it belongs to the user's business
         $product = Product::where('id', $id)
-            ->where('businessid', Auth::user()->businessid)
+            ->where('businessid', $this->businessId())
             ->firstOrFail();
 
         // Attempt to delete the product
@@ -282,7 +285,7 @@ class ProductController extends Controller
     public function printBarcodes()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Get active products
         $products = Product::where('businessid', $businessId)

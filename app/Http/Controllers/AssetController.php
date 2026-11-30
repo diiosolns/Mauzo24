@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 
 use App\Models\Asset;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +20,7 @@ class AssetController extends Controller
     {
         $period = "Today";
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Fetch assets created today for the logged-in user's businessid
         $assets = Asset::where('businessid', $businessId)
@@ -46,13 +47,6 @@ class AssetController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
@@ -61,8 +55,8 @@ class AssetController extends Controller
     {
         // Validate the request data
         $request->validate([
-            'name' => 'required|string',
-            'buying_price' =>  'required|numeric',
+            'name' => 'required|string|max:200',
+            'buying_price' =>  'required|numeric|min:0',
             'qnty' => 'required|integer',
             'acquired_date' => 'required|date',
             'condition' => 'required|string|in:New,Old',
@@ -73,7 +67,7 @@ class AssetController extends Controller
 
         // Proceed to create the asset
         Asset::create([
-            'businessid' => Auth::user()->businessid, // Get the logged-in user's businessid
+            'businessid' => $this->businessId(), // Get the logged-in user's businessid
             'userid' => Auth::id(), // Get the logged-in user's id
             'name' => $request->input('name'),
             'buying_price' => $request->input('buying_price'),
@@ -88,44 +82,26 @@ class AssetController extends Controller
         ]);
 
         // Step 5: Commit the transaction
-        DB::commit();
 
         // Redirect back with success message
         return redirect()->route('asset.index')->with('success', 'Asset added successfully');
     }
 
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Asset $asset)
-    {
-        //
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Asset $asset)
-    {
-        //
-    }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Asset $asset)
-    {
-        //
-    }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Asset $asset)
+    public function destroy($id)
     {
+        // Was route-model-bound without a business check: any asset could be deleted.
+        $asset = Asset::forCurrentBusiness()->findOrFail($id);
+
         // Now delete an asset
         $asset->delete();
+        app(AuditLogger::class)->log('asset.deleted', $asset, $asset->toArray());
 
         // Redirect with a success message
         return redirect()->route('asset.index')->with('success', 'Asset deleted successfully.');
@@ -138,7 +114,7 @@ class AssetController extends Controller
     public function filter(Request $request)
     {
          // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
         $period = "Today";
 
         if ($request->has('period')) {

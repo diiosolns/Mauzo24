@@ -1,0 +1,161 @@
+# Mauzo24 — Architecture (after Phase 1)
+
+## 1. Shape of the application
+
+Laravel 11 monolith, server-rendered Blade (DashLite-style template under `public/backend`), MariaDB.
+Business tables are legacy (pre-Laravel naming: singular tables, string `businessid` tenant key, `userid` foreign keys, no FK constraints).
+
+```
+Browser ──► routes/web.php
+              │  auth            (session guard, users table, phone login)
+              │  business        ResolveBusinessContext  → verifies active business
+              │  module:x[,lvl]  CheckModuleAccess       → access_rights (audit or enforce)
+              │  business.manager EnsureBusinessManager  → Owner of active business
+              │  admin           EnsurePlatformAdmin     → users.role = admin
+              ▼
+          Controllers (thin-ish; legacy query code retained)
+              │  Form Requests (Http/Requests/**)   tenant-scoped validation
+              │  $this->businessId()                verified tenant id
+              ▼
+          Services
+              ├─ Tenancy/BusinessContext      who is acting on which business
+              ├─ Tenancy/AccessRights         access_rights levels
+              ├─ Tenancy/MembershipBackfill   legacy → business_user
+              ├─ Tenancy/BusinessIdGenerator  MB25xxxx identifiers
+              ├─ Inventory/StockService       locked stock mutations
+              ├─ Finance/BalanceService       locked bank / wakala balances
+              ├─ Finance/TransactionNumber    '24' + id document numbers
+              ├─ Audit/AuditLogger            audit_logs
+              └─ Auth/LegacyPasswordService   md5/sha1 → bcrypt upgrade
+          Support/Legacy (compatibility readers)
+              LegacyMoney · LegacyDate · TransactionTypes · LegacyStatus
+              ▼
+          Eloquent models (+ BelongsToBusiness scopes) ──► MariaDB
+```
+
+## 2. Multi-business model
+
+### 2.1 Identifiers
+* A business is identified everywhere by the **string** `business.businessid` (e.g. `MB250042`). `business.id` is only used by the business CRUD screens. This identifier is preserved; no table was re-keyed.
+* `users.businessid` keeps its legacy meaning of **"the business this user is currently working in"** (the *active-business pointer*). All legacy queries (`where('businessid', …)`) read it.
+
+### 2.2 Membership (`business_user`, new)
+
+| column | meaning |
+|---|---|
+| `businessid` | legacy string id (collation matches `business`) |
+| `user_id` | `users.id` |
+| `role` | role **inside this business**: `Owner`, `Worker`, `Worker2` |
+| `status` | `Active` grants access; anything else (e.g. `Suspended`) does not |
+| `source` | provenance: `owner`, `access_rights`, `home`, `created` |
+
+A user is **authorised** for a business if they **own** it (`business.userid = users.id`) **or** have an **Active** membership row. Ownership is always honoured even without a row, so data created outside the app cannot lock owners out.
+
+Backfill rules (`MembershipBackfill`, run by the migration and by `php artisan mauzo:sync-memberships`):
+
+1. Every business owner → `Owner`.
+2. Every `access_rights (businessid, userid)` row → member with `users.role`.
+3. Users who own no business and have no `access_rights` row → member of `users.businessid` (employees created before access rights existed).
+4. Users who own a business but point at a business they neither own nor have rights in are **not trusted** (likely the result of the old open switch). They are listed by the command and moved back to their own business on their next request.
+
+### 2.3 BusinessContext lifecycle (per request)
+
+```
+ResolveBusinessContext
+  └─ BusinessContext::forget()           (scoped singleton; fresh per request/job)
+  └─ resolve():
+        pointer = users.businessid
+        if canAccess(pointer)   → active = pointer
+        elif user has any authorised business
+                                → active = first (owned first); persist pointer; audit tenancy.active_business_reset
+        else                    → null  → 403 (platform admins pass through without tenant)
+        session('business') ← fresh copy of the business row (legacy views read it)
+  └─ View::share('currentBusiness')
+```
+
+`switchTo($businessid)` re-checks `canAccess`, persists the pointer, refreshes the session copy and audits `business.switched` / `business.switch_denied`.
+
+### 2.4 Applying tenant scope
+
+| Layer | Mechanism |
+|---|---|
+| Routes | every tenant route is inside `Route::middleware(['auth','business'])` |
+| Controllers | `$this->businessId()` (verified) instead of trusting the user model |
+| Lookups by id | `Model::forCurrentBusiness()->findOrFail($id)` / `forBusiness($bid)` (trait `BelongsToBusiness` on all tenant models) |
+| Validation | `existsInBusiness('product')` etc. in Form Requests |
+| Locks | `StockService::lockProduct($bid, $id)`, `BalanceService::lockBankAccount/lockAgent($bid, $id)` |
+| Reports / downloads | dashboard, analytics, filters, barcode print all read `businessId()` behind the middleware |
+| Future APIs | add `auth:sanctum` + `business` to the API group; the context works for any guard that returns `App\Models\User` |
+
+The scope is an explicit **local scope**, not a global scope, so console commands, the backfill and cross-business admin reporting keep working. Making it a global scope is a Phase 2 option once all query paths have test coverage.
+
+## 3. Roles and permissions
+
+| Layer | Source | Effect |
+|---|---|---|
+| Platform admin | `users.role ∈ config('mauzo.platform_admin_roles')` (`admin`) | `/admin/*` only. No implicit tenant access; cannot switch into businesses it is not a member of. |
+| Business role | `BusinessContext::roleIn()` = Owner if owner, else membership role | Owner → `business.manager` routes (employees, access rights), business profile edits (`BusinessPolicy`). Dashboard variant per role. |
+| Module rights | `access_rights` (0 none · 1 view · 2 view & add · 3 full) | `module:<name>` middleware. Required level by HTTP method (GET 1, POST 2, PUT/PATCH/DELETE 3); read-only POST filters pass `,1`. Owners and users without an `access_rights` row = full (legacy behaviour). |
+
+`MAUZO_ENFORCE_ACCESS_RIGHTS=false` (default) = **audit mode**: requests proceed, would-be denials are logged as `authz.module_would_deny`. Owners can review these before enabling enforcement (see AP-01).
+
+Module mapping: `dashboard` → dashboard/analytics · `sales` → sales, transactions, line items, customers · `store` → products, item families, purchases · `expenses` · `banking` · `wakala` · `assets` · `settings` → services/dropdowns.
+
+## 4. Financial write paths
+
+All money-moving operations follow the same pattern:
+
+```php
+DB::transaction(function () {
+    $row = Service::lock…($businessid, $id);   // SELECT … FOR UPDATE, tenant-scoped
+    // domain checks (stock, balance) → throw RuntimeException / InsufficientBalance
+    // legacy arithmetic, unchanged
+    // insert ledger / header / lines
+});
+$audit->log('…');
+```
+
+| Operation | Controller | Stock / balance effect (legacy, unchanged) |
+|---|---|---|
+| Sale | `TransactionController@store` | `qnty -= n`, `totalprice -= n × unitprice`; line cost = avg cost (`totalprice/qnty`) |
+| Quick sale | `@store_easy` | none; 80/20 cost/profit |
+| Scan sale/purchase | `@scan_store` | `Item` products only; purchase adds `n × unitprice` |
+| Purchase | `PurchaseController@store` | `qnty += n`, `totalprice += line total` |
+| Quick purchase | `@store_easy` | none |
+| Bank deposit / withdraw | `BankTransController@store` | `balance ±= amount` (withdraw requires funds) |
+| Wakala Cash-In / Cash-Out | `WakalaTransController@store` | Cash-In debits float, Cash-Out credits float |
+| Deletes | respective `destroy` | bank & wakala are reversed; **sales/purchases are not** (AP-03) |
+
+Document numbers: rows are inserted with placeholder `00000000` and renumbered to `'24' . str_pad(id, 6, '0')` inside the same transaction (`TransactionNumber`). The placeholder doubles as the scan-cart marker, so it must never be committed.
+
+## 5. Audit trail
+
+`audit_logs(businessid, user_id, event, auditable_type, auditable_id, old_values, new_values, meta, ip_address, user_agent, created_at)`.
+Writes never break the request (failures go to the application log). Passwords/tokens are masked.
+
+Events: `auth.login`, `auth.login_failed`, `auth.lockout`, `auth.logout`, `auth.registered`, `auth.password_rehashed`, `tenancy.active_business_reset`, `tenancy.no_authorised_business`, `business.switched`, `business.switch_denied`, `business.created|updated|deleted`, `employee.created|updated|deleted`, `user.profile_updated`, `user.self_deleted`, `authz.manager_denied`, `authz.module_denied`, `authz.module_would_deny`, `sale.created`, `purchase.created`, `transaction.scan_created|updated|deleted|line_deleted`, `expense.created|updated|deleted`, `product.updated|deleted`, `customer.deleted`, `asset.deleted`, `bank.transaction_created|transaction_deleted|account_updated|account_deleted`, `wakala.transaction_created|transaction_deleted|agent_updated|agent_deleted|capital_changed`.
+
+## 6. Database safety rails
+
+* `0000_00_00_000000_create_legacy_mauzo24_schema.php` — creates the 39 production tables **only if missing** (fresh dev/CI/test DBs); `down()` is a no-op.
+* All scaffold migrations neutralised (no-op up/down) but kept so existing `migrations` rows still resolve.
+* New Phase 1 migrations are additive and reversible (drop only what they created).
+* `migrate:fresh|refresh|reset|rollback` and `db:wipe` are refused unless `APP_ENV=testing` or `MAUZO_ALLOW_DESTRUCTIVE_DB_COMMANDS=true`.
+* Tests run on in-memory SQLite by default; `tests/TestCase` aborts before migrating any database not named `:memory:`/`*_test`.
+* `scripts/verify-nondestructive-migration.sh <copy-db>` proves a migration run is additive (per-table `SHOW CREATE TABLE` + `CHECKSUM TABLE`).
+
+## 7. Configuration (`config/mauzo.php`)
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `MAUZO_ENFORCE_ACCESS_RIGHTS` | `false` | enforce `access_rights` instead of audit-only |
+| `MAUZO_LEGACY_PASSWORD_ALGOS` | `md5,sha1` | digests accepted (then upgraded) at login |
+| `MAUZO_ALLOW_DESTRUCTIVE_DB_COMMANDS` | `false` | allow fresh/reset/rollback/wipe outside tests |
+| `MAUZO_LOGIN_MAX_ATTEMPTS` / `MAUZO_LOGIN_DECAY_SECONDS` | `5` / `60` | login throttling |
+
+## 8. Operational commands
+
+| Command | Writes? | Purpose |
+|---|---|---|
+| `php artisan mauzo:sync-memberships` | inserts into `business_user` only | re-run backfill; list untrusted pointers |
+| `php artisan mauzo:audit-data [--json]` | read-only | orphans, cross-tenant references, vocabularies, unparseable money/dates |

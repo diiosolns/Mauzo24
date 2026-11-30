@@ -1,49 +1,29 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * NEUTRALISED (Phase 1).
+ *
+ * Originally the Laravel skeleton migration. In Mauzo24 these framework tables
+ * (users / password_reset_tokens / sessions / cache / cache_locks / jobs /
+ * job_batches / failed_jobs) already exist in production, and `users` is the
+ * LEGACY Mauzo users table — not Laravel's default structure. The original
+ * down() dropped `users`, which would have destroyed every account.
+ *
+ * All of these tables are now created (only if missing) by
+ * 0000_00_00_000000_create_legacy_mauzo24_schema.php with the production
+ * column layout. This file is kept so existing migration records resolve.
+ */
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
-
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
-
-        Schema::create('sessions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->longText('payload');
-            $table->integer('last_activity')->index();
-        });
+        // no-op
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('sessions');
+        // no-op: never drop tables
     }
 };

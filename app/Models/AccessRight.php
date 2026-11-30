@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class AccessRight extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'access_rights';
 
     protected $fillable = [
@@ -16,7 +18,7 @@ class AccessRight extends Model
     // Relationships
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'userid', 'id');
     }
 
     public function business()

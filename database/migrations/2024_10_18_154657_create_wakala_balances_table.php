@@ -1,27 +1,30 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
+/**
+ * NEUTRALISED (Phase 1).
+ *
+ * This was an empty scaffold stub that created a placeholder table 'wakala_balances'
+ * (id + timestamps only) and whose down() called Schema::dropIfExists('wakala_balances').
+ * Several stub names collide with real production tables (e.g. transactions,
+ * expenses, bank_trans, access_rights, wakala_trans, cache_locks), so a
+ * rollback would have DROPPED LIVE BUSINESS DATA, and running up() against
+ * production would have failed with "table already exists".
+ *
+ * The real schema is now defined by 0000_00_00_000000_create_legacy_mauzo24_schema.php.
+ * The file is kept (not deleted) so any existing row in the migrations table
+ * still resolves to a file. Both directions are deliberate no-ops.
+ */
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('wakala_balances', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+        // no-op
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('wakala_balances');
+        // no-op: never drop tables
     }
 };

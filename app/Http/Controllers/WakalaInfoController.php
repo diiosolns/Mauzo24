@@ -3,7 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\WakalaInfo;
+use App\Http\Requests\Finance\WakalaAgentRequest;
+use App\Http\Requests\Finance\WakalaCapitalRequest;
+use App\Services\Audit\AuditLogger;
+use App\Support\Legacy\LegacyMoney;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon; // Import Carbon for date handling
 
@@ -15,7 +20,7 @@ class WakalaInfoController extends Controller
     public function index()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Fetch wakala info 
         $wakalainfos = WakalaInfo::where('businessid', $businessId)
@@ -32,33 +37,17 @@ class WakalaInfoController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
      */
-     public function store(Request $request)
+     public function store(WakalaAgentRequest $request)
     {
         // Validate the request data
-        $request->validate([
-            'operator' => 'required|string|max:255',
-            'agentno' => 'required|string|max:255',
-            'agentname' => 'required|string|max:255',
-            'capital' => 'required|numeric',
-            'balance' => 'required|numeric',
-            'service' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-        ]);
 
         // Create a new WakalaInfo
         WakalaInfo::create([
-            'businessid' => Auth::user()->businessid, // Get the logged-in user's businessid
+            'businessid' => $this->businessId(), // Get the logged-in user's businessid
             'userid' => Auth::id(), // Get the logged-in user's id
             'operator' => $request->operator,
             'agentno' => $request->agentno,
@@ -78,7 +67,7 @@ class WakalaInfoController extends Controller
      */
     public function edit($id)
     {
-        $wakalaInfo = WakalaInfo::find($id);
+        $wakalaInfo = WakalaInfo::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$wakalaInfo) {
             return redirect()->back()->with('error', 'Agent not found.');
@@ -90,26 +79,19 @@ class WakalaInfoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(WakalaAgentRequest $request, $id)
     {
         // Validate the request data
-        $request->validate([
-            'operator' => 'required|string|max:255',
-            'agentno' => 'required|string|max:255',
-            'agentname' => 'required|string|max:255',
-            'capital' => 'required|numeric',
-            'balance' => 'required|numeric',
-            'service' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-        ]);
 
-        $wakalaInfo = WakalaInfo::find($id);
+        $wakalaInfo = WakalaInfo::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$wakalaInfo) {
             return redirect()->back()->with('error', 'Agent not found.');
         }
 
         // Update the existing WakalaInfo record
+        $old = $wakalaInfo->only(['operator', 'agentno', 'agentname', 'capital', 'balance', 'service']);
+
         $wakalaInfo->update([
             'operator' => $request->operator,
             'agentno' => $request->agentno,
@@ -120,45 +102,54 @@ class WakalaInfoController extends Controller
             'remarks' => $request->remarks,
         ]);
 
+        app(AuditLogger::class)->log('wakala.agent_updated', $wakalaInfo, $old, $wakalaInfo->only(array_keys($old)));
+
         return redirect()->back()->with('success', 'Agent updated successfully.');
     }
 
 
     /**
-     * Update Capital the specified resource in storage.
+     * Increase / reduce an agent's capital (and float balance when type = Float).
+     * Fixed: null dereference before the "not found" check, unscoped lookup,
+     * and the read-modify-write race (row is now locked).
      */
-    public function capital(Request $request, $id)
+    public function capital(WakalaCapitalRequest $request, $id)
     {
+        $businessid = $this->businessId();
 
-        // Validate the request data
-        $request->validate([
-            'type' => 'required|string|max:255',
-            'amount' => 'required|numeric',
-            'action' => 'required|string|max:255',
-        ]);
-        //dd($request);
+        $result = DB::transaction(function () use ($request, $id, $businessid) {
+            $wakalaInfo = WakalaInfo::forBusiness($businessid)->whereKey($id)->lockForUpdate()->first();
+            if (! $wakalaInfo) {
+                return null;
+            }
 
-        $wakalaInfo = WakalaInfo::find($id);
-        $capital =  $wakalaInfo->capital;
-        $balance =  $wakalaInfo->balance;
+            $old = $wakalaInfo->only(['capital', 'balance']);
+            $capital = (float) $wakalaInfo->capital;
+            $balance = (float) $wakalaInfo->balance;
+            $amount = (float) $request->amount;
 
-        if (!$wakalaInfo) {
+            if ($request->action == 'increment') {
+                $capital += $amount;
+                if ($request->type == 'Float') { $balance += $amount; }
+            } elseif ($request->action == 'reduce') {
+                $capital -= $amount;
+                if ($request->type == 'Float') { $balance -= $amount; }
+            }
+
+            $wakalaInfo->update([
+                'capital' => $capital,
+                'balance' => LegacyMoney::round($balance),
+            ]);
+
+            return [$wakalaInfo, $old];
+        });
+
+        if ($result === null) {
             return redirect()->back()->with('error', 'Agent not found.');
         }
 
-        if($request->action == "increment") {
-            $capital += $request->amount;
-            if($request->type == "Float") { $balance += $request->amount; } 
-        } else if($request->action == "reduce") {
-            $capital -= $request->amount;
-            if($request->type == "Float") { $balance -= $request->amount; } 
-        }
-
-        // Update the capital and balance
-        $wakalaInfo->update([
-            'capital' => $capital,
-            'balance' => $balance,
-        ]);
+        [$wakalaInfo, $old] = $result;
+        app(AuditLogger::class)->log('wakala.capital_changed', $wakalaInfo, $old, $wakalaInfo->only(['capital', 'balance']), ['action' => $request->action, 'type' => $request->type, 'amount' => $request->amount]);
 
         return redirect()->back()->with('success', 'Agent capital updated successfully.');
     }
@@ -168,13 +159,14 @@ class WakalaInfoController extends Controller
      */
     public function destroy($id)
     {
-        $wakalaInfo = WakalaInfo::find($id);
+        $wakalaInfo = WakalaInfo::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$wakalaInfo) {
             return redirect()->back()->with('error', 'Agent not found.');
         }
 
         $wakalaInfo->delete();
+        app(AuditLogger::class)->log('wakala.agent_deleted', $wakalaInfo, $wakalaInfo->toArray());
 
         return redirect()->route('wakala.info')->with('success', 'Agent deleted successfully.');
     }

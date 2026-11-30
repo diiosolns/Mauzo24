@@ -21,7 +21,7 @@ class DropdownController extends Controller
     {
         $period = "Today";
         // Get the logged-in user's userid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Fetch assets created today for the logged-in user's userid
         $dropdowns = Dropdown::where('businessid', $businessid)
@@ -33,13 +33,6 @@ class DropdownController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
@@ -49,8 +42,11 @@ class DropdownController extends Controller
         //dd($request);
         // Step 1: Validate the input data
        $request->validate([
-            'keyword' => 'required|string',
-            'rate' => 'required|numeric',
+            'keyword' => 'required|string|max:200',
+            'rate' => 'required|numeric|min:0|max:100',
+            // dropdown.cat is NOT NULL; values used by the app: Reason, Source (and Service in queries)
+            'cat' => 'required|string|in:Reason,Source,Service',
+            'remarks' => 'nullable|string|max:2000',
         ]);
 
         // Step 2: Begin database transaction for atomicity
@@ -61,7 +57,7 @@ class DropdownController extends Controller
         try {
             // Step 3: Create the Transaction
             $dropdown = Dropdown::create([
-                'businessid' => auth()->user()->businessid,
+                'businessid' => $this->businessId(),
                 'userid' => auth()->user()->id,
                 'keyword' => $request->input('keyword'),
                 'cat' => $request->input('cat'),
@@ -80,33 +76,12 @@ class DropdownController extends Controller
             DB::rollBack();
             //dd($e->getMessage());
             // Return back with the error message
-            return back()->withErrors(['error' => 'An error occurred: ' . $e->getMessage()]);
+            return $this->failed($e);
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Dropdown $dropdown)
-    {
-        //
-    }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Dropdown $dropdown)
-    {
-        //
-    }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Dropdown $dropdown)
-    {
-        //
-    }
 
     /**
      * Remove the specified resource from storage.
@@ -114,7 +89,7 @@ class DropdownController extends Controller
     public function destroy($id)
     {
         // Get logged-in user's businessid
-        $businessid = Auth::user()->businessid;
+        $businessid = $this->businessId();
 
         // Find record belonging to this business
         $dropdown = Dropdown::where('id', $id)

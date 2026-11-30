@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Expense extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'expenses';
 
     protected $fillable = [

@@ -11,7 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+            'business' => \App\Http\Middleware\ResolveBusinessContext::class,
+            'admin' => \App\Http\Middleware\EnsurePlatformAdmin::class,
+            'business.manager' => \App\Http\Middleware\EnsureBusinessManager::class,
+            'module' => \App\Http\Middleware\CheckModuleAccess::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\BankInfo;
+use App\Http\Requests\Finance\BankAccountRequest;
+use App\Services\Audit\AuditLogger;
+use App\Support\Legacy\LegacyMoney;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon; // Import Carbon for date handling
@@ -15,7 +18,7 @@ class BankInfoController extends Controller
     public function index()
     {
         // Get the logged-in user's businessid
-        $businessId = Auth::user()->businessid;
+        $businessId = $this->businessId();
 
         // Fetch banking info 
         $BankInfos = BankInfo::where('businessid', $businessId)
@@ -30,37 +33,22 @@ class BankInfoController extends Controller
         ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
      */
-     public function store(Request $request)
+     public function store(BankAccountRequest $request)
     {
         // Validate the request data
-        $request->validate([
-            'bank' => 'required|string|max:255',
-            'accno' => 'required|string|max:255',
-            'accname' => 'required|string|max:255',
-            'balance' => 'required|numeric',
-            'acctype' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-        ]);
 
         // Create a new BankInfo
         BankInfo::create([
-            'businessid' => Auth::user()->businessid, // Get the logged-in user's businessid
+            'businessid' => $this->businessId(), // Get the logged-in user's businessid
             'userid' => Auth::id(), // Get the logged-in user's id
             'bank' => $request->bank,
             'accno' => $request->accno,
             'accname' => $request->accname,
-            'balance' => $request->balance,
+            'balance' => LegacyMoney::round($request->balance),
             'acctype' => $request->acctype,
             'remarks' => $request->remarks,
             'status' => 'Active',
@@ -74,7 +62,7 @@ class BankInfoController extends Controller
      */
     public function edit($id)
     {
-        $BankInfo = BankInfo::find($id);
+        $BankInfo = BankInfo::forCurrentBusiness()->find($id); // was unscoped: any business's account
 
         if (!$BankInfo) {
             return redirect()->back()->with('error', 'Bank account not found.');
@@ -86,27 +74,21 @@ class BankInfoController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(BankAccountRequest $request, $id)
     {
         // Validate the request data
-        $request->validate([
-            'bank' => 'required|string|max:255',
-            'accno' => 'required|string|max:255',
-            'accname' => 'required|string|max:255',
-            'balance' => 'required|numeric',
-            'acctype' => 'required|string|max:255',
-            'remarks' => 'nullable|string',
-        ]);
         
         //dd($request);
 
-        $BankInfo = BankInfo::find($id);
+        $BankInfo = BankInfo::forCurrentBusiness()->find($id); // was unscoped: any business's account
 
         if (!$BankInfo) {
             return redirect()->back()->with('error', 'Bank account not found.');
         }
 
         // Update the existing BankInfo record
+        $old = $BankInfo->only(['bank', 'accno', 'accname', 'balance', 'acctype']);
+
         $BankInfo->update([
             'bank' => $request->bank,
             'accno' => $request->accno,
@@ -116,6 +98,9 @@ class BankInfoController extends Controller
             'remarks' => $request->remarks,
         ]);
 
+        // Direct balance edits bypass the ledger, so they are always audited.
+        app(AuditLogger::class)->log('bank.account_updated', $BankInfo, $old, $BankInfo->only(array_keys($old)));
+
         return redirect()->back()->with('success', 'Bank account updated successfully.');
     }
 
@@ -124,13 +109,14 @@ class BankInfoController extends Controller
      */
     public function destroy($id)
     {
-        $BankInfo = BankInfo::find($id);
+        $BankInfo = BankInfo::forCurrentBusiness()->find($id); // was unscoped: any business's account
 
         if (!$BankInfo) {
             return redirect()->back()->with('error', 'Bank account not found.');
         }
 
         $BankInfo->delete();
+        app(AuditLogger::class)->log('bank.account_deleted', $BankInfo, $BankInfo->toArray());
 
         return redirect()->route('banking.info')->with('success', 'Bank account deleted successfully.');
     }

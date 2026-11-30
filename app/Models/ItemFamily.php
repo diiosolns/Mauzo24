@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class ItemFamily extends Model
 {
+    use \App\Models\Concerns\BelongsToBusiness;
+
     protected $table = 'item_family';
     
     protected $fillable = [
@@ -21,6 +23,6 @@ class ItemFamily extends Model
     // Relationship: Product belongs to a business
     public function business()
     {
-        return $this->belongsTo(Business::class, 'businessid', 'id');
+        return $this->belongsTo(Business::class, 'businessid', 'businessid');
     }
 }
