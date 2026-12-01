@@ -41,6 +41,10 @@ class SaleDocumentController extends Controller
             'sale' => $sale,
             'lines' => TransactionDetail::where('businessid', $bid)->where('transid', $sale->transid)->orderBy('id')->get(),
             'payments' => TransactionPayment::with('account', 'user')->where('businessid', $bid)->where('transid', $sale->transid)->orderBy('id')->get(),
+            // Phase 6: business documents of this sale and receipts of its payments.
+            'documents' => \App\Models\Documents\Document::where('businessid', $bid)->where(fn ($q) => $q->where('transid', $sale->transid)
+                ->orWhere(fn ($w) => $w->where('source_type', 'sale')->where('source_id', $sale->transid)))->orderBy('id')->get(),
+            'receipts' => \App\Models\Documents\PaymentAllocation::where('businessid', $bid)->where('transid', $sale->transid)->pluck('receipt_document_id', 'transaction_payment_id'),
             'related' => Transaction::where('businessid', $bid)->where(fn ($q) => $q->where('reference_transid', $sale->transid)
                 ->when($sale->reference_transid, fn ($w) => $w->orWhere('transid', $sale->reference_transid)))->where('id', '!=', $sale->id)->orderBy('id')->get(),
             'original' => $original,

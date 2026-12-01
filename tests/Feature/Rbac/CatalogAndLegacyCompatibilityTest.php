@@ -17,7 +17,7 @@ test('the migration syncs the permission catalog and system roles', function () 
         ->and(Role::where('scope', 'platform')->where('is_system', true)->pluck('name')->sort()->values()->all())
         ->toBe(['Finance Officer', 'Platform Administrator', 'Platform Owner', 'Read Only Auditor', 'Support Officer']);
 
-    expect(systemRole('cashier')->permissionKeys())->toBe(['customers.manage', 'dashboard.view', 'inventory.view', 'receipts.manage', 'receivables.manage', 'sales.create', 'sales.view'])
+    expect(systemRole('cashier')->permissionKeys())->toBe(['customers.manage', 'dashboard.view', 'documents.create', 'documents.issue', 'documents.send', 'documents.view', 'inventory.view', 'receipts.manage', 'receivables.manage', 'sales.create', 'sales.view'])
         ->and(systemRole('read_only')->permissionKeys())->each->toMatch('/\.view$/')
         ->and(systemRole('business_admin')->permissionKeys())->toContain('roles.manage');
 });

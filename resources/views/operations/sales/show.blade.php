@@ -7,6 +7,37 @@
 @section('actions')
 <div class="d-flex flex-wrap gap-2">
     <a href="{{ route('ops.sales.receipt', $sale->transid) }}" target="_blank" rel="noopener" class="btn btn-light btn-sm"><em class="icon ni ni-printer"></em><span>Receipt</span></a>
+    @can('documents.view')
+    @php $posted = \App\Support\Operations\DocumentStatus::isPosted($sale->status); $liveDocs = $documents->reject(fn ($d) => $d->isVoid()); @endphp
+    @if ($posted || $liveDocs->isNotEmpty())
+    <div class="dropdown">
+        <button type="button" class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><em class="icon ni ni-file-docs"></em><span>Documents</span></button>
+        <div class="dropdown-menu dropdown-menu-end"><ul class="link-list-opt no-bdr">
+            @foreach ($liveDocs as $d)
+                <li><a href="{{ route('documents.show', $d->id) }}"><span>{{ config('documents.labels.en.'.$d->doc_type) }} {{ $d->displayNumber() }}</span></a></li>
+            @endforeach
+            @if ($posted)
+            @can('documents.create')
+                @if ($isReturn)
+                    @unless ($liveDocs->contains('doc_type', 'credit_note'))
+                    <li><form method="POST" action="{{ route('documents.from-sale', $sale->transid) }}">@csrf<button class="dropdown-item"><span>Credit note (PDF)</span></button></form></li>
+                    @endunless
+                @else
+                    @unless ($liveDocs->contains('doc_type', 'invoice'))
+                    <li><form method="POST" action="{{ route('documents.from-sale', $sale->transid) }}">@csrf<input type="hidden" name="type" value="invoice"><button class="dropdown-item"><span>Invoice (A4 PDF)</span></button></form></li>
+                    @endunless
+                    @unless ($liveDocs->contains('doc_type', 'sales_receipt'))
+                    <li><form method="POST" action="{{ route('documents.from-sale', $sale->transid) }}">@csrf<input type="hidden" name="type" value="sales_receipt"><button class="dropdown-item"><span>Sales receipt (PDF)</span></button></form></li>
+                    @endunless
+                    <li><a href="{{ route('documents.create', ['credit_note', 'sale' => $sale->transid]) }}"><span>New credit note…</span></a></li>
+                    <li><a href="{{ route('documents.create', ['delivery_note', 'sale' => $sale->transid]) }}"><span>New delivery note…</span></a></li>
+                @endif
+            @endcan
+            @endif
+        </ul></div>
+    </div>
+    @endif
+    @endcan
     @if ($sale->status === 'Pending')
         @can('sales.approve')
             <form method="POST" action="{{ route('ops.sales.approve', $sale->transid) }}" data-confirm="Approve this sale and issue the stock?" data-confirm-tone="primary" data-confirm-button="Approve">@csrf<button class="btn btn-sm btn-primary">Approve</button></form>
@@ -52,6 +83,11 @@
                     <span><strong>{{ $p->receipt_no }}</strong> · {{ $methods[$p->method] ?? ucfirst(str_replace('_', ' ', $p->method)) }}{{ $p->account ? ' → '.$p->account->accname : '' }}{{ $p->reference ? ' · '.$p->reference : '' }}
                         <span class="text-soft">· {{ optional($p->paid_at)->format('d M Y H:i') }} · {{ $p->user?->name }}</span></span>
                     <span class="text-nowrap">{{ $p->direction === 'out' ? '−' : '' }}{{ $m($p->amount) }} @include('operations.partials.status', ['status' => $p->status])
+                        @if (isset($receipts[$p->id]))
+                            <a href="{{ route('documents.show', $receipts[$p->id]) }}" class="btn btn-link btn-sm p-0 ms-2">Receipt</a>
+                        @elseif ($p->status === 'active' && $p->direction === 'in' && $p->method !== 'credit_note')
+                            @can('documents.create')<form method="POST" action="{{ route('documents.from-payment', $p->id) }}" class="d-inline">@csrf<button class="btn btn-link btn-sm p-0 ms-2">Receipt</button></form>@endcan
+                        @endif
                         @if ($p->status === 'active')
                             @can('invoices.manage')
                             <form method="POST" action="{{ route('ops.payments.reverse', $p->id) }}" class="d-inline" data-confirm="Reverse payment {{ $p->receipt_no }}?" data-confirm-reason="Reason">@csrf<button class="btn btn-link btn-sm p-0 ms-2 text-danger">Reverse</button></form>

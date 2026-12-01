@@ -8,6 +8,75 @@
 | 4 — Business dashboard & analytics | `phase-04-business-analytics` (pushed, merged to `main`) | ✅ Complete | `PHASE_04_REPORT.md` |
 | Fix — Layout overlap & system-wide theme | `fix-layout-and-global-theme` (merged to `main` at 5090542) | ✅ Complete | this file, section below |
 | 5 — Business operations | `phase-05-business-operations` (pushed, merged to `main`) | ✅ Complete | `PHASE_05_REPORT.md` |
+| 6 — Business documents | `phase-06-documents` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_06_REPORT.md` |
+
+---
+
+## Phase 6 — Business documents
+
+Full report: `PHASE_06_REPORT.md`.
+
+### Completed features
+- **Documents:** quotations, proforma invoices, invoices, sales receipts, payment receipts, credit notes (price adjustment or goods return), delivery notes (partial), customer statements, supplier purchase orders.
+- **Lifecycle:**
+  - Create, save as draft, preview, edit the draft, issue (number + frozen snapshot with SHA-256 hash), PDF, print, email, WhatsApp, secure link.
+  - Duplicate, cancel or void (with reversals through Phase 5 services); convert quotation → proforma → invoice.
+  - Record invoice payments → payment receipts with allocations; credit notes need `sales.refund`.
+- **Reuse of existing records:**
+  - Invoices post sales via `SaleService`; receipts link `transaction_payments`.
+  - Credit notes are Return transactions; purchase orders reuse `purchase_orders`.
+  - Documents can be generated for existing sales and payments.
+- **Customisation** per business: name, logo, address, phone/email, TIN/VRN, bank and mobile-money details, numbering (prefix, digits, next number, yearly reset), currency (TZS default), payment terms, terms, footer, signatory + signature image, language (English / Kiswahili), templates (Classic / Modern A4, thermal 80 / 58 mm, custom colour variants).
+- **Calculations:** server-side via `SalePricing` (line and invoice discounts, configurable tax, totals, partial payments, balances, due dates, payment status).
+- **Tanzania:**
+  - Default currency TZS; Kiswahili labels.
+  - "Not a TRA fiscal receipt" note on invoices and receipts.
+  - `Fiscalizer` interface (default `NullFiscalizer`) ready for an authorised EFD / VFD integration.
+- **Sharing:**
+  - QR code → public verification page (with tamper check).
+  - Time-limited signed PDF links; email with attachment; WhatsApp `wa.me` links.
+  - Delivery, event and audit history.
+- **Integration:** "Documents" sidebar menu; links from the sale page (invoice / receipt / credit note / delivery note, receipts for payments), the purchase order page and the customer statement page.
+
+### Database migrations (additive, idempotent, reversible)
+- `2027_01_05_000001_create_business_documents_tables`:
+  - New tables: `document_sequences`, `document_templates`, `documents`, `document_lines`, `document_relations`, `document_events`, `payment_allocations`, `document_deliveries`.
+  - Seeds 4 system templates and syncs the permission catalog.
+  - No legacy changes.
+
+### Modified / added files
+- **New:**
+  - Config and contracts: `config/documents.php`, `app/Contracts/Documents/Fiscalizer.php`.
+  - Services: `app/Services/Documents/{DocumentService,SourceDocuments,DocumentNumberer,DocumentPayload,DocumentRenderer,DocumentBranding}.php`, `app/Services/Documents/Fiscal/{FiscalResult,NullFiscalizer}.php`, `app/Services/Sales/CustomerStatement.php`.
+  - Models: `app/Models/Documents/*` (8 models).
+  - Controllers and mail: `app/Http/Controllers/Documents/{DocumentController,DocumentSettingsController,PublicDocumentController}.php`, `app/Mail/DocumentMail.php`.
+  - Views and tests: `resources/views/documents/**` (index, form, show, settings, render/a4, render/thermal, public/verify, mail, partials), `tests/Feature/Documents6/*`, `docs/PHASE_06_REPORT.md`, `storage/fonts/.gitignore`.
+- **Modified:**
+  - Dependencies: `composer.json` / `composer.lock` (+ dompdf/dompdf, chillerlan/php-qrcode).
+  - Config and routes: `config/operations.php` (documents.* defaults), `config/rbac.php` (6 permissions, role and legacy mappings), `routes/web.php` (31 document routes + 2 public routes).
+  - Services: `app/Services/Sales/SaleService.php` (createAdjustment, applyCredit, cancelCredit, creditedAmount), `app/Providers/AppServiceProvider.php` (Fiscalizer binding).
+  - Controllers: `app/Http/Controllers/Operations/{CustomerAccountController,SaleDocumentController}.php`.
+  - Views: `resources/views/backend/layout/header.blade.php`, `resources/views/operations/{sales/show,purchases/order-show,customers/statement}.blade.php`.
+  - Tests: `tests/Feature/Rbac/CatalogAndLegacyCompatibilityTest.php` (cashier permissions).
+
+### Test results (2026-12-01)
+- SQLite: **411 passed, 1 skipped**. MariaDB: **412 passed**.
+- Phase 6 suite: 14 tests, 246 assertions.
+- Production-schema migration proof: **PASS**.
+- Browser check: quotation → invoice → payment → receipt end to end; PDF and verification work; no overlap or horizontal scroll; dark mode and mobile checked; no JS errors.
+
+### Remaining issues
+- No real TRA EFD / VFD driver (interface only).
+- SMTP must be configured for email in production.
+- Analytics do not convert currencies.
+- Credit-note approval is permission-based (no request queue).
+- No scheduled statements.
+- Approvals needed: AP-28 to AP-31.
+
+### Recommended next steps
+- Approve the new dependencies and SMTP.
+- Fill in Document settings (logo, TIN/VRN, payment details).
+- Next phase: reporting (VAT, ageing, scheduled statements) and an authorised VFD integration.
 
 ---
 

@@ -28,6 +28,29 @@ return [
 
         // Purchases
         'purchases.approve_orders' => false,   // purchase orders need purchases.approve before ordering
+
+        // Business documents (Phase 6). Empty values fall back to the business profile.
+        'documents.business_name' => '',
+        'documents.address' => '',
+        'documents.phone' => '',
+        'documents.email' => '',
+        'documents.tin' => '',                  // TRA Taxpayer Identification Number
+        'documents.vrn' => '',                  // VAT Registration Number
+        'documents.bank_details' => '',         // e.g. "CRDB Bank · A/C 0150xxxxxxx · Duka Ltd"
+        'documents.mobile_money_details' => '', // e.g. "M-Pesa Lipa Namba 123456"
+        'documents.currency' => 'TZS',
+        'documents.payment_terms_days' => 30,
+        'documents.quote_validity_days' => 30,
+        'documents.terms' => 'Payment is due within the agreed terms. Goods remain the property of the seller until paid in full.',
+        'documents.footer' => 'Thank you for your business.',
+        'documents.language' => 'en',           // en | sw
+        'documents.template' => 'classic',      // A4 template code for invoices, quotations, …
+        'documents.receipt_template' => 'thermal80', // receipts: thermal80 | thermal58 | an A4 template
+        'documents.signatory_name' => '',
+        'documents.signatory_title' => '',
+        'documents.logo_path' => '',            // private disk path (uploaded in Document settings)
+        'documents.signature_path' => '',
+        'documents.link_expiry_days' => 14,     // secure download links in emails / WhatsApp
     ],
 
     'casts' => [
@@ -35,6 +58,7 @@ return [
         'stock.allow_negative' => 'bool', 'stock.expiry_alert_days' => 'int',
         'sales.max_discount_percent' => 'float', 'sales.approve_all_credit' => 'bool',
         'purchases.approve_orders' => 'bool',
+        'documents.payment_terms_days' => 'int', 'documents.quote_validity_days' => 'int', 'documents.link_expiry_days' => 'int',
     ],
 
     // Payment methods for sales, purchases, income and expenses. 'credit_note' is internal (returns / exchanges).

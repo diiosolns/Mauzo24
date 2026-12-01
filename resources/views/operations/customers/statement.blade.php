@@ -6,6 +6,10 @@
 <div class="d-flex gap-2 flex-wrap">
     <form method="GET" class="d-flex gap-2"><input type="date" name="from" value="{{ $from->toDateString() }}" class="form-control form-control-sm" aria-label="From"><input type="date" name="to" value="{{ $to->toDateString() }}" class="form-control form-control-sm" aria-label="To"><button class="btn btn-sm btn-light">Show</button></form>
     <a href="{{ route('ops.customers.statement', ['customer' => $customer->id, 'from' => $from->toDateString(), 'to' => $to->toDateString(), 'print' => 1]) }}" target="_blank" rel="noopener" class="btn btn-sm btn-light"><em class="icon ni ni-printer"></em><span>Print</span></a>
+    @can('documents.create')
+    <form method="POST" action="{{ route('documents.statement') }}">@csrf<input type="hidden" name="customer_id" value="{{ $customer->id }}"><input type="hidden" name="from" value="{{ $from->toDateString() }}"><input type="hidden" name="to" value="{{ $to->toDateString() }}">
+        <button class="btn btn-sm btn-primary"><em class="icon ni ni-file-pdf"></em><span>Issue statement (PDF / email)</span></button></form>
+    @endcan
 </div>
 @endsection
 @section('content')

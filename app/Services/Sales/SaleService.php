@@ -311,6 +311,128 @@ class SaleService
     }
 
     /**
+     * Price adjustment credit note (no goods move): reduces what the customer
+     * owes on a posted sale. Amounts include tax; tax is split in the same
+     * proportion as on the original sale.
+     *
+     * @param  array<int, array{description: string, amount: float}>  $lines
+     */
+    public function createAdjustment(Transaction $sale, array $lines, User $user, string $reason): Transaction
+    {
+        return DB::transaction(function () use ($sale, $lines, $user, $reason) {
+            $sale = $this->lockDoc($sale);
+            if (TransactionTypes::normalise($sale->type) !== 'sale' || $sale->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($sale->status)) {
+                throw new RuntimeException('Credit notes can only be issued against an active sale.');
+            }
+            $lines = array_values(array_filter($lines, fn ($l) => round((float) ($l['amount'] ?? 0), 2) > 0));
+            if (! $lines) {
+                throw new RuntimeException('Enter at least one credit amount.');
+            }
+            $total = round(array_sum(array_map(fn ($l) => (float) $l['amount'], $lines)), 2);
+            $credited = $this->creditedAmount($sale);
+            if ($total > round((float) $sale->amounttotal - $credited, 2) + 0.009) {
+                throw new RuntimeException('Credit of '.number_format($total, 2).' is more than the '.number_format(max(0, (float) $sale->amounttotal - $credited), 2).' still creditable on #'.$sale->transid.'.');
+            }
+            $taxShare = (float) $sale->amounttotal > 0 ? (float) $sale->tax / (float) $sale->amounttotal : 0.0;
+
+            $return = Transaction::create([
+                'businessid' => $sale->businessid, 'transid' => TransactionNumber::PLACEHOLDER, 'transname' => 'Credit note', 'qnty' => 0, 'unit' => '',
+                'amounttotal' => -$total, 'amountpaid' => 0, 'tax' => -round($total * $taxShare, 2), 'discount' => 0, 'itemid' => 0, 'productid' => 0, 'userid' => $user->id,
+                'customerid' => $sale->customerid, 'type' => TransactionTypes::SALE, 'category' => DocumentStatus::RETURN, 'payment' => 'Paid',
+                'approval' => 'Accepted', 'delivery' => 'Done', 'remarks' => $reason, 'status' => DocumentStatus::CLOSED,
+                'transdate' => now(), 'duedate' => now(), 'source' => 'adjustment', 'reference_transid' => $sale->transid, 'location_id' => $sale->location_id,
+                'approved_by' => $user->id, 'approved_at' => now(),
+            ]);
+            TransactionNumber::assign($return, 'transid');
+            foreach ($lines as $l) {
+                $amount = round((float) $l['amount'], 2);
+                $lineTax = round($amount * $taxShare, 2);
+                TransactionDetail::create([
+                    'businessid' => $sale->businessid, 'userid' => $user->id, 'transid' => $return->transid, 'itemid' => 0, 'name' => mb_substr((string) $l['description'], 0, 100),
+                    'qnty' => -1, 'unit_cost' => round($amount - $lineTax, 2), 'total_amount' => -round($amount - $lineTax, 2), 'material_cost' => 0, 'profit_bex' => -round($amount - $lineTax, 2),
+                    'type' => TransactionTypes::DETAIL_SERVICE, 'status' => 'Active', 'transdate' => $return->transdate,
+                    'unit_price' => $amount, 'tax_amount' => -$lineTax,
+                ]);
+            }
+            $this->audit->log('sale.credit_adjustment', $return, new: ['original' => $sale->transid, 'amount' => -$total], meta: ['reason' => $reason]);
+
+            return $return->fresh();
+        });
+    }
+
+    /**
+     * Apply the unused value of a credit note (Return) to the balance of a sale,
+     * like an exchange does: a credit_note payment on the sale and the matching
+     * application on the credit note. Returns the amount applied.
+     */
+    public function applyCredit(Transaction $return, Transaction $sale): float
+    {
+        return DB::transaction(function () use ($return, $sale) {
+            $return = $this->lockDoc($return);
+            $sale = $this->lockDoc($sale);
+            $available = round(-(float) $return->amounttotal + (float) $return->amountpaid, 2);   // amountpaid is ≤ 0 on returns
+            $due = round((float) $sale->amounttotal - (float) $sale->amountpaid, 2);
+            $apply = round(min($available, $due), 2);
+            if ($apply <= 0.009 || ! DocumentStatus::isPosted($sale->status)) {
+                return 0.0;
+            }
+            $this->payments->record($sale, ['method' => 'credit_note', 'amount' => $apply, 'reference' => $return->transid, 'notes' => 'Credit note applied']);
+            $this->payments->record($return, ['method' => 'credit_note', 'amount' => $apply, 'reference' => $sale->transid, 'notes' => 'Applied to #'.$sale->transid]);
+            $this->syncPaymentFlag($sale->fresh());
+
+            return $apply;
+        });
+    }
+
+    /**
+     * Cancel a credit note (Return): credit applied to the original sale is
+     * withdrawn, refunds are reversed, returned goods leave stock again and the
+     * returned quantities on the sale lines are released. Kept with status Cancelled.
+     */
+    public function cancelCredit(Transaction $return, User $user, string $reason): Transaction
+    {
+        return DB::transaction(function () use ($return, $user, $reason) {
+            $return = $this->lockDoc($return);
+            if ($return->category !== DocumentStatus::RETURN || TransactionTypes::normalise($return->type) !== 'sale') {
+                throw new RuntimeException('Only sales credit notes can be cancelled here.');
+            }
+            if (! DocumentStatus::isPosted($return->status)) {
+                throw new RuntimeException('This credit note is not active.');
+            }
+            // Credit applied to other sales (exchange or invoice settlement).
+            TransactionPayment::where('businessid', $return->businessid)->where('method', 'credit_note')->where('reference', $return->transid)
+                ->where('status', 'active')->where('transid', '!=', $return->transid)->get()
+                ->each(function ($p) use ($reason) {
+                    $this->payments->reverse($p, 'Credit note cancelled: '.$reason);
+                    if ($sale = Transaction::where('businessid', $p->businessid)->where('transid', $p->transid)->first()) {
+                        $this->syncPaymentFlag($sale->fresh());
+                    }
+                });
+            $this->payments->reverseAll($return, 'Credit note cancelled: '.$reason);
+            if (StockMovement::where('businessid', $return->businessid)->where('reference_type', 'sale_return')->where('reference_id', $return->transid)->exists()) {
+                $this->stock->reverse($return->businessid, 'sale_return', $return->transid, 'Credit note #'.$return->transid.' cancelled');
+            }
+            foreach (TransactionDetail::where('businessid', $return->businessid)->where('transid', $return->transid)->whereNotNull('reference_line_id')->get() as $line) {
+                $orig = TransactionDetail::where('businessid', $return->businessid)->whereKey($line->reference_line_id)->lockForUpdate()->first();
+                if ($orig) {
+                    $orig->forceFill(['returned_qty' => max(0, round((float) $orig->returned_qty + (float) $line->qnty, 4))])->save();   // line qnty is negative
+                }
+            }
+            $return->forceFill(['status' => DocumentStatus::CANCELLED, 'cancelled_by' => $user->id, 'cancelled_at' => now(), 'cancel_reason' => $reason])->save();
+            $this->audit->log('sale.credit_cancelled', $return, ['status' => DocumentStatus::CLOSED], ['status' => DocumentStatus::CANCELLED], meta: ['reason' => $reason]);
+
+            return $return;
+        });
+    }
+
+    /** Total already credited (returns + adjustments, not cancelled) against a sale. */
+    public function creditedAmount(Transaction $sale): float
+    {
+        return round(-(float) Transaction::where('businessid', $sale->businessid)->where('reference_transid', $sale->transid)->where('category', DocumentStatus::RETURN)
+            ->whereNotIn('status', [DocumentStatus::CANCELLED, DocumentStatus::REJECTED, 'Reversed', 'Void'])->sum('amounttotal'), 2);
+    }
+
+    /**
      * Exchange = return + new sale; the return value pays for the new sale first
      * (credit note), the customer pays any difference.
      *

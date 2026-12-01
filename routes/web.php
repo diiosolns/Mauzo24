@@ -327,6 +327,53 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
         Route::get('wakala/summary', [$c('WakalaSummaryController'), 'index'])->middleware(['permission:wakala.view', 'plan.feature:module.wakala'])->name('wakala.summary');
     });
 
+    /*
+    |----------------------------------------------------------------------
+    | Phase 6 — business documents
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('documents')->name('documents.')->group(function () {
+        $d = '\\App\\Http\\Controllers\\Documents\\DocumentController';
+        $s = '\\App\\Http\\Controllers\\Documents\\DocumentSettingsController';
+
+        // Branding, numbering and templates
+        Route::get('settings', [$s, 'edit'])->middleware('permission:documents.settings')->name('settings.edit');
+        Route::put('settings', [$s, 'update'])->middleware('permission:documents.settings')->name('settings.update');
+        Route::post('settings/image', [$s, 'uploadImage'])->middleware('permission:documents.settings')->name('settings.image');
+        Route::delete('settings/image/{kind}', [$s, 'removeImage'])->middleware('permission:documents.settings')->whereIn('kind', ['logo', 'signature'])->name('settings.image.remove');
+        Route::put('settings/numbering', [$s, 'numbering'])->middleware('permission:documents.settings')->name('settings.numbering');
+        Route::post('templates', [$s, 'storeTemplate'])->middleware('permission:documents.settings')->name('templates.store');
+        Route::put('templates/{template}', [$s, 'updateTemplate'])->middleware('permission:documents.settings')->name('templates.update');
+        Route::delete('templates/{template}', [$s, 'destroyTemplate'])->middleware('permission:documents.settings')->name('templates.destroy');
+        Route::get('templates/{template}/preview', [$s, 'previewTemplate'])->middleware('permission:documents.settings')->name('templates.preview');
+
+        Route::middleware('plan.feature:module.sales')->group(function () use ($d) {
+            Route::get('/', [$d, 'index'])->middleware('permission:documents.view')->name('index');
+            Route::get('new/{type}', [$d, 'create'])->middleware('permission:documents.create')->whereIn('type', ['quotation', 'proforma', 'invoice', 'credit_note', 'delivery_note'])->name('create');
+            Route::post('new/{type}', [$d, 'store'])->middleware(['permission:documents.create', 'throttle:60,1'])->whereIn('type', ['quotation', 'proforma', 'invoice', 'credit_note', 'delivery_note'])->name('store');
+            Route::post('from-sale/{transid}', [$d, 'fromSale'])->middleware('permission:documents.create')->name('from-sale');
+            Route::post('from-payment/{payment}', [$d, 'fromPayment'])->middleware('permission:documents.create')->name('from-payment');
+            Route::post('statement', [$d, 'statement'])->middleware(['permission:documents.create', 'permission:receivables.manage'])->name('statement');
+            Route::post('from-purchase-order/{po}', [$d, 'fromPurchaseOrder'])->middleware(['permission:documents.create', 'permission:purchases.view'])->name('from-po');
+            Route::get('products', [$d, 'products'])->middleware('permission:documents.create')->name('products');
+
+            Route::get('{document}', [$d, 'show'])->middleware('permission:documents.view')->whereNumber('document')->name('show');
+            Route::get('{document}/edit', [$d, 'edit'])->middleware('permission:documents.create')->whereNumber('document')->name('edit');
+            Route::put('{document}', [$d, 'update'])->middleware('permission:documents.create')->whereNumber('document')->name('update');
+            Route::get('{document}/preview', [$d, 'preview'])->middleware('permission:documents.view')->whereNumber('document')->name('preview');
+            Route::get('{document}/pdf', [$d, 'pdf'])->middleware(['permission:documents.view', 'throttle:30,1'])->whereNumber('document')->name('pdf');
+            Route::post('{document}/issue', [$d, 'issue'])->middleware('permission:documents.issue')->whereNumber('document')->name('issue');
+            Route::post('{document}/void', [$d, 'void'])->middleware('permission:documents.create|documents.void')->whereNumber('document')->name('void');
+            Route::post('{document}/duplicate', [$d, 'duplicate'])->middleware('permission:documents.create')->whereNumber('document')->name('duplicate');
+            Route::post('{document}/convert', [$d, 'convert'])->middleware('permission:documents.create')->whereNumber('document')->name('convert');
+            Route::post('{document}/payment', [$d, 'payment'])->middleware('permission:receivables.manage')->whereNumber('document')->name('payment');
+            Route::post('{document}/delivered', [$d, 'delivered'])->middleware('permission:documents.issue')->whereNumber('document')->name('delivered');
+            Route::post('{document}/email', [$d, 'email'])->middleware(['permission:documents.send', 'throttle:20,1'])->whereNumber('document')->name('email');
+            Route::post('{document}/share', [$d, 'share'])->middleware('permission:documents.send')->whereNumber('document')->name('share');
+            Route::post('{document}/printed', [$d, 'printed'])->middleware('permission:documents.view')->whereNumber('document')->name('printed');
+        });
+    });
+
     Route::get('/reports/exports', [\App\Http\Controllers\BusinessExportController::class, 'index'])->middleware('permission:reports.export')->name('exports.index');
     Route::get('/reports/exports/{type}', [\App\Http\Controllers\BusinessExportController::class, 'download'])->middleware(['permission:reports.export', 'throttle:20,1'])->name('exports.download');
 
@@ -547,3 +594,15 @@ Route::prefix('admin')->middleware(['auth', 'platform'])->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+/*
+|--------------------------------------------------------------------------
+| Phase 6 — public document verification (QR code) and secure download links
+|--------------------------------------------------------------------------
+| The token is 48 random characters; the PDF link additionally carries a
+| time-limited signature. Neither needs a login.
+*/
+Route::middleware('throttle:30,1')->group(function () {
+    Route::get('/d/{token}', [\App\Http\Controllers\Documents\PublicDocumentController::class, 'verify'])->where('token', '[A-Za-z0-9]{40,64}')->name('documents.public.verify');
+    Route::get('/d/{token}/pdf', [\App\Http\Controllers\Documents\PublicDocumentController::class, 'pdf'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('signed')->name('documents.public.pdf');
+});

@@ -27,6 +27,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(\App\Services\Analytics\BusinessAnalytics::class);
         // Phase 5: one settings cache per request so a saved setting is seen by every service immediately.
         $this->app->scoped(\App\Services\Operations\BusinessSettings::class);
+        // Phase 6: fiscalization driver (TRA EFD / VFD). "none" until an authorised integration is installed.
+        $this->app->bind(\App\Contracts\Documents\Fiscalizer::class, function ($app) {
+            $driver = config('documents.fiscal.driver', 'none');
+            $class = config('documents.fiscal.drivers.'.$driver) ?? \App\Services\Documents\Fiscal\NullFiscalizer::class;
+
+            return $app->make($class);
+        });
 
         // Phase 2 (platform)
         $this->app->scoped(\App\Services\Platform\PlatformAccess::class);

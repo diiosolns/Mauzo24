@@ -202,6 +202,24 @@
                                     </ul>
                                 </li>
                                 @endcanany
+                                @canany(['documents.view'])
+                                <li class="nk-menu-item has-sub">
+                                    <a href="#" class="nk-menu-link nk-menu-toggle">
+                                        <span class="nk-menu-icon"><em class="icon ni ni-file-docs"></em></span>
+                                        <span class="nk-menu-text">Documents</span>
+                                    </a>
+                                    <ul class="nk-menu-sub">
+                                        <li class="nk-menu-item"><a href="{{ route('documents.index') }}" class="nk-menu-link"><span class="nk-menu-text">All documents</span></a></li>
+                                        @canany(['documents.create'])
+                                        <li class="nk-menu-item"><a href="{{ route('documents.create', 'quotation') }}" class="nk-menu-link"><span class="nk-menu-text">New quotation</span></a></li>
+                                        <li class="nk-menu-item"><a href="{{ route('documents.create', 'invoice') }}" class="nk-menu-link"><span class="nk-menu-text">New invoice</span></a></li>
+                                        @endcanany
+                                        @canany(['documents.settings'])
+                                        <li class="nk-menu-item"><a href="{{ route('documents.settings.edit') }}" class="nk-menu-link"><span class="nk-menu-text">Document settings</span></a></li>
+                                        @endcanany
+                                    </ul>
+                                </li>
+                                @endcanany
                                 @canany(['purchases.create', 'purchases.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">

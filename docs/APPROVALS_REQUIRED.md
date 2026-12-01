@@ -108,3 +108,14 @@ Original note:
 | AP-27 | Low | Loyalty programme | Optional in the brief and not built. It needs rules (points per amount, redemption value, expiry) from the business owners |
 
 AP-03 (stock on delete) is **implemented** by AP-24. AP-19 (production screens) is **implemented** in Phase 5.
+
+---
+
+## Phase 6 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-28 | High | SMTP for document emails | Production needs `MAIL_MAILER=smtp` and host / user / password in `.env` (cPanel mail or a provider). Until then emails go to the log and nothing is delivered |
+| AP-29 | Medium | New Composer dependencies | `dompdf/dompdf` (PDF) and `chillerlan/php-qrcode` (QR codes). Both are pure PHP and need the `dom`, `mbstring` and `gd` extensions, which are standard on cPanel. Deploy with `composer install --no-dev` and keep `storage/fonts` writable |
+| AP-30 | Medium | TRA fiscalization (EFD / VFD) | Only the integration interface exists, and documents state they are not fiscal receipts. A real driver needs an authorised VFD provider (contract, API credentials) or a connected EFD. This is a business and legal decision |
+| AP-31 | Low | Currencies other than TZS | Documents can be issued in USD and other currencies, but the dashboard and receivables add amounts without conversion. Either restrict documents to TZS or add exchange rates in a later phase |

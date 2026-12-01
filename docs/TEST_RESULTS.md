@@ -1,6 +1,8 @@
 # Mauzo24 — Automated Tests & Verification Results
 
-> **Latest (Phase 5, 2026-12-01):** SQLite 397 passed, 1 skipped; MariaDB 398 passed. Operations suite `tests/Feature/Operations5`: 44 passed on both databases. Production-schema migration proof PASS. Browser check (POS end-to-end, 30 pages, dark and mobile) PASS. See `PHASE_05_REPORT.md` §4.
+> **Latest (Phase 6, 2026-12-01):** SQLite 411 passed, 1 skipped; MariaDB 412 passed. Documents suite `tests/Feature/Documents6`: 14 passed (246 assertions) on both databases. Production-schema migration proof PASS. Browser check (quotation → invoice → payment → receipt, PDF, QR verification, mobile and dark) PASS. See `PHASE_06_REPORT.md` §6.
+>
+> Phase 5 (2026-12-01): SQLite 397 passed, 1 skipped; MariaDB 398 passed. Operations suite `tests/Feature/Operations5`: 44 passed on both databases. Production-schema migration proof PASS. Browser check (POS end-to-end, 30 pages, dark and mobile) PASS. See `PHASE_05_REPORT.md` §4.
 >
 > Phase 4 (2026-11-30): SQLite 347 passed, 1 skipped; MariaDB 348 passed. Analytics suite `tests/Feature/Analytics`: 26 passed. Production-schema migration proof PASS. See `PHASE_04_REPORT.md` §4.
 >

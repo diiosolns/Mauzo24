@@ -6,6 +6,9 @@
 @endsection
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
+    @if (! in_array($po->status, ['draft', 'cancelled'], true)) @can('documents.create')
+        <form method="POST" action="{{ route('documents.from-po', $po->id) }}">@csrf<button class="btn btn-sm btn-light"><em class="icon ni ni-file-pdf"></em><span>PDF / send to supplier</span></button></form>
+    @endcan @endif
     @if ($po->status === 'draft') @can('purchases.create')<form method="POST" action="{{ route('ops.po.submit', $po->id) }}">@csrf<button class="btn btn-sm btn-primary">Mark as ordered</button></form>@endcan @endif
     @if (in_array($po->status, ['ordered', 'partially_received'], true)) @can('purchases.receive')<a href="{{ route('ops.grn.create', ['po' => $po->id]) }}" class="btn btn-sm btn-primary"><em class="icon ni ni-package"></em><span>Receive goods</span></a>@endcan @endif
     @if ($po->status === 'partially_received') @can('purchases.update')<form method="POST" action="{{ route('ops.po.close', $po->id) }}" data-confirm="Close this order? The remaining quantities will no longer be expected." data-confirm-tone="primary">@csrf<button class="btn btn-sm btn-light">Close short</button></form>@endcan @endif
