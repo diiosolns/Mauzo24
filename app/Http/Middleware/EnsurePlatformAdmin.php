@@ -14,7 +14,7 @@ class EnsurePlatformAdmin
     public function handle(Request $request, Closure $next): Response
     {
         if (! $this->context->isPlatformAdmin($request->user())) {
-            abort(403, 'Platform administrators only.');
+            abort(403, __('Platform administrators only.'));
         }
 
         return $next($request);

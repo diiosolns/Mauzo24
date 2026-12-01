@@ -233,7 +233,7 @@ class DashboardController extends Controller
         try {
             $this->context()->switchTo((string) $id);
         } catch (AuthorizationException $e) {
-            abort(403, 'You are not authorised to access this business.');
+            abort(403, __('You are not authorised to access this business.'));
         }
 
         return redirect()->route('dashboard')->with('success', __('Business switched successfully.'));
@@ -1080,6 +1080,6 @@ class DashboardController extends Controller
                 return redirect()->route($route);
             }
         }
-        abort(403, 'Your role in this business does not give access to any screen. Please contact the business owner.');
+        abort(403, __('Your role in this business does not give access to any screen. Please contact the business owner.'));
     }
 }

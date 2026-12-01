@@ -148,7 +148,7 @@ class SaleDocumentController extends Controller
             'account_id' => $this->accountRule(), 'reference' => ['nullable', 'string', 'max:100'], 'paid_at' => ['nullable', 'date'],
         ]);
         $sale = $this->sale($transid);
-        abort_if($sale->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($sale->status) && $sale->status !== DocumentStatus::PENDING, 422, 'Payments can only be recorded on active sales.');
+        abort_if($sale->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($sale->status) && $sale->status !== DocumentStatus::PENDING, 422, __('Payments can only be recorded on active sales.'));
 
         return $this->attempt(function () use ($payments, $sale, $data) {
             $p = $payments->record($sale, $data);

@@ -20,7 +20,7 @@ class EnsurePlatformAccess
     {
         if (! $this->access->can($request->user(), $ability)) {
             $this->audit->log('authz.platform_denied', meta: ['ability' => $ability, 'route' => $request->route()?->getName()]);
-            abort(403, 'You do not have permission to access this platform area.');
+            abort(403, __('You do not have permission to access this platform area.'));
         }
 
         return $next($request);

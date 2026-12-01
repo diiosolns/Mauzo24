@@ -68,7 +68,7 @@ class BillingController extends Controller
     public function submitPayment(Request $request, PaymentService $payments)
     {
         $this->guardPortal();
-        abort_unless($this->settings->bool('flags.owner_payment_submission'), 403, 'Payment submission is disabled. Please contact support.');
+        abort_unless($this->settings->bool('flags.owner_payment_submission'), 403, __('Payment submission is disabled. Please contact support.'));
         $bid = $this->businessId();
 
         $data = $request->validate([

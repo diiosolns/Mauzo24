@@ -20,8 +20,24 @@ final class TranslatedConfig
     /** Config keys whose values are [key => ['label' => …]] lists. */
     private const LABELLED = ['documents.statuses', 'reports.groups', 'platform.features'];
 
+    /** English originals per config repository, captured on first use (queue workers run many locales). */
+    private static ?\WeakMap $originals = null;
+
     public static function apply(): void
     {
+        $repo = app('config');
+        self::$originals ??= new \WeakMap();
+        if (! isset(self::$originals[$repo])) {
+            $snap = [];
+            foreach (array_merge(self::LISTS, self::LABELLED) as $key) {
+                $snap[$key] = config($key);
+            }
+            self::$originals[$repo] = $snap;
+        }
+        // Always start from English so a previous request/job in another language cannot leak.
+        foreach (self::$originals[$repo] as $key => $value) {
+            config([$key => $value]);
+        }
         if (app()->getLocale() === 'en') {
             return;
         }

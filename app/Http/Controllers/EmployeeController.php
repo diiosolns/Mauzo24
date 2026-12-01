@@ -296,7 +296,7 @@ class EmployeeController extends Controller
         $authorizer = app(\App\Services\Rbac\BusinessAuthorizer::class);
         $target = User::find($targetId);
         if ($target && array_diff($authorizer->effective($target, $businessid)->keys, $authorizer->effective(Auth::user(), $businessid)->keys)) {
-            abort(403, 'This employee has permissions you do not hold; only someone with at least the same access can change them.');
+            abort(403, __('This employee has permissions you do not hold; only someone with at least the same access can change them.'));
         }
     }
 }

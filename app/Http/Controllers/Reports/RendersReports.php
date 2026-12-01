@@ -57,7 +57,7 @@ trait RendersReports
     {
         abort_unless($export->user_id === $user->id || $this->canSeeAllExports($export, $user), 404);
         if ($export->status === 'expired' || ($export->expires_at && $export->expires_at->isPast())) {
-            abort(410, 'This export has expired. Run the report again to export it.');
+            abort(410, __('This export has expired. Run the report again to export it.'));
         }
         abort_unless($export->isReady(), 404);
         $service = app(ReportExportService::class);

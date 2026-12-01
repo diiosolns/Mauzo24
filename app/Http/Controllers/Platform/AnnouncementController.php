@@ -24,7 +24,7 @@ class AnnouncementController extends Controller
 
     public function store(Request $request, Notifier $notifier, AuditLogger $audit)
     {
-        abort_unless(app(PlatformSettings::class)->bool('flags.announcements'), 403, 'Announcements are disabled in platform settings.');
+        abort_unless(app(PlatformSettings::class)->bool('flags.announcements'), 403, __('Announcements are disabled in platform settings.'));
         $data = $request->validate([
             'title' => 'required|string|max:200',
             'body' => 'required|string|max:5000',

@@ -104,7 +104,7 @@ class CustomerController extends Controller
 
         if (! $customer) {
             // Handle case where customer is not found
-            return response()->json(['message' => 'Customer not found'], 404);
+            return response()->json(['message' => __('Customer not found')], 404);
         }
 
         // Use the transactions relationship to calculate the totals

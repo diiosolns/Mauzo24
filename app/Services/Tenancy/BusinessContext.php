@@ -193,7 +193,7 @@ class BusinessContext
     {
         $id = $this->id();
         if ($id === null) {
-            abort(403, 'No business is assigned to your account.');
+            abort(403, __('No business is assigned to your account.'));
         }
 
         return $id;

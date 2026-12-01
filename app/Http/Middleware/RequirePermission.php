@@ -22,9 +22,9 @@ class RequirePermission
 
         if (! $user || ! $this->authorizer->allowsAny($user, $any)) {
             if ($request->expectsJson()) {
-                return response()->json(['message' => 'Forbidden.', 'required_permission' => $any], 403);
+                return response()->json(['message' => __('Forbidden.'), 'required_permission' => $any], 403);
             }
-            abort(403, 'You do not have permission for this action.');
+            abort(403, __('You do not have permission for this action.'));
         }
 
         return $next($request);

@@ -20,7 +20,7 @@ abstract class Controller
     {
         $user = auth()->user();
         if (! $user || ! app(\App\Services\Rbac\BusinessAuthorizer::class)->allowsAny($user, $anyOf)) {
-            abort(403, 'You do not have permission for this action.');
+            abort(403, __('You do not have permission for this action.'));
         }
     }
 

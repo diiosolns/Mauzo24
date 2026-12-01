@@ -28,7 +28,7 @@ class ResolveBusinessContext
         $business = $this->context->resolve();
 
         if (! $business && ! $this->context->isPlatformAdmin()) {
-            abort(403, 'No business is assigned to your account. Please contact the business owner.');
+            abort(403, __('No business is assigned to your account. Please contact the business owner.'));
         }
 
         // Phase 2: suspended / archived businesses cannot be used by their members.
