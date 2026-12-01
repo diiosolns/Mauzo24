@@ -7,7 +7,7 @@
 | 3 — Roles & permissions (RBAC) | `phase-03-access-control` (pushed, merged to `main`) | ✅ Complete | `PHASE_03_REPORT.md` |
 | 4 — Business dashboard & analytics | `phase-04-business-analytics` (pushed, merged to `main`) | ✅ Complete | `PHASE_04_REPORT.md` |
 | Fix — Layout overlap & system-wide theme | `fix-layout-and-global-theme` (merged to `main` at 5090542) | ✅ Complete | this file, section below |
-| 5 — Business operations | `phase-05-business-operations` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_05_REPORT.md` |
+| 5 — Business operations | `phase-05-business-operations` (pushed, merged to `main`) | ✅ Complete | `PHASE_05_REPORT.md` |
 
 ---
 

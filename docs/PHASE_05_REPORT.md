@@ -1,6 +1,6 @@
 # Phase 5 — Business Operations
 
-Branch: `phase-05-business-operations` (from `main` at 5090542) — committed locally, **not pushed, not merged**.
+Branch: `phase-05-business-operations` (from `main` at 5090542) — pushed and merged to `main`.
 
 Phase 5 completes the day-to-day operating modules on top of the legacy schema. It does not replace them. All existing screens keep working. Legacy "delete" actions on financial documents now **reverse** them (the record is kept with a status), so that stock, account balances and the audit trail stay consistent.
 
