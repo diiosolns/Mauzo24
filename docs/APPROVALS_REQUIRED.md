@@ -119,3 +119,15 @@ AP-03 (stock on delete) is **implemented** by AP-24. AP-19 (production screens) 
 | AP-29 | Medium | New Composer dependencies | `dompdf/dompdf` (PDF) and `chillerlan/php-qrcode` (QR codes). Both are pure PHP and need the `dom`, `mbstring` and `gd` extensions, which are standard on cPanel. Deploy with `composer install --no-dev` and keep `storage/fonts` writable |
 | AP-30 | Medium | TRA fiscalization (EFD / VFD) | Only the integration interface exists, and documents state they are not fiscal receipts. A real driver needs an authorised VFD provider (contract, API credentials) or a connected EFD. This is a business and legal decision |
 | AP-31 | Low | Currencies other than TZS | Documents can be issued in USD and other currencies, but the dashboard and receivables add amounts without conversion. Either restrict documents to TZS or add exchange rates in a later phase |
+
+---
+
+## Phase 7 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-32 | Medium | New Composer dependency `openspout/openspout` ^4.33 | Streaming XLSX writer (pure PHP; needs the `zip`, `xmlwriter` and `zlib` extensions, which are standard on cPanel). Chosen over Laravel Excel / PhpSpreadsheet because those hold the whole workbook in memory: OpenSpout exported 60,000 rows with a 30 MB peak |
+| AP-33 | Medium | Queue worker started by the scheduler | Large exports and scheduled reports use the `database` queue. On cPanel the scheduler starts `queue:work --stop-when-empty --max-time=55` every minute, which needs the scheduler cron (AP-26). On a VPS a supervised worker is better; set `MAUZO_REPORTS_QUEUE` and run a permanent worker instead |
+| AP-34 | Low | Export retention and PDF limit | Export files are deleted after 7 days (`MAUZO_REPORTS_KEEP_DAYS`). PDFs show at most 500 rows (`MAUZO_REPORTS_PDF_MAX_ROWS`; dompdf needs about 0.2 MB per row). Confirm the values, or raise them on hosts with more memory |
+
+AP-21 (convert `transactions` to utf8mb4) now also speeds up full-year reports on very large businesses (for example, sales profitability over 60,000 invoices takes about 7 s).

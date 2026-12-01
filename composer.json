@@ -11,7 +11,8 @@
         "laravel/breeze": "^2.2",
         "laravel/framework": "^11.9",
         "laravel/tinker": "^2.9",
-        "milon/barcode": "^13.1"
+        "milon/barcode": "^13.1",
+        "openspout/openspout": "^4.24"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

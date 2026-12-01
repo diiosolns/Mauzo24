@@ -377,6 +377,24 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
     Route::get('/reports/exports', [\App\Http\Controllers\BusinessExportController::class, 'index'])->middleware('permission:reports.export')->name('exports.index');
     Route::get('/reports/exports/{type}', [\App\Http\Controllers\BusinessExportController::class, 'download'])->middleware(['permission:reports.export', 'throttle:20,1'])->name('exports.download');
 
+    /*
+    | Phase 7 — reporting: directory, reports, exports, history, scheduled e-mails.
+    | (Registered after /reports/exports so the CSV quick exports above keep their URLs.)
+    */
+    Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function () {
+        $r = \App\Http\Controllers\Reports\ReportController::class;
+        Route::get('/', [$r, 'index'])->name('index');
+        Route::get('history', [$r, 'history'])->middleware('permission:reports.export')->name('history');
+        Route::get('history/{export}/download', [$r, 'download'])->middleware('permission:reports.export')->whereUuid('export')->name('download');
+        Route::get('schedules', [$r, 'schedules'])->middleware('permission:reports.schedule')->name('schedules.index');
+        Route::post('schedules', [$r, 'storeSchedule'])->middleware('permission:reports.schedule')->name('schedules.store');
+        Route::post('schedules/{schedule}/toggle', [$r, 'toggleSchedule'])->middleware('permission:reports.schedule')->whereNumber('schedule')->name('schedules.toggle');
+        Route::post('schedules/{schedule}/run', [$r, 'runSchedule'])->middleware(['permission:reports.schedule', 'throttle:10,1'])->whereNumber('schedule')->name('schedules.run');
+        Route::delete('schedules/{schedule}', [$r, 'destroySchedule'])->middleware('permission:reports.schedule')->whereNumber('schedule')->name('schedules.destroy');
+        Route::get('{report}', [$r, 'show'])->where('report', '[a-z0-9-]+')->name('show');
+        Route::post('{report}/export', [$r, 'export'])->middleware(['permission:reports.export', 'throttle:20,1'])->where('report', '[a-z0-9-]+')->name('export');
+    });
+
     // Businesses: listing/creating own businesses; update/delete are owner-only (BusinessPolicy)
     Route::get('/business', [BusinessController::class, 'index'])->name('business.index');
     Route::post('/business', [BusinessController::class, 'store'])->name('business.add');
@@ -575,6 +593,10 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->
         Route::get('reports', [\App\Http\Controllers\Platform\ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/{report}', [\App\Http\Controllers\Platform\ReportController::class, 'show'])->name('reports.show');
         Route::get('reports/{report}/export', [\App\Http\Controllers\Platform\ReportController::class, 'export'])->name('reports.export');
+        // Phase 7: XLSX / PDF / CSV files through the export history
+        Route::post('reports/{report}/file', [\App\Http\Controllers\Platform\ReportController::class, 'file'])->middleware('throttle:20,1')->name('reports.file');
+        Route::get('reports-history', [\App\Http\Controllers\Platform\ReportController::class, 'history'])->name('reports.history');
+        Route::get('reports-history/{export}/download', [\App\Http\Controllers\Platform\ReportController::class, 'download'])->name('reports.download');
     });
     Route::middleware('platform:settings.manage')->group(function () {
         Route::get('settings', [\App\Http\Controllers\Platform\SettingsController::class, 'edit'])->name('settings.edit');

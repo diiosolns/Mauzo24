@@ -20,7 +20,9 @@ return [
             'dashboard.view' => 'View the business dashboard',
             'analytics.view' => 'View analytics (yearly trends)',
             'reports.view' => 'View reports and filtered summaries',
-            'reports.export' => 'Export sales, purchases and expenses to CSV',
+            'reports.export' => 'Export reports (Excel, PDF, CSV)',
+            'reports.schedule' => 'Schedule reports to be e-mailed periodically',
+            'reports.audit' => 'View the business audit log report',
         ],
         'Sales' => [
             'sales.view' => 'View sales and the transaction ledger',
@@ -142,7 +144,7 @@ return [
         'accountant' => [
             'name' => 'Accountant', 'description' => 'Finance: expenses, banking, invoices and reports.',
             'permissions' => ['dashboard.view', 'analytics.view', 'reports.view', 'reports.export', 'sales.view', 'purchases.view',
-                'invoices.manage', 'expenses.*', 'banking.*', 'assets.view', 'subscriptions.view', 'income.*', 'receivables.manage', 'purchases.pay',
+                'invoices.manage', 'expenses.*', 'banking.*', 'assets.view', 'subscriptions.view', 'income.*', 'receivables.manage', 'purchases.pay', 'reports.schedule',
                 'documents.view', 'documents.create', 'documents.issue', 'documents.send', 'documents.void'],
         ],
         'purchasing_officer' => [
@@ -211,7 +213,7 @@ return [
     | employee) maps to the Business Administrator template.
     */
     'legacy_map' => [
-        'dashboard' => [1 => ['dashboard.view', 'analytics.view', 'reports.view'], 2 => ['reports.export']],
+        'dashboard' => [1 => ['dashboard.view', 'analytics.view', 'reports.view'], 2 => ['reports.export'], 3 => ['reports.schedule']],
         'sales' => [1 => ['sales.view', 'documents.view'], 2 => ['sales.create', 'receipts.manage', 'customers.manage', 'receivables.manage',
             'documents.create', 'documents.issue', 'documents.send'],
             3 => ['sales.update', 'sales.delete', 'sales.refund', 'invoices.manage', 'sales.approve', 'documents.void']],
@@ -224,6 +226,6 @@ return [
         'wakala' => [1 => ['wakala.view'], 2 => ['wakala.create'], 3 => ['wakala.delete', 'wakala.agents.manage']],
         'assets' => [1 => ['assets.view'], 2 => ['assets.create'], 3 => ['assets.delete', 'assets.update']],
         'production' => [1 => ['production.view'], 2 => ['production.manage']],
-        'settings' => [1 => ['settings.view'], 3 => ['settings.manage', 'documents.settings']],
+        'settings' => [1 => ['settings.view'], 3 => ['settings.manage', 'documents.settings', 'reports.audit']],
     ],
 ];

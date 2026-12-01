@@ -564,9 +564,12 @@
                                         <span class="nk-menu-text">Reports</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @can('reports.view')<li class="nk-menu-item"><a href="{{ route('reports.index') }}" class="nk-menu-link"><span class="nk-menu-text">All reports</span></a></li>@endcan
+                                        @can('reports.export')<li class="nk-menu-item"><a href="{{ route('reports.history') }}" class="nk-menu-link"><span class="nk-menu-text">Export history</span></a></li>@endcan
+                                        @can('reports.schedule')<li class="nk-menu-item"><a href="{{ route('reports.schedules.index') }}" class="nk-menu-link"><span class="nk-menu-text">Scheduled reports</span></a></li>@endcan
                                         @can('analytics.view')<li class="nk-menu-item"><a href="{{ route('dashboard.analytics') }}" class="nk-menu-link"><span class="nk-menu-text">Yearly analytics</span></a></li>@endcan
                                         @can('reports.view')<li class="nk-menu-item"><a href="{{ route('dashboard.dash2') }}" class="nk-menu-link"><span class="nk-menu-text">Monthly summary</span></a></li>@endcan
-                                        @can('reports.export')<li class="nk-menu-item"><a href="{{ route('exports.index') }}" class="nk-menu-link"><span class="nk-menu-text">Exports (CSV)</span></a></li>@endcan
+                                        @can('reports.export')<li class="nk-menu-item"><a href="{{ route('exports.index') }}" class="nk-menu-link"><span class="nk-menu-text">Quick CSV exports</span></a></li>@endcan
                                     </ul>
                                 </li>
                                 @endcanany

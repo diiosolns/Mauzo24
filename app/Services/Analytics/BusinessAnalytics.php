@@ -71,7 +71,7 @@ class BusinessAnalytics
         return "(d.type IN ('Income','income') AND h.category IN ('Invoice','Return'))";
     }
 
-    private function notVoid(Builder $q, string $column): Builder
+    public function notVoid(Builder $q, string $column): Builder
     {
         return $q->where(fn ($w) => $w->whereNull($column)->orWhereNotIn($column, config('analytics.void_statuses')));
     }
@@ -371,13 +371,13 @@ class BusinessAnalytics
         return ['sales_count' => (int) $row->n, 'invoiced' => round((float) $row->invoiced, 2), 'cash_received' => round((float) $row->cash, 2)];
     }
 
-    private function balanceSql(): string
+    public static function balanceSql(): string
     {
         // Credit notes (category Return, negative) reduce what the customer owes until refunded.
         return "CASE WHEN h.category = 'Return' THEN h.amounttotal - h.amountpaid WHEN h.amounttotal - h.amountpaid > 0 THEN h.amounttotal - h.amountpaid ELSE 0 END";
     }
 
-    private function paidSql(): string
+    public static function paidSql(): string
     {
         // Refunds on credit notes are negative cash.
         return "CASE WHEN h.category = 'Return' THEN h.amountpaid WHEN h.amountpaid > h.amounttotal THEN h.amounttotal WHEN h.amountpaid < 0 THEN 0 ELSE h.amountpaid END";
@@ -582,6 +582,7 @@ class BusinessAnalytics
     public static function bucketLabel(string $key, string $granularity): string
     {
         return match ($granularity) {
+            'year' => $key,
             'month' => CarbonImmutable::createFromFormat('Y-m-d', $key.'-01')->format('M Y'),
             'week' => 'Wk '.CarbonImmutable::parse($key)->format('d M'),
             default => CarbonImmutable::parse($key)->format('d M'),

@@ -140,7 +140,8 @@ class PurchaseService
                     throw new RuntimeException('The supplier does not match the purchase order.');
                 }
             }
-            $received = $meta['received_date'] ?? now()->toDateString();
+            // A full timestamp (like sales), so date-range filters behave the same on every database.
+            $received = isset($meta['received_date']) ? \Carbon\Carbon::parse($meta['received_date'])->setTimeFrom(now()) : now();
             $grn = GoodsReceipt::create([
                 'businessid' => $businessid, 'grn_number' => DocumentNumbers::placeholder(), 'purchase_order_id' => $po?->id, 'supplier_id' => $supplier->id,
                 'location_id' => $meta['location_id'] ?? $po?->location_id, 'supplier_invoice_no' => $meta['supplier_invoice_no'] ?? null,

@@ -16,6 +16,9 @@ final class DateBucket
             $driver === 'sqlite' && $grain === 'week' => "date({$column}, 'weekday 0', '-6 days')",
             $driver === 'pgsql' && $grain === 'week' => "to_char(date_trunc('week', {$column}), 'YYYY-MM-DD')",
             $grain === 'week' => "DATE(DATE_SUB({$column}, INTERVAL WEEKDAY({$column}) DAY))",
+            $driver === 'sqlite' && $grain === 'year' => "strftime('%Y', {$column})",
+            $driver === 'pgsql' && $grain === 'year' => "to_char({$column}, 'YYYY')",
+            $grain === 'year' => "DATE_FORMAT({$column}, '%Y')",
             $driver === 'sqlite' && $grain === 'month' => "strftime('%Y-%m', {$column})",
             $driver === 'sqlite' => "date({$column})",
             $driver === 'pgsql' && $grain === 'month' => "to_char({$column}, 'YYYY-MM')",
@@ -31,14 +34,19 @@ final class DateBucket
         $keys = [];
         $cursor = \Carbon\CarbonImmutable::instance($from)->startOfDay();
         $end = \Carbon\CarbonImmutable::instance($to);
-        if ($grain === 'month') {
+        if ($grain === 'year') {
+            $cursor = $cursor->startOfYear();
+        } elseif ($grain === 'month') {
             $cursor = $cursor->startOfMonth();
         } elseif ($grain === 'week') {
             $cursor = $cursor->startOfWeek(\Carbon\CarbonInterface::MONDAY);
         }
         while ($cursor->lte($end)) {
-            $keys[] = $grain === 'month' ? $cursor->format('Y-m') : $cursor->format('Y-m-d');
+            $keys[] = match ($grain) {
+                'year' => $cursor->format('Y'), 'month' => $cursor->format('Y-m'), default => $cursor->format('Y-m-d')
+            };
             $cursor = match ($grain) {
+                'year' => $cursor->addYear(),
                 'month' => $cursor->addMonthNoOverflow(),
                 'week' => $cursor->addWeek(),
                 default => $cursor->addDay(),
