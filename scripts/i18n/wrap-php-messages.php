@@ -19,6 +19,7 @@ $files = [];
 foreach ($paths as $p) {
     if (is_file($p)) {
         $files[] = $p;
+
         continue;
     }
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($p)) as $f) {

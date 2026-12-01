@@ -26,7 +26,7 @@ final class TranslatedConfig
     public static function apply(): void
     {
         $repo = app('config');
-        self::$originals ??= new \WeakMap();
+        self::$originals ??= new \WeakMap;
         if (! isset(self::$originals[$repo])) {
             $snap = [];
             foreach (array_merge(self::LISTS, self::LABELLED) as $key) {

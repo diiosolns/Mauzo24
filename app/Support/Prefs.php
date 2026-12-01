@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\User;
 use App\Models\UserPreference;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The current user's interface preferences (language, theme, time zone,
