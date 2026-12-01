@@ -44,7 +44,7 @@ class OutstandingInvoices extends BusinessReport
             ->leftJoin('documents as doc', fn ($j) => $j->on('doc.transid', '=', 'h.transid')->where('doc.businessid', '=', $c->businessid)
                 ->where('doc.doc_type', '=', 'invoice')->whereNotIn('doc.status', ['void', 'cancelled']))
             ->selectRaw("COALESCE(doc.number, h.transid) AS invoice, h.transid AS sale, h.transdate AS date, COALESCE(h.duedate, h.transdate) AS due,
-                COALESCE(c.name, 'Walk-in customer') AS customer, c.phone AS phone, h.amounttotal AS total, h.amountpaid AS paid,
+                COALESCE(c.name, ".\Illuminate\Support\Facades\DB::connection()->getPdo()->quote(__('Walk-in customer')).") AS customer, c.phone AS phone, h.amounttotal AS total, h.amountpaid AS paid,
                 h.amounttotal - h.amountpaid AS balance, $days AS days_overdue");
         match ($c->filter('status')) {
             'overdue' => $q->whereRaw("$days > 0"),

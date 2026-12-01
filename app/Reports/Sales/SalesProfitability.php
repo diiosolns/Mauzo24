@@ -38,7 +38,7 @@ class SalesProfitability extends BusinessReport
         $q = $this->analytics()->saleLines($c->analytics())
             ->leftJoin('customer as c', fn ($j) => $j->on('c.id', '=', 'h.customerid')->where('c.businessid', '=', $c->businessid))
             ->leftJoin('users as u', 'u.id', '=', 'h.userid')
-            ->selectRaw("MAX(h.transdate) AS date, h.transid AS sale, COALESCE(MAX(c.name), 'Walk-in customer') AS customer, MAX(u.name) AS employee,
+            ->selectRaw("MAX(h.transdate) AS date, h.transid AS sale, COALESCE(MAX(c.name), ".\Illuminate\Support\Facades\DB::connection()->getPdo()->quote(__('Walk-in customer')).") AS customer, MAX(u.name) AS employee,
                 COALESCE(SUM(d.total_amount), 0) AS revenue, COALESCE(SUM(d.material_cost), 0) AS cogs, COALESCE(SUM(d.total_amount - d.material_cost), 0) AS profit")
             ->groupBy('h.transid');
         match ($c->filter('status')) {

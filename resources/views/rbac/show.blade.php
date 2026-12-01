@@ -7,16 +7,16 @@
         <a href="{{ $r('index') }}" class="btn btn-light">{{ __('All roles') }}</a>
         @if ($canEdit)
             <a href="{{ $r('edit', $role) }}" class="btn btn-outline-primary"><em class="icon ni ni-edit"></em><span>{{ __('Edit') }}</span></a>
-            <form method="POST" action="{{ $r('toggle', $role) }}" data-confirm="{{ $role->is_active ? __('Disable') : __('Enable') }} the role {{ $role->name }}? {{ $role->is_active ? __('Everyone holding it loses these permissions immediately.') : '' }}" data-confirm-tone="{{ $role->is_active ? 'danger' : 'success' }}" data-confirm-button="{{ $role->is_active ? __('Disable') : __('Enable') }}">
+            <form method="POST" action="{{ $r('toggle', $role) }}" data-confirm="{{ __(':v1 the role :v2? :v3', ['v1' => $role->is_active ? __('Disable') : __('Enable'), 'v2' => $role->name, 'v3' => $role->is_active ? __('Everyone holding it loses these permissions immediately.') : '']) }}" data-confirm-tone="{{ $role->is_active ? 'danger' : 'success' }}" data-confirm-button="{{ $role->is_active ? __('Disable') : __('Enable') }}">
                 @csrf <button type="submit" class="btn {{ $role->is_active ? 'btn-outline-warning' : 'btn-outline-success' }}">{{ $role->is_active ? __('Disable') : __('Enable') }}</button>
             </form>
         @endif
-        <form method="POST" action="{{ $r('copy', $role) }}" class="d-flex gap-2" data-confirm="Create an editable copy of {{ $role->name }}?" data-confirm-tone="primary" data-confirm-button="{{ __('Copy') }}">
+        <form method="POST" action="{{ $r('copy', $role) }}" class="d-flex gap-2" data-confirm="{{ __('Create an editable copy of :v1?', ['v1' => $role->name]) }}" data-confirm-tone="primary" data-confirm-button="{{ __('Copy') }}">
             @csrf <input type="text" name="name" class="form-control" value="Copy of {{ $role->name }}" maxlength="100" aria-label="{{ __('Name for the copy') }}" required>
             <button type="submit" class="btn btn-outline-secondary text-nowrap">{{ __('Copy role') }}</button>
         </form>
         @if ($canEdit && collect($members)->isEmpty())
-            <form method="POST" action="{{ $r('destroy', $role) }}" data-confirm="Delete the role {{ $role->name }}? This cannot be undone." data-confirm-button="{{ __('Delete') }}">
+            <form method="POST" action="{{ $r('destroy', $role) }}" data-confirm="{{ __('Delete the role :v1? This cannot be undone.', ['v1' => $role->name]) }}" data-confirm-button="{{ __('Delete') }}">
                 @csrf @method('DELETE') <button type="submit" class="btn btn-outline-danger">{{ __('Delete') }}</button>
             </form>
         @endif
@@ -51,7 +51,7 @@
                 @forelse ($members as $m)
                     <li class="list-group-item d-flex justify-content-between"><a href="{{ $m['url'] }}">{{ $m['user']->name }}</a><span class="small text-soft">{{ $m['user']->phone }}</span></li>
                 @empty
-                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-users', 'title' => 'Nobody holds this role'])</li>
+                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-users', 'title' => __('Nobody holds this role')])</li>
                 @endforelse
             </ul>
         </div>

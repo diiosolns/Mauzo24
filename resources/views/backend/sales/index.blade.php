@@ -53,7 +53,7 @@
                                         <div class="col-md-9">
                                             <div class="d-flex">
                                                 <button data-bs-toggle="modal" data-bs-target="#filterModal" type="button" class="btn btn-soft btn-primary btn-sm d-md-inline-flex"><em class="icon ni ni-filter"></em></button>
-                                                <span class="badge text-bg-primary-soft p-2">{{ $period }}</span>
+                                                <span class="badge text-bg-primary-soft p-2">{{ __($period) }}</span>
                                             </div>
                                         <table class="datatable-init table" data-nk-container="table-responsive">
                                             <thead class="table-light">
@@ -94,7 +94,7 @@
                                                     </td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($transaction->qnty, 0) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($transaction->total_amount, 0) }}</td>
-                                                    <td class="tb-col">{{ $transaction->type }}</td>
+                                                    <td class="tb-col">{{ __((string) $transaction->type) }}</td>
                                                     <td class="tb-col tb-col-xl">{{ \Carbon\Carbon::parse($transaction->transdate)->format('Y-m-d') }}</td>
                                                     <td class="tb-col tb-col-end">
                                                         <div class="dropdown">

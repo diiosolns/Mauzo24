@@ -18,7 +18,7 @@
                 <td class="text-end">{{ Money::biz($r['purchased']) }}</td><td class="text-end {{ $r['overdue'] > 0 ? 'text-danger' : 'text-soft' }}">{{ Money::biz($r['overdue']) }}</td>
                 <td class="text-end fw-medium">{{ Money::biz($r['balance']) }}</td><td class="text-end"><a class="btn btn-sm btn-light" href="{{ route('ops.suppliers.show', $r['supplier']->id) }}">{{ __('Open') }}</a></td></tr>
         @empty
-            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-truck', 'title' => 'No suppliers yet', 'text' => 'Add suppliers from Customers & suppliers.'])</td></tr>
+            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-truck', 'title' => __('No suppliers yet'), 'text' => __('Add suppliers from Customers & suppliers.')])</td></tr>
         @endforelse
         </tbody></table></div>
 </div></div>

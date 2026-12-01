@@ -1,6 +1,6 @@
 @extends(($platform ?? false) ? 'platform.layouts.app' : 'layouts.business')
 @section('title', __('Reports'))
-@section('subtitle', ($platform ?? false) ? 'Platform reports: businesses, users, subscriptions and payments.' : 'Every report uses the same figures as the dashboard and exports to Excel, PDF or CSV.')
+@section('subtitle', ($platform ?? false) ? __('Platform reports: businesses, users, subscriptions and payments.') : __('Every report uses the same figures as the dashboard and exports to Excel, PDF or CSV.'))
 @section('actions')
     <div class="d-flex flex-wrap gap-2">
         @if ($platform ?? false)

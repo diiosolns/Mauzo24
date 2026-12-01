@@ -1,6 +1,6 @@
 @extends($layout)
 @section('title', __('Export history'))
-@section('subtitle', 'Report files you exported. Files are kept for '.config('reports.exports.keep_days').' days, then removed; the history stays.')
+@section('subtitle', __('Report files you exported. Files are kept for :v1 days, then removed; the history stays.', ['v1' => config('reports.exports.keep_days')]))
 @section('actions')<a href="{{ route($indexRoute) }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>{{ __('Reports') }}</span></a>@endsection
 @section('content')
 @if ($exports->getCollection()->contains(fn ($e) => $e->isPending()))<meta http-equiv="refresh" content="8">@endif

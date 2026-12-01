@@ -18,7 +18,7 @@
     <tbody>@forelse ($accounts as $a)
         <tr><td>{{ $a->accname }}<div class="small text-soft">{{ $a->bank }}</div></td><td>{{ $kinds[$a->kind ?? 'bank'] ?? $a->acctype }}</td><td>{{ $a->accno }}</td>
             <td class="text-end fw-medium">{{ Money::biz($a->balance) }}</td><td class="text-end"><a href="{{ route('ops.accounts.show', $a->id) }}" class="btn btn-sm btn-light">{{ __('Ledger') }}</a></td></tr>
-    @empty<tr><td colspan="5">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => 'No accounts yet', 'text' => 'Open a cash till, bank account or mobile-money wallet to track where money is.'])</td></tr>@endforelse</tbody>
+    @empty<tr><td colspan="5">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => __('No accounts yet'), 'text' => __('Open a cash till, bank account or mobile-money wallet to track where money is.')])</td></tr>@endforelse</tbody>
 </table></div></div></div>
 @can('banking.accounts.manage')
 <div class="modal fade" id="open" tabindex="-1" aria-labelledby="openTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form method="POST" action="{{ route('ops.accounts.store') }}" class="modal-content">@csrf

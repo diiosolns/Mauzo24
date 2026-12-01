@@ -90,7 +90,7 @@ class GlobalSearch
                 ->where(fn ($q) => $q->where('number', 'like', $like)->orWhere('reference', 'like', $like))
                 ->orderByDesc('id')->limit($limit)->get()
                 ->map(fn ($d) => [
-                    'title' => trim(__((string) ($d->typeConfig('label') ?? $d->doc_type)).' '.($d->number ?: __('Draft'))),
+                    'title' => trim(\App\Support\DocLabels::get($d->doc_type).' '.($d->number ?: __('Draft'))),
                     'subtitle' => trim(($d->issue_date ? \App\Support\Prefs::date($d->issue_date).' · ' : '').\App\Support\Prefs::money($d->total).' · '.__((string) (config('documents.statuses.'.$d->status.'.label') ?? ucfirst((string) $d->status)))),
                     'url' => route('documents.show', $d),
                     'icon' => 'ni-file-text',

@@ -5,7 +5,7 @@
 
 @section('content')
 @if ($plans->isEmpty())
-    <div class="card">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => 'No plans yet', 'text' => 'Run php artisan mauzo:platform-setup to create the default plans, or add one.'])</div>
+    <div class="card">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => __('No plans yet'), 'text' => __('Run php artisan mauzo:platform-setup to create the default plans, or add one.')])</div>
 @endif
 <div class="row g-gs">
 @foreach ($plans as $plan)

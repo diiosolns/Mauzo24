@@ -1,6 +1,6 @@
 @extends($layout)
 @section('title', __('Notifications'))
-@section('subtitle', $unread.' unread')
+@section('subtitle', __(':v1 unread', ['v1' => $unread]))
 @section('actions')
     <div class="d-flex gap-2 flex-wrap">
         <a href="{{ route('notifications.index') }}" class="btn btn-sm {{ request('filter') ? 'btn-light' : 'btn-primary' }}">{{ __('All') }}</a>
@@ -15,7 +15,7 @@
 @section('content')
 <div class="card">
     @if ($notifications->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-bell-off', 'title' => request('filter') === 'unread' ? 'You are all caught up' : 'No notifications yet', 'text' => 'Subscription, payment and security updates will appear here.'])
+        @include('platform.partials.empty', ['icon' => 'ni-bell-off', 'title' => request('filter') === 'unread' ? __('You are all caught up') : __('No notifications yet'), 'text' => __('Subscription, payment and security updates will appear here.')])
     @else
     <ul class="list-group list-group-flush">
         @foreach ($notifications as $n)

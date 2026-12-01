@@ -1,6 +1,6 @@
 @extends($layout)
 @php $creating = ! $role->exists; @endphp
-@section('title', $creating ? 'New role' : 'Edit role: '.$role->name)
+@section('title', $creating ? __('New role') : __('Edit role: :v1', ['v1' => $role->name]))
 @section('subtitle', __('Select permissions by module. You can only grant permissions you hold yourself.'))
 @section('actions')<a href="{{ $creating ? $r('index') : $r('show', $role) }}" class="btn btn-light">{{ __('Cancel') }}</a>@endsection
 
@@ -27,7 +27,7 @@
                 @foreach ($modules as $module => $perms)
                     <fieldset class="border rounded p-2 mb-2 perm-module" data-module="{{ \Illuminate\Support\Str::slug($module) }}">
                         <legend class="float-none w-auto px-2 mb-0 small fw-bold d-flex align-items-center gap-2">
-                            <input type="checkbox" class="form-check-input module-toggle" aria-label="Select all {{ __($module) }}"> {{ __($module) }}
+                            <input type="checkbox" class="form-check-input module-toggle" aria-label="{{ __('Select all :v1', ['v1' => __($module)]) }}"> {{ __($module) }}
                         </legend>
                         <div class="row">
                             @foreach ($perms as $p)
@@ -46,7 +46,7 @@
                     </fieldset>
                 @endforeach
                 </div>
-                <div class="d-none" id="noMatch">@include('platform.partials.empty', ['icon' => 'ni-search', 'title' => 'No permission matches your search'])</div>
+                <div class="d-none" id="noMatch">@include('platform.partials.empty', ['icon' => 'ni-search', 'title' => __('No permission matches your search')])</div>
             </div></div>
         </div>
     </div>

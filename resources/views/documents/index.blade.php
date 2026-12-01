@@ -21,7 +21,7 @@
     </ul>
 @endsection
 @section('content')
-@php $labels = config('documents.labels.en'); @endphp
+@php $labels = \App\Support\DocLabels::all(); @endphp
 <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto" role="tablist">
     <li class="nav-item"><a class="nav-link {{ ! $type ? 'active' : '' }}" href="{{ route('documents.index', request()->except(['type', 'page'])) }}">{{ __('All') }} <span class="badge text-bg-light">{{ $counts->sum() }}</span></a></li>
     @foreach ($types as $tp)

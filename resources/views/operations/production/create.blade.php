@@ -23,7 +23,7 @@
     <div id="manual" class="{{ $recipe->isNotEmpty() ? 'd-none' : '' }}">
         <h6>{{ __('Materials used') }}</h6>
         <div class="row g-2">@foreach ($products as $p) @if ((string) $p->id !== (string) $productId)
-            <div class="col-md-4"><div class="input-group input-group-sm"><span class="input-group-text text-truncate" style="max-width:65%">{{ $p->name }} ({{ Money::qty($p->qnty) }})</span><input type="number" name="materials[{{ $p->id }}]" step="any" min="0" class="form-control" placeholder="0" aria-label="{{ $p->name }} used"></div></div>
+            <div class="col-md-4"><div class="input-group input-group-sm"><span class="input-group-text text-truncate" style="max-width:65%">{{ $p->name }} ({{ Money::qty($p->qnty) }})</span><input type="number" name="materials[{{ $p->id }}]" step="any" min="0" class="form-control" placeholder="0" aria-label="{{ __(':v1 used', ['v1' => $p->name]) }}"></div></div>
         @endif @endforeach</div>
     </div>
     <div class="mt-3"><input name="remarks" class="form-control" placeholder="{{ __('Notes (optional)') }}" maxlength="500" aria-label="{{ __('Notes') }}"></div>

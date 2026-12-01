@@ -1,6 +1,6 @@
 @extends('layouts.business')
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); @endphp
-@section('title', 'Purchase order '.$po->po_number)
+@section('title', __('Purchase order :v1', ['v1' => $po->po_number]))
 @section('subtitle')
     {{ $po->supplier?->name }} {{ __('· ordered') }} {{ \App\Support\Prefs::date($po->order_date) }}{{ $po->expected_date ? ' · expected '.\App\Support\Prefs::date($po->expected_date) : '' }} · @include('operations.partials.status', ['status' => $po->status])
 @endsection

@@ -82,7 +82,7 @@
                                                     </td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($transaction->qnty, 0) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($transaction->total_amount, 0) }}</td>
-                                                    <td class="tb-col">{{ $transaction->type }}</td>
+                                                    <td class="tb-col">{{ __((string) $transaction->type) }}</td>
                                                     <td class="tb-col tb-col-xl">{{ \Carbon\Carbon::parse($transaction->transdate)->format('Y-m-d') }}</td>
                                                     <td class="tb-col tb-col-end">
                                                         <div class="dropdown">

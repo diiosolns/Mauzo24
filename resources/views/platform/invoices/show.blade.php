@@ -1,5 +1,5 @@
 @extends('platform.layouts.app')
-@section('title', 'Invoice '.$invoice->invoice_number)
+@section('title', __('Invoice :v1', ['v1' => $invoice->invoice_number]))
 @section('subtitle', ($invoice->business?->name ?? $invoice->businessid))
 @section('actions')
     <div class="d-flex gap-2 flex-wrap">
@@ -10,7 +10,7 @@
             @endcan
             @can('platform.subscriptions.manage')
                 @if ((float) $invoice->amount_paid <= 0)
-                <form method="POST" action="{{ route('platform.invoices.void', $invoice) }}" data-confirm="Void invoice {{ $invoice->invoice_number }}?" data-confirm-reason="{{ __('Reason for voiding') }}" data-confirm-button="{{ __('Void') }}">
+                <form method="POST" action="{{ route('platform.invoices.void', $invoice) }}" data-confirm="{{ __('Void invoice :v1?', ['v1' => $invoice->invoice_number]) }}" data-confirm-reason="{{ __('Reason for voiding') }}" data-confirm-button="{{ __('Void') }}">
                     @csrf <button class="btn btn-outline-danger" type="submit">{{ __('Void') }}</button></form>
                 @endif
             @endcan
@@ -30,7 +30,7 @@
                         <span class="text-end">{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $p->amount) }}<br>@include('platform.partials.status', ['status' => $p->status])</span>
                     </li>
                 @empty
-                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => 'No payments recorded'])</li>
+                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => __('No payments recorded')])</li>
                 @endforelse
             </ul>
         </div>

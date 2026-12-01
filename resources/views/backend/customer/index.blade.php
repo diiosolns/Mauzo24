@@ -93,7 +93,7 @@
                                                         </div>
                                                     </td>
                                                     <td class="tb-col">{{ $customer->email }}</td>
-                                                    <td class="tb-col">{{ $customer->type }}</td>
+                                                    <td class="tb-col">{{ __((string) $customer->type) }}</td>
                                                     <td class="tb-col">{{ $customer->location }}</td>
                                                     <td class="tb-col tb-col-xl">{{ \Carbon\Carbon::parse($customer->created_at)->format('Y-m-d') }}</td>
                                                     <td class="tb-col tb-col-end">
@@ -172,7 +172,7 @@
                                 <label class="form-label">{{ __('Type') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="type" class="js-select" data-search="true" data-sort="false" required="">
-                                        <option value="{{ $customer->type }}">{{ $customer->type }}</option>
+                                        <option value="{{ $customer->type }}">{{ __((string) $customer->type) }}</option>
                                         <option value="Customer">{{ __('Customer') }}</option>
                                         <option value="Supplier">{{ __('Supplier') }}</option>
                                     </select>

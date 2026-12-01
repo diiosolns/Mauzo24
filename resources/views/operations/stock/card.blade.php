@@ -1,7 +1,7 @@
 @extends('layouts.business')
 @php use App\Support\Money; $types = config('operations.stock_movement_types'); $fixedProduct = $product; @endphp
-@section('title', 'Stock card · '.$product->name)
-@section('subtitle', Money::qty($product->qnty).' '.($product->unit ?? '').' on hand · value '.Money::biz(max(0, (float) $product->totalprice)).' · average cost '.Money::biz($avg, 2))
+@section('title', __('Stock card · :v1', ['v1' => $product->name]))
+@section('subtitle', __(':v1 :v2 on hand · value :v3 · average cost :v4', ['v1' => Money::qty($product->qnty), 'v2' => ($product->unit ?? ''), 'v3' => Money::biz(max(0, (float) $product->totalprice)), 'v4' => Money::biz($avg, 2)]))
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
     @can('inventory.adjust')<button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#adjustModal">{{ __('Receive / issue / adjust') }}</button>

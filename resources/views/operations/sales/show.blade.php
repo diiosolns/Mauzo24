@@ -1,6 +1,6 @@
 @extends('layouts.business')
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); $balance = (float) $sale->amounttotal - (float) $sale->amountpaid; @endphp
-@section('title', ($isReturn ? 'Return' : 'Sale').' #'.$sale->transid)
+@section('title', ($isReturn ? __('Return') : __('Sale')).' #'.$sale->transid)
 @section('subtitle')
     {{ \App\Support\Prefs::datetime($sale->transdate, false) }} · {{ $customer?->name ?? __('Walk-in customer') }} · @include('operations.partials.status', ['status' => $sale->status, 'category' => $sale->category])
 @endsection
@@ -14,7 +14,7 @@
         <button type="button" class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><em class="icon ni ni-file-docs"></em><span>{{ __('Documents') }}</span></button>
         <div class="dropdown-menu dropdown-menu-end"><ul class="link-list-opt no-bdr">
             @foreach ($liveDocs as $d)
-                <li><a href="{{ route('documents.show', $d->id) }}"><span>{{ config('documents.labels.en.'.$d->doc_type) }} {{ $d->displayNumber() }}</span></a></li>
+                <li><a href="{{ route('documents.show', $d->id) }}"><span>{{ \App\Support\DocLabels::get($d->doc_type) }} {{ $d->displayNumber() }}</span></a></li>
             @endforeach
             @if ($posted)
             @can('documents.create')
@@ -73,7 +73,7 @@
                 </tfoot>
             </table></div>
             @if ($sale->remarks)<p class="small text-soft mt-2 mb-0">{{ $sale->remarks }}</p>@endif
-            @if ($sale->cancel_reason)<div class="alert alert-danger small mt-2 mb-0">{{ $sale->status }} {{ __('by user #') }}{{ $sale->cancelled_by }} {{ __('on') }} {{ $sale->cancelled_at }}: {{ $sale->cancel_reason }}</div>@endif
+            @if ($sale->cancel_reason)<div class="alert alert-danger small mt-2 mb-0">{{ __((string) $sale->status) }} {{ __('by user #') }}{{ $sale->cancelled_by }} {{ __('on') }} {{ $sale->cancelled_at }}: {{ $sale->cancel_reason }}</div>@endif
         </div></div>
 
         <div class="card mb-4"><div class="card-body">
@@ -90,7 +90,7 @@
                         @endif
                         @if ($p->status === 'active')
                             @can('invoices.manage')
-                            <form method="POST" action="{{ route('ops.payments.reverse', $p->id) }}" class="d-inline" data-confirm="Reverse payment {{ $p->receipt_no }}?" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 ms-2 text-danger">{{ __('Reverse') }}</button></form>
+                            <form method="POST" action="{{ route('ops.payments.reverse', $p->id) }}" class="d-inline" data-confirm="{{ __('Reverse payment :v1?', ['v1' => $p->receipt_no]) }}" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 ms-2 text-danger">{{ __('Reverse') }}</button></form>
                             @endcan
                         @endif
                     </span>
@@ -122,7 +122,7 @@
                     @csrf
                     <div class="mb-2"><label class="form-label small" for="pay_amount">{{ __('Amount') }}</label><input id="pay_amount" name="amount" type="number" step="any" min="0" max="{{ $balance }}" value="{{ round($balance, 2) }}" class="form-control" required></div>
                     <div class="mb-2"><label class="form-label small" for="pay_method">{{ __('Method') }}</label><select id="pay_method" name="method" class="form-select">@foreach ($methods as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-                    <div class="row g-0 mb-2">@include('operations.partials.account-select', ['label' => 'Into account', 'wrapperClass' => 'col-12'])</div>
+                    <div class="row g-0 mb-2">@include('operations.partials.account-select', ['label' => __('Into account'), 'wrapperClass' => 'col-12'])</div>
                     <div class="mb-3"><input name="reference" class="form-control form-control-sm" placeholder="{{ __('Reference (optional)') }}" maxlength="100"></div>
                     <button class="btn btn-primary w-100">{{ __('Record payment') }}</button>
                 </form>
@@ -151,7 +151,7 @@
                             <div class="form-check"><input class="form-check-input" type="radio" name="settlement" value="credit" id="setCredit"><label class="form-check-label small" for="setCredit">{{ __('Keep as customer credit') }}</label></div>
                         </div>
                         <div class="row g-2 mb-2"><div class="col-12"><label class="form-label" for="refund_method">{{ __('Refund method') }}</label><select name="refund_method" id="refund_method" class="form-select form-select-sm" aria-label="{{ __('Refund method') }}">@foreach ($methods as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-                            @include('operations.partials.account-select', ['name' => 'refund_account_id', 'label' => 'From account', 'wrapperClass' => 'col-12'])</div>
+                            @include('operations.partials.account-select', ['name' => 'refund_account_id', 'label' => __('From account'), 'wrapperClass' => 'col-12'])</div>
                         <div class="form-check mb-3"><input type="hidden" name="restock" value="0"><input class="form-check-input" type="checkbox" name="restock" value="1" id="restock" checked><label class="form-check-label small" for="restock">{{ __('Put items back into stock (untick if damaged)') }}</label></div>
                         <button class="btn btn-outline-primary w-100">{{ __('Record return') }}</button>
                     </form>

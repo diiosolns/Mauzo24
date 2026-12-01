@@ -52,7 +52,7 @@
                                     	<div class="row g-0 col-sep col-sep-md">
                                             <div class="d-flex">
                                                 <button data-bs-toggle="modal" data-bs-target="#filterModal" type="button" class="btn btn-soft btn-primary btn-sm d-md-inline-flex"><em class="icon ni ni-filter"></em></button>
-                                                <span class="badge text-bg-primary-soft p-2">{{ $period }}</span>
+                                                <span class="badge text-bg-primary-soft p-2">{{ __($period) }}</span>
                                             </div>
                                         <div class="col-md-8">
                                         <table class="datatable-init table" data-nk-container="table-responsive">
@@ -91,7 +91,7 @@
                                                             </div>
                                                             <div class="media-text">
                                                                 <a href="{{ route('ops.assets.show', $asset->id) }}" class="title">{{ $asset->name }}</a>
-                                                                <span class="small text">{{ $asset->condition }} | {{ $asset->working_status }}</span>
+                                                                <span class="small text">{{ __((string) $asset->condition) }} | {{ $asset->working_status }}</span>
                                                             </div>
                                                         </div>
                                                     </td>

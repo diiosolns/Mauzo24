@@ -181,7 +181,7 @@
         function initializeSelect2() {
             $('.select2').select2({
                 width: '100%', // Adjust the width to fit the container
-                placeholder: 'Search here', // Placeholder for the main select box
+                placeholder: @json(__('Search here')), // Placeholder for the main select box
                 allowClear: true // Allow clearing the selection
             }).on('select2:open', function() {
                 setTimeout(() => {
@@ -262,7 +262,7 @@
                 const stockAvailable = parseFloat(selectedItem.options[selectedItem.selectedIndex].dataset.stock) || 0;
 
                 if (enteredQuantity > stockAvailable) {
-                    alert("Entered quantity exceeds available stock for this product!");
+                    alert(@json(__('Entered quantity exceeds available stock for this product!')));
                     e.target.value = stockAvailable; // Optionally set to max available stock
                 }
             }

@@ -637,3 +637,7 @@ Route::middleware('throttle:30,1')->group(function () {
 
 // Phase 8: language switcher — works for guests (session) and signed-in users (saved).
 Route::post('/language/{locale}', [\App\Http\Controllers\PreferenceController::class, 'language'])->middleware('throttle:30,1')->where('locale', '[a-z]{2}')->name('language.switch');
+
+// Phase 8: unknown URLs get the 404 page through the web middleware, so it is shown in the
+// visitor's language and theme (Laravel's own 404 for unmatched routes runs without the session).
+Route::fallback(fn () => abort(404));

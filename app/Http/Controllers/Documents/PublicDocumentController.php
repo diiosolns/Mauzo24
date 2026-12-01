@@ -33,7 +33,7 @@ class PublicDocumentController extends Controller
 
         return response()->view('documents.public.verify', [
             'doc' => $doc, 'p' => $p, 'intact' => $intact, 'state' => $this->docs->paymentState($doc),
-            'label' => config('documents.labels.en.'.$doc->doc_type, ucfirst(str_replace('_', ' ', $doc->doc_type))),
+            'label' => \App\Support\DocLabels::get($doc->doc_type),
         ])->header('X-Robots-Tag', 'noindex, nofollow')->header('Referrer-Policy', 'no-referrer');
     }
 

@@ -35,7 +35,7 @@
                     @endforeach
                 </ul>
             @else
-                @include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => 'No subscription on record', 'text' => 'Your business has full access. Choose a plan below when you are ready.'])
+                @include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => __('No subscription on record'), 'text' => __('Your business has full access. Choose a plan below when you are ready.')])
             @endif
             @if ($pending)
                 <div class="alert alert-warning small mt-3 mb-0">{{ __('Requested:') }} <strong>{{ $pending->plan->name }}</strong> ({{ $pending->billing_cycle }}{{ __(') — starts once payment is confirmed.') }}</div>
@@ -46,7 +46,7 @@
         <div class="card h-100"><div class="card-body">
             <h6 class="text-soft text-uppercase small mb-2">{{ __('Pay an invoice') }}</h6>
             @if ($outstanding->isEmpty())
-                @include('platform.partials.empty', ['icon' => 'ni-check-circle', 'title' => 'Nothing to pay', 'text' => 'You have no unpaid invoices.'])
+                @include('platform.partials.empty', ['icon' => 'ni-check-circle', 'title' => __('Nothing to pay'), 'text' => __('You have no unpaid invoices.')])
             @elseif (! $canSubmit)
                 <p class="small">{{ __('To pay, follow these instructions and contact support with your reference:') }}</p>
                 <div class="alert alert-light small">{{ $settings->get('support.payment_instructions') }} {{ $settings->get('support.phone') }} {{ $settings->get('support.email') }}</div>
@@ -91,7 +91,7 @@
                 </ul>
                 @forelse ($plan->prices as $price)
                     <form method="POST" action="{{ route('billing.request') }}" class="d-flex justify-content-between align-items-center border-top py-2"
-                          data-confirm="Choose {{ $plan->name }} ({{ $price->billing_cycle }}) for {{ $tzs($price->price) }}? An invoice will be created." data-confirm-tone="primary" data-confirm-button="{{ __('Continue') }}">
+                          data-confirm="{{ __('Choose :v1 (:v2) for :v3? An invoice will be created.', ['v1' => $plan->name, 'v2' => $price->billing_cycle, 'v3' => $tzs($price->price)]) }}" data-confirm-tone="primary" data-confirm-button="{{ __('Continue') }}">
                         @csrf <input type="hidden" name="plan_price_id" value="{{ $price->id }}">
                         <span><strong>{{ $tzs($price->price) }}</strong> <span class="small text-soft">/ {{ $price->billing_cycle }}</span></span>
                         <button class="btn btn-sm btn-outline-primary" type="submit">{{ $current && $current->plan_price_id === $price->id ? __('Renew') : __('Choose') }}</button>
@@ -100,7 +100,7 @@
             </div></div>
         </div>
     @empty
-        <div class="col-12"><div class="card">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => 'No plans are on sale right now'])</div></div>
+        <div class="col-12"><div class="card">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => __('No plans are on sale right now')])</div></div>
     @endforelse
 </div>
 
@@ -112,7 +112,7 @@
                 <tbody>@forelse ($invoices as $i)
                     <tr><td>{{ $i->invoice_number }}<div class="text-soft">{{ __('due') }} {{ \App\Support\Prefs::date($i->due_at) }}</div></td><td>{{ $i->plan?->name ?? $i->notes }} {{ $i->billing_cycle }}</td><td>{{ $tzs($i->amount) }}</td>
                         <td>@include('platform.partials.status', ['status' => $i->status])</td><td><a href="{{ route('billing.invoice', $i) }}">{{ __('View') }}</a></td></tr>
-                @empty <tr><td colspan="5">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No invoices yet'])</td></tr> @endforelse</tbody>
+                @empty <tr><td colspan="5">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => __('No invoices yet')])</td></tr> @endforelse</tbody>
             </table></div>
         </div>
     </div>
@@ -123,7 +123,7 @@
                 <tbody>@forelse ($payments as $p)
                     <tr><td>{{ \App\Support\Prefs::date($p->paid_at) }}</td><td>{{ $p->provider_reference ?? $p->reference }}@if($p->receipt_number)<div class="text-soft">{{ __('Receipt') }} {{ $p->receipt_number }}</div>@endif @if($p->rejection_reason)<div class="text-danger">{{ $p->rejection_reason }}</div>@endif</td>
                         <td>{{ $tzs($p->amount) }}</td><td>@include('platform.partials.status', ['status' => $p->status])</td></tr>
-                @empty <tr><td colspan="4">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => 'No payments yet'])</td></tr> @endforelse</tbody>
+                @empty <tr><td colspan="4">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => __('No payments yet')])</td></tr> @endforelse</tbody>
             </table></div>
         </div>
     </div>

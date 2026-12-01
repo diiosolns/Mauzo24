@@ -13,7 +13,7 @@
                     <td class="text-end">{{ Money::biz($t->amount) }}</td><td>{{ $t->is_active ? \App\Support\Prefs::date($t->next_run_date) : __('Paused') }}{{ $t->end_date ? ' (until '.\App\Support\Prefs::date($t->end_date).')' : '' }}</td>
                     <td class="small">{{ $t->account?->accname ?? '—' }}</td>
                     <td>@can('expenses.create')<form method="POST" action="{{ route('ops.recurring.toggle', $t->id) }}">@csrf<button class="btn btn-sm btn-light">{{ $t->is_active ? __('Pause') : __('Resume') }}</button></form>@endcan</td></tr>
-            @empty <tr><td colspan="7">@include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => 'No recurring expenses'])</td></tr> @endforelse</tbody>
+            @empty <tr><td colspan="7">@include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => __('No recurring expenses')])</td></tr> @endforelse</tbody>
         </table></div></div></div>
         <div class="card"><div class="card-body"><h6 class="card-title">{{ __('Recently posted') }}</h6>
             @forelse ($posted as $e)<div class="d-flex justify-content-between border-bottom py-1 small"><span>{{ $e->orderno }} · {{ $e->expensename }} · {{ \App\Support\Prefs::date($e->expdate) }}</span><span>{{ Money::biz($e->amount) }}</span></div>

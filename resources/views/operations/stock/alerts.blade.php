@@ -18,7 +18,7 @@
             <div class="d-flex justify-content-between align-items-center border-bottom py-1 small"><span><a href="{{ route('ops.stock.card', $b->product_id) }}">{{ $b->product?->name }}</a> {{ __('· batch') }} {{ $b->batch_no }} · {{ \App\Support\Prefs::date($b->expiry_date) }}</span>
                 <span>{{ Money::qty($b->qty_remaining) }}
                 @if ($b->expiry_date->isPast()) @can('inventory.adjust')
-                    <form method="POST" action="{{ route('ops.stock.adjust') }}" class="d-inline" data-confirm="Write off {{ Money::qty($b->qty_remaining) }} expired {{ $b->product?->name }} (batch {{ $b->batch_no }})?">@csrf
+                    <form method="POST" action="{{ route('ops.stock.adjust') }}" class="d-inline" data-confirm="{{ __('Write off :v1 expired :v2 (batch :v3)?', ['v1' => Money::qty($b->qty_remaining), 'v2' => $b->product?->name, 'v3' => $b->batch_no]) }}">@csrf
                         <input type="hidden" name="product_id" value="{{ $b->product_id }}"><input type="hidden" name="type" value="expired"><input type="hidden" name="qty" value="{{ $b->qty_remaining }}">
                         <input type="hidden" name="batch_id" value="{{ $b->id }}"><input type="hidden" name="reason" value="Expired batch {{ $b->batch_no }}"><button class="btn btn-link btn-sm p-0 ms-2 text-danger">{{ __('Write off') }}</button></form>
                 @endcan @endif</span></div>

@@ -9,7 +9,7 @@
                     <div class="nk-block-head-between flex-wrap gap g-2 align-items-center">
                         <div class="nk-block-head-content">
                             <button data-bs-toggle="modal" data-bs-target="#filterModal" type="button" class="btn btn-soft btn-primary btn-sm d-md-inline-flex"><em class="icon ni ni-filter"></em></button>
-                            <span class="badge text-bg-primary-soft p-2">{{ $period }}</span>
+                            <span class="badge text-bg-primary-soft p-2">{{ __($period) }}</span>
                         </div><!-- .nk-block-head-content -->
                         <div class="nk-block-head-content">
                             <a href="{{ route('transaction.scan') }}" type="button" class="btn btn-soft btn-success btn-sm d-md-inline-flex"><em class="icon ni ni-scan"></em></a>

@@ -131,6 +131,23 @@ window.M24 = window.M24 || {};
         });
     };
     window.addEventListener('load', function () { M24.searchable(document); });
+
+    // Theme selects (Choices.js via NioApp.Select): translate its built-in texts.
+    var CH = { noResultsText: @json(__('No results')), noChoicesText: @json(__('No choices to choose from')), itemSelectText: '',
+        loadingText: @json(__('Loading…')), removeItem: @json(__('Remove item')) };
+    if (window.Choices && window.Choices.defaults && window.Choices.defaults.options) {
+        Object.assign(window.Choices.defaults.options, { noResultsText: CH.noResultsText, noChoicesText: CH.noChoicesText, itemSelectText: '', loadingText: CH.loadingText });
+    }
+    function fixChoices(root) {
+        (root.querySelectorAll ? root : document).querySelectorAll('.choices__button').forEach(function (b) {
+            if (b.textContent === 'Remove item') { b.textContent = CH.removeItem; }
+            var a = b.getAttribute('aria-label'); if (a && a.indexOf('Remove item') === 0) { b.setAttribute('aria-label', CH.removeItem + a.slice(11)); }
+        });
+    }
+    if (window.MutationObserver) {
+        new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) fixChoices(n.parentNode || n); }); }); })
+            .observe(document.documentElement, { childList: true, subtree: true });
+    }
     document.addEventListener('shown.bs.modal', function (e) { M24.searchable(e.target); });
 
     // ── Global search ────────────────────────────────────────────────────────

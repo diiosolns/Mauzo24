@@ -1,6 +1,6 @@
 @extends('layouts.business')
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); $balance = (float) $bill->amounttotal - (float) $bill->amountpaid; @endphp
-@section('title', ($isReturn ? 'Debit note' : 'Supplier invoice').' #'.$bill->transid)
+@section('title', ($isReturn ? __('Debit note') : __('Supplier invoice')).' #'.$bill->transid)
 @section('subtitle')
     {{ $supplier?->name ?? __('Unknown supplier') }} · {{ \App\Support\Prefs::date($bill->transdate) }}{{ $bill->external_ref ? ' · supplier ref. '.$bill->external_ref : '' }} · @include('operations.partials.status', ['status' => $bill->status, 'category' => $bill->category])
 @endsection
@@ -58,7 +58,7 @@
                     <div class="form-check"><input class="form-check-input" type="radio" name="settlement" value="credit" id="sc" checked><label class="form-check-label small" for="sc">{{ __('Deduct from what we owe') }}</label></div>
                     <div class="form-check mb-2"><input class="form-check-input" type="radio" name="settlement" value="refund" id="sr"><label class="form-check-label small" for="sr">{{ __('Supplier refunds us') }}</label></div>
                     <div class="row g-2 mb-3"><div class="col-12"><select name="refund_method" class="form-select form-select-sm" aria-label="{{ __('Refund method') }}">@foreach ($methods as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-                        @include('operations.partials.account-select', ['name' => 'refund_account_id', 'label' => 'Into account', 'wrapperClass' => 'col-12'])</div>
+                        @include('operations.partials.account-select', ['name' => 'refund_account_id', 'label' => __('Into account'), 'wrapperClass' => 'col-12'])</div>
                     <button class="btn btn-outline-primary w-100">{{ __('Record return') }}</button>
                 </form></div></div>
             @endcan

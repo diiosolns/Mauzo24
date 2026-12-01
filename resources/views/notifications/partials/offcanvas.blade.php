@@ -8,7 +8,7 @@
     </div>
     <div class="offcanvas-body" data-simplebar>
         @if ($recent->isEmpty())
-            @include('platform.partials.empty', ['icon' => 'ni-bell-off', 'title' => 'No notifications yet', 'text' => 'Subscription, payment and security updates will appear here.'])
+            @include('platform.partials.empty', ['icon' => 'ni-bell-off', 'title' => __('No notifications yet'), 'text' => __('Subscription, payment and security updates will appear here.')])
         @else
             <ul class="nk-schedule">
                 @foreach ($recent as $n)

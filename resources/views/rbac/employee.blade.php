@@ -1,6 +1,6 @@
 @extends($layout)
-@section('title', 'Access: '.$employee->name)
-@section('subtitle', $employee->phone.' · position '.$employee->role)
+@section('title', __('Access: :v1', ['v1' => $employee->name]))
+@section('subtitle', __(':v1 · position :v2', ['v1' => $employee->phone, 'v2' => $employee->role]))
 @section('actions')
     <div class="d-flex gap-2"><a href="{{ route('employee.show', $employee->id) }}" class="btn btn-light">{{ __('Employee profile') }}</a><a href="{{ route('roles.index') }}" class="btn btn-light">{{ __('Roles') }}</a></div>
 @endsection
@@ -29,17 +29,17 @@
             <ul class="list-group list-group-flush">
                 @forelse ($assignments as $a)
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <span><a href="{{ route('roles.show', $a->role) }}">{{ $a->role->name }}</a>
+                        <span><a href="{{ route('roles.show', $a->role) }}">{{ $a->role->label() }}</a>
                             @unless ($a->role->is_active)<span class="badge text-bg-secondary">{{ __('disabled') }}</span>@endunless
                             <br><span class="small text-soft">{{ __('by') }} {{ $a->assigner?->name ?? 'system' }} · {{ \App\Support\Prefs::date($a->created_at) }}</span></span>
                         @unless ($isSelf || $isOwner)
-                        <form method="POST" action="{{ route('employee.roles.revoke', [$employee->id, $a->role_id]) }}" data-confirm="Revoke {{ $a->role->name }} from {{ $employee->name }}?" data-confirm-button="{{ __('Revoke') }}">
+                        <form method="POST" action="{{ route('employee.roles.revoke', [$employee->id, $a->role_id]) }}" data-confirm="{{ __('Revoke :v1 from :v2?', ['v1' => $a->role->name, 'v2' => $employee->name]) }}" data-confirm-button="{{ __('Revoke') }}">
                             @csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">{{ __('Revoke') }}</button>
                         </form>
                         @endunless
                     </li>
                 @empty
-                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-shield', 'title' => 'No roles assigned'])</li>
+                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-shield', 'title' => __('No roles assigned')])</li>
                 @endforelse
             </ul>
         </div>
@@ -49,7 +49,7 @@
         @elseif ($isSelf)
             <div class="alert alert-warning small">{{ __('You cannot change your own roles.') }}</div>
         @else
-            <form method="POST" action="{{ route('employee.roles.assign', $employee->id) }}" class="card" data-confirm="Assign this role to {{ $employee->name }}?" data-confirm-tone="primary" data-confirm-button="{{ __('Assign') }}">
+            <form method="POST" action="{{ route('employee.roles.assign', $employee->id) }}" class="card" data-confirm="{{ __('Assign this role to :v1?', ['v1' => $employee->name]) }}" data-confirm-tone="primary" data-confirm-button="{{ __('Assign') }}">
                 @csrf
                 <div class="card-body">
                     <h6>{{ __('Assign a role') }}</h6>

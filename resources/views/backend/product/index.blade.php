@@ -87,7 +87,7 @@
                                                             </div>
                                                             <div class="media-text">
                                                                 <a href="{{ route('product.show', $product->id) }}" class="title">{{ $product->name }}</a>
-                                                                <span class="small text">{{ $product->type }}</span>
+                                                                <span class="small text">{{ __((string) $product->type) }}</span>
                                                             </div>
                                                         </div>
                                                     </td>
@@ -150,7 +150,7 @@
 															                    <em class="icon ni ni-coins"></em>
 															                </div>
 															                <div class="amount-wrap">
-															                    <div class="amount h3 mb-0">{{ $cat->type }}</div>
+															                    <div class="amount h3 mb-0">{{ __((string) $cat->type) }}</div>
 															                    <span class="smaller">{{ \App\Support\Prefs::number($cat->product_count, 0) }}</span>
 															                </div>
 															            </li>
@@ -163,7 +163,7 @@
 																                <em class="icon ni ni-coins"></em>
 																            </div>
 																            <div class="amount-wrap">
-																                <div class="amount h3 mb-0">{{ $cat->type }}</div>
+																                <div class="amount h3 mb-0">{{ __((string) $cat->type) }}</div>
                                                                                 <span class="smaller">{{ \App\Support\Prefs::number($cat->product_count, 0) }}</span>
 																            </div>
 																        </li>

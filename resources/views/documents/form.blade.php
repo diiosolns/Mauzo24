@@ -1,7 +1,7 @@
 @extends('layouts.business')
 @php
     $type = $doc->doc_type;
-    $label = config('documents.labels.en.'.$type);
+    $label = \App\Support\DocLabels::get($type);
     $editing = $doc->exists;
     $priced = in_array($type, ['quotation', 'proforma', 'invoice'], true);
     $mode = old('mode', $doc->meta['mode'] ?? 'adjustment');
@@ -9,7 +9,7 @@
         'unit_price' => $l->unit_price, 'discount' => $l->discount, 'source_line_id' => $l->source_line_id, 'amount' => $l->total])->all() : []);
     $byLine = collect($rows)->filter(fn ($r) => ! empty($r['source_line_id']))->keyBy('source_line_id');
 @endphp
-@section('title', ($editing ? 'Edit ' : 'New ').strtolower($label).($editing ? ' '.$doc->displayNumber() : ''))
+@section('title', $editing ? __('Edit :v1 :v2', ['v1' => mb_strtolower($label), 'v2' => $doc->displayNumber()]) : __('New :v1', ['v1' => mb_strtolower($label)]))
 @section('subtitle')
     @if ($sale) {{ __('For sale #') }}{{ $sale->transid }}{{ $saleDoc ? ' ('.$saleDoc->number.')' : '' }} · {{ $sale->customerid ? ($customers->firstWhere('id', $sale->customerid)->name ?? '') : __('Walk-in customer') }}
     @else {{ __('Saved as a draft first: you can preview, edit and then issue it.') }} @endif

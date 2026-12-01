@@ -68,7 +68,7 @@
                     <label class="form-check d-flex align-items-center gap-2 border rounded p-2 ps-5 mb-0" style="cursor:pointer">
                         <input class="form-check-input" type="radio" name="m24_theme" value="{{ $value }}" data-m24-theme-choice>
                         <em class="icon ni {{ $icon }} fs-5"></em>
-                        <span><span class="fw-medium d-block">{{ $label }}</span><span class="small text-soft">{{ $hint }}</span></span>
+                        <span><span class="fw-medium d-block">{{ __($label) }}</span><span class="small text-soft">{{ __($hint) }}</span></span>
                     </label>
                 @endforeach
             </div>

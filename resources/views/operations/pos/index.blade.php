@@ -129,8 +129,8 @@
     function renderResults(list) {
         $('posResults').innerHTML = list.length ? list.map(function (p, i) {
             return '<button type="button" class="pos-product" data-i="' + i + '"><div class="n">' + esc(p.name) + '</div><div class="p">' + money(p.price) + '</div>'
-                + '<div class="s ' + (!p.is_service && p.stock <= 0 ? 'text-danger' : 'text-soft') + '">' + (p.is_service ? 'Service' : 'Stock ' + p.stock + (p.unit ? ' ' + esc(p.unit) : '')) + '</div></button>';
-        }).join('') : '<div class="text-soft small">No products found.</div>';
+                + '<div class="s ' + (!p.is_service && p.stock <= 0 ? 'text-danger' : 'text-soft') + '">' + (p.is_service ? @json(__('Service')) : @json(__('Stock')) + ' ' + p.stock + (p.unit ? ' ' + esc(p.unit) : '')) + '</div></button>';
+        }).join('') : '<div class="text-soft small">' + @json(__('No products found.')) + '</div>';
         Array.prototype.forEach.call($('posResults').querySelectorAll('.pos-product'), function (b) { b.onclick = function () { add(list[b.dataset.i]); $('posSearch').focus(); }; });
     }
     $('posSearch').addEventListener('input', function () { clearTimeout(searchTimer); var q = this.value.trim(); searchTimer = setTimeout(function () { search(q, false); }, 200); });
@@ -142,7 +142,7 @@
     $('posCamera').onclick = function () {
         var box = $('posScanner');
         if (scanner) { scanner.clear(); scanner = null; box.classList.add('d-none'); return; }
-        if (!window.Html5QrcodeScanner) { $('posHint').textContent = 'Camera scanning is not available in this browser.'; return; }
+        if (!window.Html5QrcodeScanner) { $('posHint').textContent = @json(__('Camera scanning is not available in this browser.')); return; }
         box.classList.remove('d-none');
         scanner = new Html5QrcodeScanner('posScanner', { fps: 10, qrbox: 220 }, false);
         scanner.render(function (text) { search(text, true); }, function () {});
@@ -173,16 +173,16 @@
     }
     function render() {
         var t = totals(), body = $('posCart');
-        if (!cart.length) { body.innerHTML = '<tr><td colspan="6" class="text-center text-soft py-4">Cart is empty — scan or pick a product.</td></tr>'; }
+        if (!cart.length) { body.innerHTML = '<tr><td colspan="6" class="text-center text-soft py-4">' + @json(__('Cart is empty — scan or pick a product.')) + '</td></tr>'; }
         else {
             body.innerHTML = cart.map(function (l, i) {
                 var low = !l.service && l.qty > l.stock;
-                return '<tr><td>' + esc(l.name) + (low ? '<div class="small text-danger">Only ' + l.stock + ' in stock</div>' : '') + (l.pct ? '<div class="small text-soft">Customer discount ' + l.pct + '%</div>' : '') + '</td>'
-                    + '<td><input type="number" class="form-control form-control-sm" min="0.001" step="any" value="' + l.qty + '" data-f="qty" data-i="' + i + '" aria-label="Quantity"></td>'
-                    + '<td><input type="number" class="form-control form-control-sm" min="0" step="any" value="' + l.price + '" data-f="price" data-i="' + i + '" aria-label="Price"></td>'
-                    + '<td><input type="number" class="form-control form-control-sm" min="0" step="any" value="' + l.discount + '" data-f="discount" data-i="' + i + '" aria-label="Line discount"></td>'
+                return '<tr><td>' + esc(l.name) + (low ? '<div class="small text-danger">' + @json(__('Only :n in stock')).replace(':n', l.stock) + '</div>' : '') + (l.pct ? '<div class="small text-soft">' + @json(__('Customer discount')) + ' ' + l.pct + '%</div>' : '') + '</td>'
+                    + '<td><input type="number" class="form-control form-control-sm" min="0.001" step="any" value="' + l.qty + '" data-f="qty" data-i="' + i + '" aria-label="' + @json(__('Quantity')) + '"></td>'
+                    + '<td><input type="number" class="form-control form-control-sm" min="0" step="any" value="' + l.price + '" data-f="price" data-i="' + i + '" aria-label="' + @json(__('Price')) + '"></td>'
+                    + '<td><input type="number" class="form-control form-control-sm" min="0" step="any" value="' + l.discount + '" data-f="discount" data-i="' + i + '" aria-label="' + @json(__('Line discount')) + '"></td>'
                     + '<td class="text-end">' + money(t.lines[i].total) + '</td>'
-                    + '<td><button type="button" class="btn btn-sm btn-icon btn-light" data-del="' + i + '" aria-label="Remove"><em class="icon ni ni-cross"></em></button></td></tr>';
+                    + '<td><button type="button" class="btn btn-sm btn-icon btn-light" data-del="' + i + '" aria-label="' + @json(__('Remove')) + '"><em class="icon ni ni-cross"></em></button></td></tr>';
             }).join('');
             Array.prototype.forEach.call(body.querySelectorAll('input'), function (inp) {
                 inp.onchange = function () { cart[inp.dataset.i][inp.dataset.f] = Math.max(0, Number(inp.value) || 0); if (inp.dataset.f === 'qty' && !cart[inp.dataset.i].qty) cart.splice(inp.dataset.i, 1); render(); };
@@ -204,10 +204,10 @@
         var div = document.createElement('div');
         div.className = 'row g-2 mb-2 pos-pay';
         div.innerHTML = '<div class="col-4"><select class="form-select form-select-sm" data-p="method">' + Object.keys(METHODS).map(function (k) { return '<option value="' + k + '">' + esc(METHODS[k]) + '</option>'; }).join('') + '</select></div>'
-            + '<div class="col-3"><input type="number" class="form-control form-control-sm" min="0" step="any" placeholder="Amount" data-p="amount" aria-label="Amount"></div>'
-            + '<div class="col-4"><select class="form-select form-select-sm" data-p="account_id"><option value="">No account</option>' + ACCOUNTS.map(function (a) { return '<option value="' + a.id + '" data-kind="' + (a.kind || '') + '">' + esc(a.name) + '</option>'; }).join('') + '</select></div>'
-            + '<div class="col-1"><button type="button" class="btn btn-sm btn-icon btn-light" aria-label="Remove payment"><em class="icon ni ni-cross"></em></button></div>'
-            + '<div class="col-12"><input type="text" class="form-control form-control-sm d-none" maxlength="100" placeholder="Reference (transaction ID, cheque no.)" data-p="reference"></div>';
+            + '<div class="col-3"><input type="number" class="form-control form-control-sm" min="0" step="any" placeholder="' + @json(__('Amount')) + '" data-p="amount" aria-label="' + @json(__('Amount')) + '"></div>'
+            + '<div class="col-4"><select class="form-select form-select-sm" data-p="account_id"><option value="">' + @json(__('No account')) + '</option>' + ACCOUNTS.map(function (a) { return '<option value="' + a.id + '" data-kind="' + (a.kind || '') + '">' + esc(a.name) + '</option>'; }).join('') + '</select></div>'
+            + '<div class="col-1"><button type="button" class="btn btn-sm btn-icon btn-light" aria-label="' + @json(__('Remove payment')) + '"><em class="icon ni ni-cross"></em></button></div>'
+            + '<div class="col-12"><input type="text" class="form-control form-control-sm d-none" maxlength="100" placeholder="' + @json(__('Reference (transaction ID, cheque no.)')) + '" data-p="reference"></div>';
         $('posPayments').appendChild(div);
         var method = div.querySelector('[data-p=method]'), account = div.querySelector('[data-p=account_id]');
         function autoAccount() {
@@ -230,9 +230,9 @@
         $('posPaid').textContent = money(paid); $('posChange').textContent = money(change); $('posCredit').textContent = money(credit);
         $('posCreditWrap').classList.toggle('d-none', credit <= 0); $('posChangeWrap').classList.toggle('d-none', change <= 0);
         var warn = '', cust = $('posCustomer').selectedOptions[0];
-        if (credit > 0 && !$('posCustomer').value) warn = 'Choose a customer to sell on credit, or take full payment.';
-        else if (credit > 0 && cust.dataset.limit && credit > Number(cust.dataset.limit)) warn = 'This credit is above the customer\'s limit; the sale will be held for approval.';
-        else if (paid - cash > t.total + 0.009) warn = 'Non-cash payments are more than the total.';
+        if (credit > 0 && !$('posCustomer').value) warn = @json(__('Choose a customer to sell on credit, or take full payment.'));
+        else if (credit > 0 && cust.dataset.limit && credit > Number(cust.dataset.limit)) warn = @json(__('This credit is above the customer\'s limit; the sale will be held for approval.'));
+        else if (paid - cash > t.total + 0.009) warn = @json(__('Non-cash payments are more than the total.'));
         $('posWarning').textContent = warn; $('posWarning').classList.toggle('d-none', !warn);
         $('posComplete').disabled = !cart.length || (credit > 0 && !$('posCustomer').value) || (paid - cash > t.total + 0.009);
     }
@@ -254,14 +254,14 @@
         fetch(URLS.store, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': CSRF }, body: JSON.stringify(body) })
             .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
             .then(function (res) {
-                btn.textContent = 'Complete sale';
-                if (!res.ok) { $('posWarning').textContent = res.j.message || 'The sale could not be saved.'; $('posWarning').classList.remove('d-none'); btn.disabled = false; return; }
-                $('posDoneTitle').textContent = res.j.status === 'Pending' ? 'Held for approval' : 'Sale completed';
+                btn.textContent = @json(__('Complete sale'));
+                if (!res.ok) { $('posWarning').textContent = res.j.message || @json(__('The sale could not be saved.')); $('posWarning').classList.remove('d-none'); btn.disabled = false; return; }
+                $('posDoneTitle').textContent = res.j.status === 'Pending' ? @json(__('Held for approval')) : @json(__('Sale completed'));
                 $('posDoneText').textContent = res.j.message;
                 $('posDoneReceipt').href = res.j.receipt_url; $('posDoneShow').href = res.j.show_url;
                 $('posDone').classList.add('show');
             })
-            .catch(function () { btn.textContent = 'Complete sale'; btn.disabled = false; $('posWarning').textContent = 'Network error — check the connection and try again (the sale will not be duplicated).'; $('posWarning').classList.remove('d-none'); });
+            .catch(function () { btn.textContent = @json(__('Complete sale')); btn.disabled = false; $('posWarning').textContent = @json(__('Network error — check the connection and try again (the sale will not be duplicated).')); $('posWarning').classList.remove('d-none'); });
     };
     function reset() {
         cart = []; key = newKey(); $('posInvoiceDiscount').value = 0; $('posRemarks').value = ''; $('posCustomer').value = '';

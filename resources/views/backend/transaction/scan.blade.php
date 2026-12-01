@@ -305,7 +305,7 @@ function onScanSuccess(decodedText) {
     }
     else{
 
-        alert("Product not found");
+        alert(@json(__('Product not found')));
 
     }
 
@@ -379,8 +379,8 @@ function addItem(product) {
                         <span class="text smaller">
                             <div class="input-group">
                                 <input type="hidden" name="items[${itemIndex}][itemid]" value="${product.id}">
-                                <input onchange="updateRowTotal(this.closest('tr'))" type="number" name="items[${itemIndex}][qnty]" value="${qty}" min="1" max="${qnty}" class="qty form-control" placeholder="" aria-label="Quantity" aria-describedby="button-addon1">
-                                <input onchange="updateRowTotal(this.closest('tr'))" type="number" name="items[${itemIndex}][price]" value="${unitPrice}" min="0"  class="unit-price form-control" placeholder="" aria-label="Unit Price" aria-describedby="button-addon1">
+                                <input onchange="updateRowTotal(this.closest('tr'))" type="number" name="items[${itemIndex}][qnty]" value="${qty}" min="1" max="${qnty}" class="qty form-control" placeholder="" aria-label=@json(__('Quantity')) aria-describedby="button-addon1">
+                                <input onchange="updateRowTotal(this.closest('tr'))" type="number" name="items[${itemIndex}][price]" value="${unitPrice}" min="0"  class="unit-price form-control" placeholder="" aria-label=@json(__('Unit Price')) aria-describedby="button-addon1">
                                 <button onclick="removeItem('${rowId}')" class="btn btn-outline-danger" type="button" id="button-addon1"><em class="icon ni ni-cross"></em></button>
                             </div>
                         </span>
@@ -404,7 +404,7 @@ function addItem(product) {
 
 function removeItem(rowId) {
 
-    if(confirm("Remove this item?")){
+    if(confirm(@json(__('Remove this item?')))){
 
         let row = document.getElementById(rowId);
 
@@ -441,7 +441,7 @@ function updateRowTotal(row) {
     // Prevent exceeding stock
     if (qty > maxQty) {
 
-        alert("Quantity exceeds available stock!");
+        alert(@json(__('Quantity exceeds available stock!')));
 
         qty = maxQty;
         qtyInput.value = maxQty;
@@ -471,7 +471,7 @@ function updateRowTotal(row) {
 
 function clearCart() {
 
-    if(confirm("Clear all items?")){
+    if(confirm(@json(__('Clear all items?')))){
 
         document
             .getElementById("cart-items")
@@ -533,7 +533,7 @@ document.querySelector("form")
 
         if(rows.length === 0){
 
-            alert("Cart is empty!");
+            alert(@json(__('Cart is empty!')));
             e.preventDefault();
 
         }

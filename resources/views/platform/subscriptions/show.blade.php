@@ -1,5 +1,5 @@
 @extends('platform.layouts.app')
-@section('title', 'Subscription #'.$sub->id)
+@section('title', __('Subscription #:v1', ['v1' => $sub->id]))
 @section('subtitle')
     {{ $sub->business?->name }} ({{ $sub->businessid }}) · {{ $sub->plan->name }}
 @endsection
@@ -63,7 +63,7 @@
                         <td>{{ $i->period_start?->format('d M y') }} {{ $i->period_end ? '→ '.$i->period_end->format('d M y') : '' }}</td>
                         <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $i->amount) }}@if((float)$i->credit > 0)<div class="text-soft">{{ __('credit') }} {{ \App\Support\Prefs::number((float) $i->credit) }}</div>@endif</td>
                         <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td></tr>
-                @empty <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No invoices for this subscription'])</td></tr> @endforelse</tbody>
+                @empty <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => __('No invoices for this subscription')])</td></tr> @endforelse</tbody>
             </table></div>
         </div>
         <div class="card"><div class="card-header"><h6 class="mb-0">{{ __('Lifecycle') }}</h6></div>
@@ -75,7 +75,7 @@
                         @if ($e->notes)<div>{{ $e->notes }}</div>@endif
                     </li>
                 @empty
-                    <li class="list-group-item">@include('platform.partials.empty', ['title' => 'No events'])</li>
+                    <li class="list-group-item">@include('platform.partials.empty', ['title' => __('No events')])</li>
                 @endforelse
             </ul>
         </div>

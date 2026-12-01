@@ -14,7 +14,7 @@
             </div></div>
         </div>
     @empty
-        <div class="col-12"><div class="card">@include('platform.partials.empty', ['icon' => 'ni-download', 'title' => 'Nothing you can export', 'text' => 'Your role does not include viewing sales, purchases or expenses.'])</div></div>
+        <div class="col-12"><div class="card">@include('platform.partials.empty', ['icon' => 'ni-download', 'title' => __('Nothing you can export'), 'text' => __('Your role does not include viewing sales, purchases or expenses.')])</div></div>
     @endforelse
 </div>
 @endsection

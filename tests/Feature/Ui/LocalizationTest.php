@@ -152,3 +152,18 @@ test('the platform console renders in Swahili', function () {
     Prefs::save($staff, ['locale' => 'sw']);
     $this->actingAs($staff)->get(route('platform.dashboard'))->assertOk()->assertSee('<html lang="sw"', false)->assertSee('Dashibodi ya jukwaa');
 });
+
+test('unknown URLs show the 404 page in the visitor\'s language', function () {
+    config(['preferences.default_locale' => 'sw']);
+    $this->get('/hakuna-ukurasa-huu')->assertNotFound()->assertSee('<html lang="sw"', false)->assertSee('SAMAHANI! Ukurasa haupatikani!');
+    $this->post(route('language.switch', 'en'));
+    $this->get('/no-such-page')->assertNotFound()->assertSee('<html lang="en"', false)->assertSee('OOPS! Page not found!');
+});
+
+test('report rows, chart labels and document names follow the screen language', function () {
+    app()->setLocale('sw');
+    expect(\App\Support\DocLabels::get('invoice'))->toBe(config('documents.labels.sw.invoice'))
+        ->and(__('Total revenue'))->toBe('Jumla ya mapato');
+    app()->setLocale('en');
+    expect(\App\Support\DocLabels::get('invoice'))->toBe('Invoice');
+});

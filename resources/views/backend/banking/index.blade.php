@@ -52,7 +52,7 @@
                                     	<div class="row g-0 col-sep col-sep-md">
                                             <div class="d-flex">
                                                 <button data-bs-toggle="modal" data-bs-target="#filterModal" type="button" class="btn btn-soft btn-primary btn-sm d-md-inline-flex"><em class="icon ni ni-filter"></em></button>
-                                                <span class="badge text-bg-primary-soft p-2">{{ $period }}</span>
+                                                <span class="badge text-bg-primary-soft p-2">{{ __($period) }}</span>
                                             </div>
                                         <div class="col-md-8">
                                         <table class="datatable-init table" data-nk-container="table-responsive">
@@ -90,7 +90,7 @@
                                                         </div>
                                                     </td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($transaction->amount, 0) }}</td>
-                                                    <td class="tb-col">{{ $transaction->type }}</td>
+                                                    <td class="tb-col">{{ __((string) $transaction->type) }}</td>
                                                     <td class="tb-col tb-col-xl">{{ $transaction->transdate }}</td>
                                                     <td class="tb-col tb-col-end">
                                                         <div class="dropdown">

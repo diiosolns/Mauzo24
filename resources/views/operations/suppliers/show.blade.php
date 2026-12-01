@@ -1,7 +1,7 @@
 @extends('layouts.business')
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); @endphp
 @section('title', $supplier->name)
-@section('subtitle', 'Supplier · '.($supplier->contact_person ?: 'no contact person').($supplier->phone ? ' · '.$supplier->phone : ''))
+@section('subtitle', __('Supplier · :v1:v2', ['v1' => ($supplier->contact_person ?: __('no contact person')), 'v2' => ($supplier->phone ? ' · '.$supplier->phone : '')]))
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
     @can('purchases.create')<a href="{{ route('ops.po.create', ['supplier' => $supplier->id]) }}" class="btn btn-light btn-sm"><em class="icon ni ni-file-plus"></em><span>{{ __('New order') }}</span></a>@endcan

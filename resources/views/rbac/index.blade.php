@@ -1,6 +1,6 @@
 @extends($layout)
-@section('title', $scope === 'platform' ? 'Platform roles' : 'Roles & permissions')
-@section('subtitle', $scope === 'platform' ? 'What each platform staff role may do' : 'Control what each employee can see and do in this business')
+@section('title', $scope === 'platform' ? __('Platform roles') : __('Roles & permissions'))
+@section('subtitle', $scope === 'platform' ? __('What each platform staff role may do') : __('Control what each employee can see and do in this business'))
 @section('actions')
     <div class="d-flex gap-2 flex-wrap">
         <a href="{{ $r('history') }}" class="btn btn-light"><em class="icon ni ni-history"></em><span>{{ __('Change history') }}</span></a>
@@ -19,14 +19,14 @@
         </form>
     </div>
     @if ($roles->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-shield', 'title' => 'No roles match', 'text' => 'Create a role or clear the filters.'])
+        @include('platform.partials.empty', ['icon' => 'ni-shield', 'title' => __('No roles match'), 'text' => __('Create a role or clear the filters.')])
     @else
     <div class="table-responsive"><table class="table table-hover mb-0">
         <thead class="table-light"><tr><th>{{ __('Role') }}</th><th>{{ __('Type') }}</th><th>{{ __('Permissions') }}</th><th>{{ $scope === 'platform' ? __('Staff') : __('Employees') }}</th><th>{{ __('Status') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
         <tbody>
         @foreach ($roles as $role)
             <tr>
-                <td><a href="{{ $r('show', $role) }}" class="fw-medium">{{ $role->name }}</a><div class="small text-soft">{{ \Illuminate\Support\Str::limit($role->description, 90) }}</div></td>
+                <td><a href="{{ $r('show', $role) }}" class="fw-medium">{{ $role->label() }}</a><div class="small text-soft">{{ \Illuminate\Support\Str::limit($role->description, 90) }}</div></td>
                 <td>@if ($role->is_system)<span class="badge text-bg-light">{{ __('System') }}</span>@else<span class="badge text-bg-primary-soft">{{ __('Custom') }}</span>@endif</td>
                 <td><span class="fw-bold">{{ $role->permissions_count }}</span><span class="text-soft small"> / {{ $total }}</span></td>
                 <td>{{ $counts[$role->id] ?? 0 }}</td>

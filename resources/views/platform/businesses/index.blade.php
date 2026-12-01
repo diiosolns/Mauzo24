@@ -43,7 +43,7 @@
         </form>
     </div>
     @if ($businesses->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-building', 'title' => 'No businesses match these filters', 'text' => 'Try clearing the search or filters.'])
+        @include('platform.partials.empty', ['icon' => 'ni-building', 'title' => __('No businesses match these filters'), 'text' => __('Try clearing the search or filters.')])
     @else
     <div class="table-responsive">
         <table class="table table-hover mb-0">

@@ -53,7 +53,7 @@
                                         <div class="col-md-8">
                                             <div class="d-flex">
                                                 <button data-bs-toggle="modal" data-bs-target="#filterModal" type="button" class="btn btn-soft btn-primary btn-sm d-md-inline-flex"><em class="icon ni ni-filter"></em></button>
-                                                <span class="badge text-bg-primary-soft p-2">{{ $period }}</span>
+                                                <span class="badge text-bg-primary-soft p-2">{{ __($period) }}</span>
                                             </div>
                                         <table class="datatable-init table" data-nk-container="table-responsive">
                                             <thead class="table-light">
@@ -89,11 +89,11 @@
                                                             <div class="media-text">
                                                                 <a href="{{ route('expense.show', $expense->id) }}" class="title">{{ $expense->expensename }}</a>
                                                                 <span class="small text">{{ $expense->orderno }}</span>
-                                                                @if (($expense->approval ?? 'Accepted') !== 'Accepted')<span class="badge text-bg-warning-soft">{{ $expense->approval }}</span>@endif
+                                                                @if (($expense->approval ?? 'Accepted') !== 'Accepted')<span class="badge text-bg-warning-soft">{{ __((string) $expense->approval) }}</span>@endif
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="tb-col">{{ $expense->category }}</td>
+                                                    <td class="tb-col">{{ __((string) $expense->category) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($expense->qnty, 0) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($expense->amount, 0) }}</td>
                                                     <td class="tb-col tb-col-xl">{{ \Carbon\Carbon::parse($expense->expdate)->format('Y-m-d') }}</td>
@@ -166,7 +166,7 @@
                                                                                 </div>
                                                                                 <div class="media-text">
                                                                                     <a href="{{ route('expense.index') }}" class="title">{{ $cat->keyword }}</a>
-                                                                                    <span class="text smaller">{{ $cat->cat }}</span>
+                                                                                    <span class="text smaller">{{ __((string) $cat->cat) }}</span>
                                                                                 </div>
                                                                             </div>
                                                                         </td>

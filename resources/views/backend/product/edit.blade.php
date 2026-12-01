@@ -52,9 +52,9 @@
                                                             <div class="form-group">
                                                                 <label class="form-label">{{ __('Type') }}</label>
                                                                 <select name="type" class="js-select" data-search="true" data-sort="false" required="">
-                                                                    <option value="{{ $Product->type }}">{{ $Product->type }}</option>
+                                                                    <option value="{{ $Product->type }}">{{ __((string) $Product->type) }}</option>
                                                                     @foreach ($ItemFamily as $family)
-                                                                        <option value="{{ $family->type }}">{{ $family->type }}</option>
+                                                                        <option value="{{ $family->type }}">{{ __((string) $family->type) }}</option>
                                                                     @endforeach
                                                                 </select>
                                                             </div>
@@ -111,7 +111,7 @@
                                                             <div class="form-group">
                                                                 <label class="form-label" for="reorder_level">{{ __('Reorder level') }} <span class="text-soft small">{{ __('(optional)') }}</span></label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="number" step="any" min="0" id="reorder_level" name="reorder_level" class="form-control" value="{{ old('reorder_level', $Product->reorder_level) }}" placeholder="Default: {{ config('analytics.low_stock_threshold') }}">
+                                                                    <input type="number" step="any" min="0" id="reorder_level" name="reorder_level" class="form-control" value="{{ old('reorder_level', $Product->reorder_level) }}" placeholder="{{ __('Default: :v1', ['v1' => config('analytics.low_stock_threshold')]) }}">
                                                                 </div>
                                                                 <div class="form-note">{{ __('The dashboard warns when stock falls to this quantity.') }}</div>
                                                             </div>
@@ -191,7 +191,7 @@
                                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="{{ route('product.index') }}" class="title">{{ $cat->type }}</a>
+                                                                        <a href="{{ route('product.index') }}" class="title">{{ __((string) $cat->type) }}</a>
                                                                         <span class="text smaller">{{ \App\Support\Prefs::number($cat->product_count, 0) }}</span>
                                                                     </div>
                                                                 </div>

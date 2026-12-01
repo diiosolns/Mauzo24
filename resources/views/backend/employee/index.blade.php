@@ -88,7 +88,7 @@
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">{{ $employee->role }}</span>
+                                                                <span class="small">{{ __((string) $employee->role) }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
                                                                 <span class="small">{{ $employee->email }}</span>

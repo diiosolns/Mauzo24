@@ -19,7 +19,7 @@
         </form>
     </div>
     @if ($users->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-users', 'title' => 'No users match these filters'])
+        @include('platform.partials.empty', ['icon' => 'ni-users', 'title' => __('No users match these filters')])
     @else
     <div class="table-responsive"><table class="table table-hover mb-0">
         <thead class="table-light"><tr><th>{{ __('User') }}</th><th>{{ __('Phone') }}</th><th>{{ __('Business role') }}</th><th>{{ __('Platform roles') }}</th><th>{{ __('Account') }}</th><th>{{ __('Last login') }}</th><th></th></tr></thead>
@@ -28,7 +28,7 @@
             <tr>
                 <td><div class="fw-medium">{{ $u->name }}</div><div class="small text-soft">{{ $u->email ?: '—' }}</div></td>
                 <td>{{ $u->phone }}</td>
-                <td>{{ $u->role }}<div class="small text-soft">{{ $u->businessid }}</div></td>
+                <td>{{ __((string) $u->role) }}<div class="small text-soft">{{ $u->businessid }}</div></td>
                 <td class="small">
                     @foreach ($roles[$u->id] ?? [] as $r)<span class="badge text-bg-primary-soft">{{ app(\App\Services\Platform\PlatformAccess::class)->roleLabel($r->role) }}</span> @endforeach
                     @if (in_array($u->role, config('platform.legacy_admin_roles'), true))<span class="badge text-bg-primary-soft">{{ __('Platform owner (legacy)') }}</span>@endif

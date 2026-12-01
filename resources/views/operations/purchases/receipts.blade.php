@@ -12,7 +12,7 @@
             <td>@if ($g->order)<a href="{{ route('ops.po.show', $g->order->id) }}">{{ $g->order->po_number }}</a>@else — @endif</td>
             <td>@if ($g->transid)<a href="{{ route('ops.bills.show', $g->transid) }}">#{{ $g->transid }}</a>@endif {{ $g->supplier_invoice_no ? '('.$g->supplier_invoice_no.')' : '' }}</td><td class="text-end">{{ Money::biz($g->total) }}</td></tr>
     @empty
-        <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => 'No deliveries received yet'])</td></tr>
+        <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => __('No deliveries received yet')])</td></tr>
     @endforelse
     </tbody></table></div><div class="mt-3">{{ $receipts->links() }}</div></div></div>
 @endsection

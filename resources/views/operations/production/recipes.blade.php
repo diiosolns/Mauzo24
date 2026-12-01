@@ -10,11 +10,11 @@
                 @can('production.manage')<a href="{{ route('ops.production.create', ['product' => $productId]) }}" class="btn btn-sm btn-light ms-auto">{{ __('Produce') }}</a>@endcan</h6>
                 @foreach ($lines as $r)
                     <div class="d-flex justify-content-between align-items-center border-bottom py-1 small"><span>{{ $r->material?->name }}: {{ Money::qty($r->item1_value) }} {{ __('per') }} {{ Money::qty($r->item2_value) }} {{ __('unit(s) (') }}{{ Money::qty($r->perUnit()) }} {{ __('each)') }}</span>
-                        @can('production.manage')<form method="POST" action="{{ route('ops.production.recipes.delete', $r->id) }}" data-confirm="Remove {{ $r->material?->name }} from this recipe?">@csrf @method('DELETE')<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Remove') }}</button></form>@endcan</div>
+                        @can('production.manage')<form method="POST" action="{{ route('ops.production.recipes.delete', $r->id) }}" data-confirm="{{ __('Remove :v1 from this recipe?', ['v1' => $r->material?->name]) }}">@csrf @method('DELETE')<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Remove') }}</button></form>@endcan</div>
                 @endforeach
             </div></div>
         @empty
-            <div class="card"><div class="card-body">@include('platform.partials.empty', ['icon' => 'ni-book', 'title' => 'No recipes yet'])</div></div>
+            <div class="card"><div class="card-body">@include('platform.partials.empty', ['icon' => 'ni-book', 'title' => __('No recipes yet')])</div></div>
         @endforelse
     </div>
     @can('production.manage')

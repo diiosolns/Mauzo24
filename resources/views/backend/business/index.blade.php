@@ -151,9 +151,9 @@
                                 <label class="form-label">{{ __('Business type') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="type" class="js-select" data-search="true" data-sort="false" required="">
-                                        <option selected value="{{ $business->type }}">{{ $business->type }}</option>
+                                        <option selected value="{{ $business->type }}">{{ __((string) $business->type) }}</option>
                                         @foreach ($types as $type)
-                                            <option value="{{ $type->id }}">{{ $type->type }}</option>
+                                            <option value="{{ $type->id }}">{{ __((string) $type->type) }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -267,7 +267,7 @@
                                     <select name="type" class="js-select" data-search="true" data-sort="false" required="">
                                         <option value="">{{ __('Choose type') }}</option>
                                         @foreach ($types as $type)
-                                            <option value="{{ $type->id }}">{{ $type->type }}</option>
+                                            <option value="{{ $type->id }}">{{ __((string) $type->type) }}</option>
                                         @endforeach
                                     </select>
                                 </div>

@@ -79,73 +79,73 @@
 @if ($can['sales'])
 <h6 class="m24d-section-title">{{ __('Revenue') }} &amp; {{ __('cash') }}</h6>
 <div class="row g-3 mb-3">
-    @include('backend.analytics.partials.kpi', ['key' => 'sales_revenue', 'label' => 'Total sales', 'icon' => 'ni-coins', 'tone' => 'primary',
+    @include('backend.analytics.partials.kpi', ['key' => 'sales_revenue', 'label' => __('Total sales'), 'icon' => 'ni-coins', 'tone' => 'primary',
         'value' => $m($k['sales_revenue']), 'growth' => $k['sales_growth'], 'na' => ! $applies['sales'],
         'sub' => $k['sales_count'].' sale'.($k['sales_count'] == 1 ? '' : 's').' · vs previous period',
-        'hint' => 'Product sales recorded in the period (invoice lines), excluding cancelled sales. Growth compares total revenue with the previous period of the same length.'])
-    @include('backend.analytics.partials.kpi', ['key' => 'other_income', 'label' => 'Other income', 'icon' => 'ni-briefcase', 'tone' => 'info',
+        'hint' => __('Product sales recorded in the period (invoice lines), excluding cancelled sales. Growth compares total revenue with the previous period of the same length.')])
+    @include('backend.analytics.partials.kpi', ['key' => 'other_income', 'label' => __('Other income'), 'icon' => 'ni-briefcase', 'tone' => 'info',
         'value' => $m($k['other_income']), 'na' => ! $applies['sales'], 'sub' => 'Services · total revenue '.$m($k['total_revenue']),
-        'hint' => 'Income from services sold (not product sales). Total revenue = sales + other income.'])
-    @include('backend.analytics.partials.kpi', ['key' => 'cash_received', 'label' => 'Cash received', 'icon' => 'ni-wallet-in', 'tone' => 'success',
+        'hint' => __('Income from services sold (not product sales). Total revenue = sales + other income.')])
+    @include('backend.analytics.partials.kpi', ['key' => 'cash_received', 'label' => __('Cash received'), 'icon' => 'ni-wallet-in', 'tone' => 'success',
         'value' => $m($k['cash_received']), 'na' => ! $applies['sales'],
         'sub' => $k['invoiced'] > 0 ? round($k['cash_received'] / $k['invoiced'] * 100).'% of invoiced collected' : 'Collected on sales',
-        'hint' => 'Money actually collected on the sales of this period (amount paid, capped at the invoice total). Differs from sales when customers buy on credit.'])
-    @include('backend.analytics.partials.kpi', ['key' => 'average_transaction_value', 'label' => 'Avg. transaction value', 'icon' => 'ni-tranx', 'tone' => 'purple',
+        'hint' => __('Money actually collected on the sales of this period (amount paid, capped at the invoice total). Differs from sales when customers buy on credit.')])
+    @include('backend.analytics.partials.kpi', ['key' => 'average_transaction_value', 'label' => __('Avg. transaction value'), 'icon' => 'ni-tranx', 'tone' => 'purple',
         'value' => $m($k['average_transaction_value']), 'na' => ! $applies['sales'], 'sub' => 'Revenue ÷ number of sales',
-        'hint' => 'Total revenue divided by the number of sales invoices in the period.'])
+        'hint' => __('Total revenue divided by the number of sales invoices in the period.')])
 </div>
 @endif
 
 <h6 class="m24d-section-title">{{ __('Costs') }} &amp; {{ __('profit') }}</h6>
 <div class="row g-3 mb-3">
     @if ($can['purchases'])
-        @include('backend.analytics.partials.kpi', ['key' => 'purchases', 'label' => 'Purchases', 'icon' => 'ni-cart', 'tone' => 'warning',
+        @include('backend.analytics.partials.kpi', ['key' => 'purchases', 'label' => __('Purchases'), 'icon' => 'ni-cart', 'tone' => 'warning',
             'value' => $m($k['purchases']), 'na' => ! $applies['purchases'], 'sub' => $k['purchases_count'].' bill'.($k['purchases_count'] == 1 ? '' : 's').' · added to stock',
-            'hint' => 'Stock and goods bought in the period. Purchases become inventory; they reduce profit only through the cost of goods sold.'])
+            'hint' => __('Stock and goods bought in the period. Purchases become inventory; they reduce profit only through the cost of goods sold.')])
     @endif
     @if ($can['expenses'])
-        @include('backend.analytics.partials.kpi', ['key' => 'operating_expenses', 'label' => 'Operating expenses', 'icon' => 'ni-wallet-out', 'tone' => 'danger',
+        @include('backend.analytics.partials.kpi', ['key' => 'operating_expenses', 'label' => __('Operating expenses'), 'icon' => 'ni-wallet-out', 'tone' => 'danger',
             'value' => $m($k['operating_expenses']), 'na' => ! $applies['expenses'],
             'sub' => $k['expenses_pending_approval'] > 0 ? $m($k['expenses_pending_approval']).' awaiting approval' : $k['expenses_count'].' expense'.($k['expenses_count'] == 1 ? '' : 's'),
-            'hint' => 'Running costs (rent, salaries, utilities…) recorded in the period. Rejected expenses are excluded.'])
+            'hint' => __('Running costs (rent, salaries, utilities…) recorded in the period. Rejected expenses are excluded.')])
     @endif
     @if ($can['sales'])
-        @include('backend.analytics.partials.kpi', ['key' => 'gross_profit', 'label' => 'Gross profit', 'icon' => 'ni-growth', 'tone' => 'success',
+        @include('backend.analytics.partials.kpi', ['key' => 'gross_profit', 'label' => __('Gross profit'), 'icon' => 'ni-growth', 'tone' => 'success',
             'value' => $m($k['gross_profit']), 'growth' => $k['gross_profit_growth'], 'na' => ! $applies['sales'],
             'sub' => ($k['gross_margin'] !== null ? $k['gross_margin'].'% margin · ' : '').'COGS '.$m($k['cogs']),
-            'hint' => 'Revenue minus the cost of the goods actually sold (at average stock cost when sold) and direct service costs. Not "sales minus purchases".'])
+            'hint' => __('Revenue minus the cost of the goods actually sold (at average stock cost when sold) and direct service costs. Not "sales minus purchases".')])
     @endif
     @if ($k['operating_profit'] !== null)
-        @include('backend.analytics.partials.kpi', ['key' => 'operating_profit', 'label' => 'Est. operating profit', 'icon' => 'ni-trend-up', 'tone' => $k['operating_profit'] >= 0 ? 'success' : 'danger',
+        @include('backend.analytics.partials.kpi', ['key' => 'operating_profit', 'label' => __('Est. operating profit'), 'icon' => 'ni-trend-up', 'tone' => $k['operating_profit'] >= 0 ? 'success' : 'danger',
             'value' => $m($k['operating_profit']), 'na' => ! $applies['operating_profit'], 'sub' => 'Gross profit − operating expenses',
-            'hint' => 'Estimated profit from operations: gross profit minus operating expenses. Excludes tax, depreciation and owner drawings.'])
+            'hint' => __('Estimated profit from operations: gross profit minus operating expenses. Excludes tax, depreciation and owner drawings.')])
     @endif
 </div>
 
 <h6 class="m24d-section-title">{{ __('Balances, stock') }} &amp; {{ __('customers') }}</h6>
 <div class="row g-3 mb-4">
     @if ($can['sales'])
-        @include('backend.analytics.partials.kpi', ['key' => 'receivables', 'label' => 'Owed by customers', 'icon' => 'ni-user-list', 'tone' => 'info',
+        @include('backend.analytics.partials.kpi', ['key' => 'receivables', 'label' => __('Owed by customers'), 'icon' => 'ni-user-list', 'tone' => 'info',
             'value' => $m($k['receivables']), 'na' => ! $applies['sales'], 'sub' => 'Outstanding as of '.$filter->to->format('d M'),
-            'hint' => 'Unpaid balances on all sales invoices up to the end of the period (receivables).'])
+            'hint' => __('Unpaid balances on all sales invoices up to the end of the period (receivables).')])
     @endif
     @if ($can['purchases'])
-        @include('backend.analytics.partials.kpi', ['key' => 'payables', 'label' => 'Owed to suppliers', 'icon' => 'ni-truck', 'tone' => 'warning',
+        @include('backend.analytics.partials.kpi', ['key' => 'payables', 'label' => __('Owed to suppliers'), 'icon' => 'ni-truck', 'tone' => 'warning',
             'value' => $m($k['payables']), 'na' => ! $applies['purchases'], 'sub' => 'Outstanding as of '.$filter->to->format('d M'),
-            'hint' => 'Unpaid balances on all purchase bills up to the end of the period (payables).'])
+            'hint' => __('Unpaid balances on all purchase bills up to the end of the period (payables).')])
     @endif
     @if ($can['inventory'])
-        @include('backend.analytics.partials.kpi', ['key' => 'inventory_value', 'label' => 'Inventory value', 'icon' => 'ni-package', 'tone' => 'purple',
+        @include('backend.analytics.partials.kpi', ['key' => 'inventory_value', 'label' => __('Inventory value'), 'icon' => 'ni-package', 'tone' => 'purple',
             'value' => $m($k['inventory_value']), 'sub' => $k['products_in_stock'].' products in stock · now',
-            'hint' => 'Current stock on hand valued at average cost (not selling price). Inventory is a current snapshot, not historical.'])
+            'hint' => __('Current stock on hand valued at average cost (not selling price). Inventory is a current snapshot, not historical.')])
         @include('backend.analytics.partials.kpi', ['key' => 'low_stock_count', 'label' => 'Low-stock products', 'icon' => 'ni-alert-circle', 'tone' => $k['low_stock_count'] > 0 ? 'danger' : 'success',
             'value' => \App\Support\Prefs::number($k['low_stock_count']), 'sub' => 'At or below reorder level',
             'hint' => 'Products whose quantity is at or below their reorder level (default '.config('analytics.low_stock_threshold').').'])
     @endif
     @if ($can['sales'])
-        @include('backend.analytics.partials.kpi', ['key' => 'total_customers', 'label' => 'Customers', 'icon' => 'ni-users', 'tone' => 'primary',
+        @include('backend.analytics.partials.kpi', ['key' => 'total_customers', 'label' => __('Customers'), 'icon' => 'ni-users', 'tone' => 'primary',
             'value' => \App\Support\Prefs::number($k['total_customers']), 'sub' => $k['new_customers'].' new · '.$k['active_customers'].' bought in period',
-            'hint' => 'Active customers on record; new = added in the period; bought = customers with at least one sale in the period.'])
+            'hint' => __('Active customers on record; new = added in the period; bought = customers with at least one sale in the period.')])
     @endif
 </div>
 
@@ -171,7 +171,7 @@
                 </div>
                 <div class="m24d-tabs m24d-tabs-sm" role="tablist" aria-label="{{ __('Granularity') }}">
                     @foreach (['day' => 'Daily', 'week' => 'Weekly', 'month' => 'Monthly'] as $g => $label)
-                        <button type="button" data-granularity="{{ $g }}" class="{{ $c['trend']['granularity'] === $g ? 'active' : '' }}">{{ $label }}</button>
+                        <button type="button" data-granularity="{{ $g }}" class="{{ $c['trend']['granularity'] === $g ? 'active' : '' }}">{{ __($label) }}</button>
                     @endforeach
                 </div>
             </div>
@@ -221,7 +221,7 @@
                     @endforeach
                     </tbody></table></div>
             @else
-                @include('backend.analytics.partials.empty', ['icon' => 'ni-users', 'title' => 'No customer sales in this period'])
+                @include('backend.analytics.partials.empty', ['icon' => 'ni-users', 'title' => __('No customer sales in this period')])
             @endif
         </div>
     </div>
@@ -388,7 +388,7 @@
         </tbody>
     </table></div>
     @else
-        @include('backend.analytics.partials.empty', ['icon' => 'ni-tranx', 'title' => 'No transactions match these filters', 'text' => 'Try a longer period or clear some filters.'])
+        @include('backend.analytics.partials.empty', ['icon' => 'ni-tranx', 'title' => __('No transactions match these filters'), 'text' => __('Try a longer period or clear some filters.')])
     @endif
 </div>
 @endif

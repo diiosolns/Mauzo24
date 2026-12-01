@@ -1,6 +1,6 @@
 @extends('layouts.business')
 @php use App\Support\Money; $draft = $count->status === 'draft'; @endphp
-@section('title', 'Stock count '.$count->reference)
+@section('title', __('Stock count :v1', ['v1' => $count->reference]))
 @section('subtitle')
     {{ $count->location?->name }} {{ __('· started') }} {{ \App\Support\Prefs::datetime($count->created_at) }} {{ __('by') }} {{ $count->user?->name }} · @include('operations.partials.status', ['status' => $count->status])
 @endsection

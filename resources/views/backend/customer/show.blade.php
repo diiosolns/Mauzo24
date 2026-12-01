@@ -13,7 +13,7 @@
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
                                                         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
                                                         <li class="breadcrumb-item"><a href="{{ route('customer.index') }}">{{ __('transs & Suppliers') }}</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">{{ $customer->type }}</li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __((string) $customer->type) }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -83,7 +83,7 @@
                                                     </td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($trans->amounttotal	,0) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($trans->amountpaid,0) }}</td>
-                                                    <td class="tb-col">{{ $trans->type }}</td>
+                                                    <td class="tb-col">{{ __((string) $trans->type) }}</td>
                                                     <td class="tb-col tb-col-xl">{{ \Carbon\Carbon::parse($trans->transdate)->format('Y-m-d') }}</td>
                                                     <td class="tb-col tb-col-end">
                                                         <div class="dropdown">

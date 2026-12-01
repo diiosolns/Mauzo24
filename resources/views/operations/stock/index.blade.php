@@ -31,7 +31,7 @@
         @forelse ($products as $p)
             @php $reorder = $p->reorder_level ?? $threshold; $qty = (float) $p->qnty; @endphp
             <tr><td><a href="{{ route('ops.stock.card', $p->id) }}">{{ $p->name }}</a>{{ $p->variant_label ? ' · '.$p->variant_label : '' }}<div class="small text-soft">{{ $p->barcode }}</div></td>
-                <td>{{ $p->type }}</td>
+                <td>{{ __((string) $p->type) }}</td>
                 <td class="text-end {{ $qty <= 0 ? 'text-danger fw-bold' : ($qty <= $reorder ? 'text-warning fw-bold' : '') }}">{{ Money::qty($qty) }} {{ $p->unit }}</td>
                 <td class="text-end text-soft">{{ Money::qty($reorder) }}</td>
                 <td class="text-end">{{ Money::biz(\App\Services\Inventory\StockLedger::averageCost($p), 2) }}</td>
@@ -39,7 +39,7 @@
                 <td class="text-end">{{ $p->selling_price !== null ? Money::biz($p->selling_price) : '—' }}</td>
                 <td class="text-end"><a href="{{ route('ops.stock.card', $p->id) }}" class="btn btn-sm btn-light">{{ __('Stock card') }}</a></td></tr>
         @empty
-            <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => 'No stock products'])</td></tr>
+            <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-package', 'title' => __('No stock products')])</td></tr>
         @endforelse
         </tbody></table></div>
     <div class="mt-3">{{ $products->links() }}</div>
@@ -51,7 +51,7 @@
 (function () {
     var products = @json($products->getCollection()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name.' ('.\App\Support\Money::qty($p->qnty).')'])->values());
     document.querySelectorAll('[data-product-select]').forEach(function (sel) {
-        sel.innerHTML = '<option value="">Choose product</option>' + products.map(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.name; return o.outerHTML; }).join('');
+        sel.innerHTML = '<option value="">' + @json(__('Choose product')) + '</option>' + products.map(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.name; return o.outerHTML; }).join('');
     });
 })();
 </script>

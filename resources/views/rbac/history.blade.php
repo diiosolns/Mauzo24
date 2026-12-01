@@ -16,7 +16,7 @@
         </form>
     </div>
     @if ($changes->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-history', 'title' => 'No changes recorded yet'])
+        @include('platform.partials.empty', ['icon' => 'ni-history', 'title' => __('No changes recorded yet')])
     @else
     <ul class="list-group list-group-flush">
         @foreach ($changes as $c)

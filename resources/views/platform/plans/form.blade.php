@@ -1,6 +1,6 @@
 @extends('platform.layouts.app')
 @php $creating = ! $plan->exists; @endphp
-@section('title', $creating ? 'New plan' : 'Edit plan: '.$plan->name)
+@section('title', $creating ? __('New plan') : __('Edit plan: :v1', ['v1' => $plan->name]))
 @section('actions')<a href="{{ route('platform.plans.index') }}" class="btn btn-light">{{ __('Cancel') }}</a>@endsection
 
 @section('content')
@@ -46,7 +46,7 @@
                         </div>
                         <div class="col-5">
                             @if ($def['type'] === 'limit')
-                                <input type="number" min="0" name="features[{{ $k }}][limit]" class="form-control form-control-sm" placeholder="{{ __('Unlimited') }}" aria-label="{{ $def['label'] }} limit" value="{{ old("features.$k.limit", $f?->limit_value) }}">
+                                <input type="number" min="0" name="features[{{ $k }}][limit]" class="form-control form-control-sm" placeholder="{{ __('Unlimited') }}" aria-label="{{ __(':v1 limit', ['v1' => $def['label']]) }}" value="{{ old("features.$k.limit", $f?->limit_value) }}">
                             @else
                                 <span class="small text-soft">{{ __('Module') }}</span>
                             @endif

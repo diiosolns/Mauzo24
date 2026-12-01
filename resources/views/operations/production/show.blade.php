@@ -1,6 +1,6 @@
 @extends('layouts.business')
 @php use App\Support\Money; @endphp
-@section('title', 'Production '.$run->productionid)
+@section('title', __('Production :v1', ['v1' => $run->productionid]))
 @section('subtitle')
     {{ Money::qty($run->qnty) }} × {{ $run->product?->name }} · {{ $run->user?->name }} · @include('operations.partials.status', ['status' => $run->cancelled_at ? 'Cancelled' : 'Closed'])
 @endsection

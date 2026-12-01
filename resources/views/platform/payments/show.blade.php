@@ -1,6 +1,6 @@
 @extends('platform.layouts.app')
-@section('title', 'Payment '.$payment->reference)
-@section('subtitle', ($payment->business?->name ?? $payment->businessid).' · TZS '.\App\Support\Prefs::number((float) $payment->amount, 2))
+@section('title', __('Payment :v1', ['v1' => $payment->reference]))
+@section('subtitle', __(':v1 · TZS :v2', ['v1' => ($payment->business?->name ?? $payment->businessid), 'v2' => \App\Support\Prefs::number((float) $payment->amount, 2)]))
 
 @section('content')
 <div class="row g-gs">
@@ -29,7 +29,7 @@
         <div class="card mb-3 border-warning"><div class="card-body">
             <h6>{{ __('Verification') }}</h6>
             <p class="small text-soft">{{ __('Confirm the amount and reference on the bank or mobile-money statement before verifying. Verification issues a receipt and, if the invoice is fully paid, activates or renews the subscription.') }}</p>
-            <form method="POST" action="{{ route('platform.payments.verify', $payment) }}" class="mb-2" data-confirm="Confirm you have seen TZS {{ number_format((float) $payment->amount) }} (ref {{ $payment->provider_reference ?: 'none' }}) on the statement?" data-confirm-tone="success" data-confirm-button="{{ __('Verify payment') }}">
+            <form method="POST" action="{{ route('platform.payments.verify', $payment) }}" class="mb-2" data-confirm="{{ __('Confirm you have seen TZS :v1 (ref :v2) on the statement?', ['v1' => number_format((float) $payment->amount), 'v2' => $payment->provider_reference ?: 'none']) }}" data-confirm-tone="success" data-confirm-button="{{ __('Verify payment') }}">
                 @csrf <input name="note" class="form-control mb-2" placeholder="{{ __('Verification note (optional)') }}" maxlength="500" aria-label="{{ __('Verification note') }}">
                 <button class="btn btn-success w-100" type="submit">{{ __('Verify payment') }}</button>
             </form>
@@ -75,14 +75,14 @@
             <ul class="list-group list-group-flush small">
                 @forelse ($payment->refunds as $r)
                     <li class="list-group-item d-flex justify-content-between"><span>{{ $r->reason }}<br><span class="text-soft">{{ $r->refund_reference }} · {{ \App\Support\Prefs::datetime($r->refunded_at) }}</span></span><span class="fw-bold text-danger">{{ __('-TZS') }} {{ \App\Support\Prefs::number((float) $r->amount, 2) }}</span></li>
-                @empty <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-undo', 'title' => 'No refunds'])</li> @endforelse
+                @empty <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-undo', 'title' => __('No refunds')])</li> @endforelse
             </ul>
         </div>
         <div class="card"><div class="card-header"><h6 class="mb-0">{{ __('Audit trail') }}</h6></div>
             <ul class="list-group list-group-flush small">
                 @forelse ($trail as $t)
                     <li class="list-group-item d-flex justify-content-between"><span>{{ $t->event }} @if(!empty($t->meta['reason'] ?? null))— {{ $t->meta['reason'] }}@endif</span><span class="text-soft">{{ \App\Support\Prefs::datetime($t->created_at) }} {{ __('· user #') }}{{ $t->user_id ?? 'system' }}</span></li>
-                @empty <li class="list-group-item">@include('platform.partials.empty', ['title' => 'No audit entries'])</li> @endforelse
+                @empty <li class="list-group-item">@include('platform.partials.empty', ['title' => __('No audit entries')])</li> @endforelse
             </ul>
         </div>
     </div>

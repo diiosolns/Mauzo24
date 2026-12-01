@@ -93,7 +93,7 @@ class FastSlowMoving extends BusinessReport
     {
         $rows = collect($this->all($c));
 
-        return ['type' => 'doughnut', 'labels' => ['Fast', 'Normal', 'Slow', 'Not moving'], 'datasets' => [['label' => 'Items',
+        return ['type' => 'doughnut', 'labels' => [__('Fast'), __('Normal'), __('Slow'), __('Not moving')], 'datasets' => [['label' => 'Items',
             'data' => array_map(fn ($k) => $rows->where('class', $k)->count(), ['Fast', 'Normal', 'Slow', 'Not moving'])]]];
     }
 

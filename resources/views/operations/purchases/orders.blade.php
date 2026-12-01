@@ -18,7 +18,7 @@
             <tr><td><a href="{{ route('ops.po.show', $o->id) }}">{{ $o->po_number }}</a></td><td>{{ $o->supplier?->name }}</td><td>{{ \App\Support\Prefs::date($o->order_date) }}</td>
                 <td>{{ \App\Support\Prefs::date($o->expected_date) ?? '—' }}</td><td class="text-end">{{ Money::biz($o->total) }}</td><td>@include('operations.partials.status', ['status' => $o->status])</td></tr>
         @empty
-            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No purchase orders yet'])</td></tr>
+            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => __('No purchase orders yet')])</td></tr>
         @endforelse
         </tbody></table></div>
     <div class="mt-3">{{ $orders->links() }}</div>

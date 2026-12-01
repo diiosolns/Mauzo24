@@ -53,19 +53,19 @@ class ProfitAndLoss extends BusinessReport
             $cur = $this->figures($f);
             $prev = $this->figures($f->previous());
             $rev = $cur['total_revenue'];
-            $line = fn (string $label, float $a, ?float $p, string $style = 'item') => ['line' => $label, 'amount' => round($a, 2), 'share' => $this->pct($a, $rev),
+            $line = fn (string $label, float $a, ?float $p, string $style = 'item') => ['line' => __($label), 'amount' => round($a, 2), 'share' => $this->pct($a, $rev),
                 'previous' => $p === null ? null : round($p, 2), 'change' => $p !== null && abs($p) > 0.009 ? round(($a - $p) / abs($p) * 100, 1) : null, '_style' => $style];
             $rows = [
-                ['line' => 'Revenue', 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
+                ['line' => __('Revenue'), 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
                 $line('Sales of goods (net of returns)', $cur['sales_revenue'], $prev['sales_revenue']),
                 $line('Service income', $cur['other_income'] - $cur['income_entries'], $prev['other_income'] - $prev['income_entries']),
                 $line('Other income', $cur['income_entries'], $prev['income_entries']),
                 $line('Total revenue', $rev, $prev['total_revenue'], 'total'),
-                ['line' => 'Cost of sales', 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
+                ['line' => __('Cost of sales'), 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
                 $line('Cost of goods sold', $cur['cogs'], $prev['cogs']),
                 $line('Cost of services', $cur['service_costs'], $prev['service_costs']),
                 $line('Gross profit', $cur['gross_profit'], $prev['gross_profit'], 'total'),
-                ['line' => 'Operating expenses', 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
+                ['line' => __('Operating expenses'), 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
             ];
             $cats = array_unique(array_merge(array_keys($cur['expense_lines']), array_keys($prev['expense_lines'])));
             sort($cats);
@@ -96,7 +96,7 @@ class ProfitAndLoss extends BusinessReport
     {
         $r = collect($this->rows($c))->keyBy('line');
 
-        return ['type' => 'bar', 'labels' => ['Revenue', 'Cost of sales', 'Gross profit', 'Expenses', 'Operating profit'], 'datasets' => [
+        return ['type' => 'bar', 'labels' => [__('Revenue'), __('Cost of sales'), __('Gross profit'), __('Expenses'), __('Operating profit')], 'datasets' => [
             ['label' => 'This period', 'data' => [$r['Total revenue']['amount'], $r['Cost of goods sold']['amount'] + $r['Cost of services']['amount'], $r['Gross profit']['amount'],
                 $r['Total operating expenses']['amount'], $r['Operating profit']['amount']]],
             ['label' => 'Previous period', 'data' => [$r['Total revenue']['previous'], $r['Cost of goods sold']['previous'] + $r['Cost of services']['previous'], $r['Gross profit']['previous'],

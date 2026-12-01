@@ -1,6 +1,6 @@
 @extends('layouts.business')
 @php
-    $labels = config('documents.labels.en');
+    $labels = \App\Support\DocLabels::all();
     $type = $doc->doc_type;
     $m = fn ($v) => number_format((float) $v, 2);
     $canIssueTypes = \App\Services\Documents\DocumentService::DRAFT_TYPES;
@@ -101,7 +101,7 @@
                         <div class="col-6"><label class="form-label small" for="pay_method">{{ __('Method') }}</label><select id="pay_method" name="method" class="form-select form-select-sm">@foreach ($methods as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
                         <div class="col-6"><label class="form-label small" for="pay_ref">{{ __('Reference') }}</label><input id="pay_ref" name="reference" maxlength="100" class="form-control form-control-sm" placeholder="{{ __('e.g. M-Pesa code') }}"></div>
                         <div class="col-6"><label class="form-label small" for="pay_date">{{ __('Date') }}</label><input id="pay_date" type="date" name="paid_at" max="{{ now()->toDateString() }}" class="form-control form-control-sm" value="{{ now()->toDateString() }}"></div>
-                        @include('operations.partials.account-select', ['label' => 'Into account', 'wrapperClass' => 'col-12'])
+                        @include('operations.partials.account-select', ['label' => __('Into account'), 'wrapperClass' => 'col-12'])
                     </div>
                     <button class="btn btn-primary btn-sm w-100 mt-1">{{ __('Record payment & issue receipt') }}</button>
                 </form>
@@ -165,7 +165,7 @@
                 <h6 class="card-title mt-3">{{ __('Sent & downloaded') }}</h6>
                 <ul class="list-unstyled small mb-0">
                     @foreach ($deliveries as $dl)
-                        <li class="py-1 border-bottom">{{ ucfirst($dl->channel) }}@if ($dl->recipient) · {{ $dl->recipient }}@endif @if ($dl->status !== 'sent')<span class="badge text-bg-danger-soft">{{ $dl->status }}</span>@endif
+                        <li class="py-1 border-bottom">{{ ucfirst($dl->channel) }}@if ($dl->recipient) · {{ $dl->recipient }}@endif @if ($dl->status !== 'sent')<span class="badge text-bg-danger-soft">{{ __((string) $dl->status) }}</span>@endif
                             <div class="text-soft">{{ \App\Support\Prefs::datetime($dl->created_at) }} · {{ $dl->user->name ?? __('Public link') }}@if ($dl->link_expires_at) {{ __('· link valid until') }} {{ \App\Support\Prefs::date($dl->link_expires_at) }}@endif</div></li>
                     @endforeach
                 </ul>

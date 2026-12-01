@@ -36,7 +36,7 @@ class DiscountsAndTaxes extends BusinessReport
         $q = $this->analytics()->saleHeaders($c->analytics())->where(fn ($w) => $w->whereNull('h.category')->orWhere('h.category', '!=', 'Return'))
             ->leftJoin('customer as c', fn ($j) => $j->on('c.id', '=', 'h.customerid')->where('c.businessid', '=', $c->businessid))
             ->leftJoin('users as u', 'u.id', '=', 'h.userid')
-            ->selectRaw("h.transdate AS date, h.transid AS sale, COALESCE(c.name, 'Walk-in customer') AS customer, u.name AS employee,
+            ->selectRaw("h.transdate AS date, h.transid AS sale, COALESCE(c.name, ".\Illuminate\Support\Facades\DB::connection()->getPdo()->quote(__('Walk-in customer')).") AS customer, u.name AS employee,
                 h.amounttotal + COALESCE(h.discount, 0) AS gross, COALESCE(h.discount, 0) AS discount, COALESCE(h.tax, 0) AS tax, h.amounttotal AS total");
         match ($c->filter('status')) {
             'discounted' => $q->where('h.discount', '>', 0),

@@ -1,7 +1,7 @@
 @extends('layouts.business')
 @php use App\Support\Money; $cats = ['deposit' => 'Deposit', 'withdrawal' => 'Withdrawal', 'capital' => 'Owner capital', 'drawings' => 'Owner drawings', 'bank_charges' => 'Bank charges', 'interest' => 'Interest', 'loan' => 'Loan', 'other' => 'Other']; @endphp
 @section('title', $account->accname)
-@section('subtitle', $account->bank.' · '.$account->accno.' · balance '.Money::biz($account->balance))
+@section('subtitle', __(':v1 · :v2 · balance :v3', ['v1' => $account->bank, 'v2' => $account->accno, 'v3' => Money::biz($account->balance)]))
 @section('content')
 <div class="row g-gs">
     <div class="col-xl-8"><div class="card"><div class="card-body">
@@ -14,7 +14,7 @@
                     <td>{{ ucfirst(str_replace('_', ' ', $r->category ?? ($in ? 'deposit' : 'withdrawal'))) }}<div class="small text-soft">{{ $r->remarks }}{{ $r->reconciliation_id ? ' · reconciled' : '' }}</div></td>
                     <td class="text-end text-success">{{ $in ? Money::biz($r->amount) : '' }}</td><td class="text-end text-danger">{{ $in ? '' : Money::biz($r->amount) }}</td>
                     <td class="text-end">{{ $r->balance_after !== null ? Money::biz($r->balance_after) : '' }}</td>
-                    <td>@if ($r->status !== 'Reversed' && ! $r->reconciliation_id && (! $r->reference_type || $r->reference_type === 'opening')) @can('banking.delete')<form method="POST" action="{{ route('ops.accounts.reverse', $r->id) }}" data-confirm="Reverse this entry?{{ $r->transfer_group ? ' Both sides of the transfer are reversed.' : '' }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</td></tr>
+                    <td>@if ($r->status !== 'Reversed' && ! $r->reconciliation_id && (! $r->reference_type || $r->reference_type === 'opening')) @can('banking.delete')<form method="POST" action="{{ route('ops.accounts.reverse', $r->id) }}" data-confirm="{{ __('Reverse this entry?:v1', ['v1' => $r->transfer_group ? ' Both sides of the transfer are reversed.' : '']) }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</td></tr>
             @empty<tr><td colspan="6" class="text-center text-soft py-3">{{ __('No entries.') }}</td></tr>@endforelse</tbody>
         </table></div><div class="mt-3">{{ $rows->links() }}</div>
     </div></div></div>

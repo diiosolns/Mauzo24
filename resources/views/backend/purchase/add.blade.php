@@ -154,7 +154,7 @@
         function initializeSelect2() {
             $('.select2').select2({
                 width: '100%', // Adjust the width to fit the container
-                placeholder: 'Search here', // Placeholder for the main select box
+                placeholder: @json(__('Search here')), // Placeholder for the main select box
                 allowClear: true // Allow clearing the selection
             }).on('select2:open', function() {
                 setTimeout(() => {

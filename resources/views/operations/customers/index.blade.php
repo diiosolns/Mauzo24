@@ -23,7 +23,7 @@
                 <td class="text-end fw-medium {{ $r['balance'] < 0 ? 'text-success' : '' }}">{{ Money::biz($r['balance']) }}{{ $r['balance'] < 0 ? ' credit' : '' }}</td>
                 <td class="text-end"><a href="{{ route('ops.customers.statement', $r['customer']->id) }}" class="btn btn-sm btn-light">{{ __('Statement') }}</a></td></tr>
         @empty
-            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-users', 'title' => 'No customers found'])</td></tr>
+            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-users', 'title' => __('No customers found')])</td></tr>
         @endforelse
         </tbody></table></div>
 </div></div>

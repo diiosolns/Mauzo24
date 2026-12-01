@@ -34,7 +34,7 @@
         el.classList.add('empty'); el.classList.remove('ready');
         var e = el.querySelector('.m24d-empty');
         if (!e) { e = document.createElement('div'); e.className = 'm24d-empty'; el.appendChild(e); }
-        e.innerHTML = '<em class="icon ni ni-bar-chart"></em><div class="fw-medium">' + title + '</div><div class="small">Nothing recorded for the selected filters.</div>';
+        e.innerHTML = '<em class="icon ni ni-bar-chart"></em><div class="fw-medium">' + title + '</div><div class="small">' + @json(__('Nothing recorded for the selected filters.')) + '</div>';
     }
     function draw(key, canvasId, config) {
         var el = box(key); if (!el) return;
@@ -67,21 +67,21 @@
         var line = function (label, data, color, fill) { return { type: 'line', label: label, data: data, borderColor: color, backgroundColor: alpha(color, .12), fill: !!fill, tension: .35, pointRadius: t.labels.length > 40 ? 0 : 2, borderWidth: 2 }; };
         var bar = function (label, data, color) { return { type: 'bar', label: label, data: data, backgroundColor: alpha(color, .75), borderRadius: 4, maxBarThickness: 28 }; };
         if (trendView === 'sales_expenses' && t.expenses) {
-            ds = [bar('Revenue', t.revenue, c.primary), bar('Operating expenses', t.expenses, c.danger)];
-            note = 'Revenue (sales + other income) against operating expenses.';
+            ds = [bar(@json(__('Revenue')), t.revenue, c.primary), bar(@json(__('Operating expenses')), t.expenses, c.danger)];
+            note = @json(__('Revenue (sales + other income) against operating expenses.'));
         } else if (trendView === 'revenue_profit') {
-            ds = [bar('Revenue', t.revenue, c.primary), line('Gross profit', t.gross_profit, c.success)];
-            if (t.operating_profit) ds.push(line('Est. operating profit', t.operating_profit, c.purple));
-            note = 'Gross profit = revenue − cost of goods sold; operating profit also deducts expenses.';
+            ds = [bar(@json(__('Revenue')), t.revenue, c.primary), line(@json(__('Gross profit')), t.gross_profit, c.success)];
+            if (t.operating_profit) ds.push(line(@json(__('Est. operating profit')), t.operating_profit, c.purple));
+            note = @json(__('Gross profit = revenue − cost of goods sold; operating profit also deducts expenses.'));
         } else if (trendView === 'income_expenditure' && t.expenditure) {
-            ds = [line('Income (revenue)', t.revenue, c.success, true), line('Cash received', t.cash_received, c.info), line('Expenditure (purchases + expenses)', t.expenditure, c.danger, true)];
-            note = 'Expenditure includes stock purchases (cash spent), so it is not the same as cost for profit.';
+            ds = [line('Income (revenue)', t.revenue, c.success, true), line(@json(__('Cash received')), t.cash_received, c.info), line('Expenditure (purchases + expenses)', t.expenditure, c.danger, true)];
+            note = @json(__('Expenditure includes stock purchases (cash spent), so it is not the same as cost for profit.'));
         } else {
-            ds = [line('Revenue', t.revenue, c.primary, true), line('Cash received', t.cash_received, c.info)];
-            note = 'Revenue is what was sold; cash received is what was collected on those sales.';
+            ds = [line(@json(__('Revenue')), t.revenue, c.primary, true), line(@json(__('Cash received')), t.cash_received, c.info)];
+            note = @json(__('Revenue is what was sold; cash received is what was collected on those sales.'));
         }
         document.querySelector('[data-trend-note]').textContent = note;
-        if (!hasData.apply(null, ds.map(function (d) { return d.data; }))) { setEmpty('trend', 'No activity in this period'); return; }
+        if (!hasData.apply(null, ds.map(function (d) { return d.data; }))) { setEmpty('trend', @json(__('No activity in this period'))); return; }
         draw('trend', 'chTrend', { type: 'bar', data: { labels: t.labels, datasets: ds }, options: base(c) });
     }
 
@@ -99,38 +99,38 @@
         if (C.sales_by_category) {
             var cats = C.sales_by_category.slice(0, 6), rest = sum(C.sales_by_category.slice(6).map(function (r) { return r.revenue; }));
             var cl = cats.map(function (r) { return r.category; }), cv = cats.map(function (r) { return r.revenue; });
-            if (rest > 0) { cl.push('Other'); cv.push(rest); }
-            drawDoughnut('category', 'chCategory', cl, cv, 'No sales in this period');
+            if (rest > 0) { cl.push(@json(__('Other'))); cv.push(rest); }
+            drawDoughnut('category', 'chCategory', cl, cv, @json(__('No sales in this period')));
         }
         if (C.payment_methods) {
-            drawDoughnut('payments', 'chPayments', C.payment_methods.map(function (r) { return r.label; }), C.payment_methods.map(function (r) { return r.amount; }), 'No payments in this period');
+            drawDoughnut('payments', 'chPayments', C.payment_methods.map(function (r) { return r.label; }), C.payment_methods.map(function (r) { return r.amount; }), @json(__('No payments in this period')));
         }
         if (C.receivables_aging) {
             var al = Object.keys(C.receivables_aging), av = al.map(function (k) { return C.receivables_aging[k]; });
-            if (!hasData(av)) setEmpty('aging', 'Nothing outstanding');
-            else draw('aging', 'chAging', { type: 'bar', data: { labels: al, datasets: [{ label: 'Outstanding', data: av,
+            if (!hasData(av)) setEmpty('aging', @json(__('Nothing outstanding')));
+            else draw('aging', 'chAging', { type: 'bar', data: { labels: al, datasets: [{ label: @json(__('Outstanding')), data: av,
                 backgroundColor: [c.success, c.warning, '#f7a23b', c.danger, '#b0302a'].map(function (x) { return alpha(x, .8); }), borderRadius: 4 }] }, options: base(c, { legend: false }) });
         }
         if (C.top_products) {
-            if (!C.top_products.length) setEmpty('products', 'No product sales in this period');
+            if (!C.top_products.length) setEmpty('products', @json(__('No product sales in this period')));
             else draw('products', 'chProducts', { type: 'bar', data: { labels: C.top_products.map(function (p) { return p.name; }),
-                datasets: [{ label: 'Revenue', data: C.top_products.map(function (p) { return p.revenue; }), backgroundColor: alpha(c.primary, .8), borderRadius: 4, maxBarThickness: 18 },
-                           { label: 'Gross profit', data: C.top_products.map(function (p) { return p.gross_profit; }), backgroundColor: alpha(c.success, .8), borderRadius: 4, maxBarThickness: 18 }] },
+                datasets: [{ label: @json(__('Revenue')), data: C.top_products.map(function (p) { return p.revenue; }), backgroundColor: alpha(c.primary, .8), borderRadius: 4, maxBarThickness: 18 },
+                           { label: @json(__('Gross profit')), data: C.top_products.map(function (p) { return p.gross_profit; }), backgroundColor: alpha(c.success, .8), borderRadius: 4, maxBarThickness: 18 }] },
                 options: base(c, { horizontal: true }) });
         }
         if (C.inventory_movement) {
             var mv = C.inventory_movement;
-            if (!hasData(mv.in_qty, mv.out_qty)) setEmpty('movement', 'No stock movement in this period');
+            if (!hasData(mv.in_qty, mv.out_qty)) setEmpty('movement', @json(__('No stock movement in this period')));
             else draw('movement', 'chMovement', { type: 'bar', data: { labels: mv.labels, datasets: [
-                { label: 'Stock in (purchased)', data: mv.in_qty, backgroundColor: alpha(c.info, .8), borderRadius: 4, maxBarThickness: 22 },
-                { label: 'Stock out (sold)', data: mv.out_qty, backgroundColor: alpha(c.warning, .85), borderRadius: 4, maxBarThickness: 22 }] }, options: base(c, { units: true }) });
+                { label: @json(__('Stock in (purchased)')), data: mv.in_qty, backgroundColor: alpha(c.info, .8), borderRadius: 4, maxBarThickness: 22 },
+                { label: @json(__('Stock out (sold)')), data: mv.out_qty, backgroundColor: alpha(c.warning, .85), borderRadius: 4, maxBarThickness: 22 }] }, options: base(c, { units: true }) });
         }
         if (C.comparison) {
             var cmp = C.comparison;
             draw('comparison', 'chComparison', { type: 'bar', data: { labels: cmp.map(function (b) { return b.name; }), datasets: [
-                { label: 'Revenue', data: cmp.map(function (b) { return b.revenue; }), backgroundColor: alpha(c.primary, .8), borderRadius: 4, maxBarThickness: 26 },
-                { label: 'Gross profit', data: cmp.map(function (b) { return b.gross_profit; }), backgroundColor: alpha(c.success, .8), borderRadius: 4, maxBarThickness: 26 },
-                { label: 'Expenses', data: cmp.map(function (b) { return b.expenses; }), backgroundColor: alpha(c.danger, .75), borderRadius: 4, maxBarThickness: 26 }] }, options: base(c) });
+                { label: @json(__('Revenue')), data: cmp.map(function (b) { return b.revenue; }), backgroundColor: alpha(c.primary, .8), borderRadius: 4, maxBarThickness: 26 },
+                { label: @json(__('Gross profit')), data: cmp.map(function (b) { return b.gross_profit; }), backgroundColor: alpha(c.success, .8), borderRadius: 4, maxBarThickness: 26 },
+                { label: @json(__('Expenses')), data: cmp.map(function (b) { return b.expenses; }), backgroundColor: alpha(c.danger, .75), borderRadius: 4, maxBarThickness: 26 }] }, options: base(c) });
         }
     }
 
@@ -150,7 +150,7 @@
             fetch(trendUrl + (trendUrl.indexOf('?') >= 0 ? '&' : '?') + 'granularity=' + b.getAttribute('data-granularity'), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
                 .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
                 .then(function (json) { trend = json; drawTrend(); })
-                .catch(function () { el.classList.remove('loading'); setEmpty('trend', 'Could not load the chart. Please refresh the page.'); });
+                .catch(function () { el.classList.remove('loading'); setEmpty('trend', @json(__('Could not load the chart. Please refresh the page.'))); });
         });
     });
 
@@ -164,14 +164,14 @@
     var form = document.getElementById('m24dFilterForm');
     if (form) form.addEventListener('submit', function (e) {
         var f = document.getElementById('fFrom'), t = document.getElementById('fTo');
-        if (period.value === 'custom' && f.value && t.value && f.value > t.value) { e.preventDefault(); t.setCustomValidity('"To" must be on or after "From"'); t.reportValidity(); t.setCustomValidity(''); return; }
+        if (period.value === 'custom' && f.value && t.value && f.value > t.value) { e.preventDefault(); t.setCustomValidity(@json(__('"To" must be on or after "From"'))); t.reportValidity(); t.setCustomValidity(''); return; }
         Array.prototype.forEach.call(form.elements, function (el) { if (el.name && !el.value && el.tagName === 'SELECT' && el.name !== 'business') el.disabled = true; });
     });
     document.querySelectorAll('form[data-loading]').forEach(function (f) { f.addEventListener('submit', function () { document.getElementById('m24dLoading').classList.add('show'); }); });
     window.addEventListener('pageshow', function () { document.getElementById('m24dLoading').classList.remove('show'); });
     var cust = document.getElementById('fCustomer');
     if (cust && window.jQuery && jQuery.fn.select2) {
-        jQuery(cust).select2({ dropdownParent: jQuery('#m24dFilters'), width: '100%', allowClear: true, placeholder: 'All customers & suppliers', minimumInputLength: 0,
+        jQuery(cust).select2({ dropdownParent: jQuery('#m24dFilters'), width: '100%', allowClear: true, placeholder: @json(__('All customers & suppliers')), minimumInputLength: 0,
             ajax: { url: cust.getAttribute('data-search-url'), dataType: 'json', delay: 250, data: function (p) { return { q: p.term || '' }; }, processResults: function (d) { return d; } } });
     } else if (cust) {
         // Without select2: load the first matches once so the list is usable.
@@ -186,7 +186,7 @@
         var s = document.createElement('script');
         s.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js';
         s.onload = drawAll;
-        s.onerror = function () { document.querySelectorAll('[data-chart]').forEach(function (el) { setEmpty(el.getAttribute('data-chart'), 'Charts could not be loaded'); }); };
+        s.onerror = function () { document.querySelectorAll('[data-chart]').forEach(function (el) { setEmpty(el.getAttribute('data-chart'), @json(__('Charts could not be loaded'))); }); };
         document.head.appendChild(s);
     }
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();

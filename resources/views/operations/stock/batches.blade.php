@@ -13,7 +13,7 @@
             <td class="{{ $b->expiry_date && $b->expiry_date->isPast() ? 'text-danger fw-bold' : '' }}">{{ \App\Support\Prefs::date($b->expiry_date) ?? '—' }}</td>
             <td class="text-end">{{ Money::qty($b->qty_received) }}</td><td class="text-end">{{ Money::qty($b->qty_remaining) }}</td><td class="text-end">{{ Money::biz($b->unit_cost, 2) }}</td><td>{{ $b->location?->name }}</td></tr>
     @empty
-        <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-calendar', 'title' => 'No batches', 'text' => 'Turn on "Track batches & expiry dates" on a product, then receive it with a batch number.'])</td></tr>
+        <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-calendar', 'title' => __('No batches'), 'text' => __('Turn on "Track batches & expiry dates" on a product, then receive it with a batch number.')])</td></tr>
     @endforelse
     </tbody></table></div><div class="mt-3">{{ $rows->links() }}</div></div></div>
 @endsection

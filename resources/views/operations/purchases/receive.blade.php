@@ -1,5 +1,5 @@
 @extends('layouts.business')
-@section('title', $po ? 'Receive goods · '.$po->po_number : 'Receive goods')
+@section('title', $po ? __('Receive goods · :v1', ['v1' => $po->po_number]) : __('Receive goods'))
 @section('subtitle', __('Adds the stock and creates the supplier invoice. Leave a quantity at 0 for items not delivered.'))
 @section('content')
 <form method="POST" action="{{ route('ops.grn.store') }}" class="card"><div class="card-body">

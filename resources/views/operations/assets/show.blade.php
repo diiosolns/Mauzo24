@@ -50,7 +50,7 @@
             <div class="card mb-3"><div class="card-body"><h6 class="card-title">{{ __('Dispose (sell / scrap)') }}</h6>
                 <form method="POST" action="{{ route('ops.assets.dispose', $asset->id) }}" data-confirm="{{ __('Dispose of this asset? This cannot be undone.') }}">@csrf
                     <div class="row g-2 mb-2"><div class="col-6"><input name="proceeds" type="number" step="any" min="0" class="form-control" placeholder="{{ __('Proceeds') }}" required value="0" aria-label="{{ __('Proceeds') }}"></div><div class="col-6"><input name="date" type="date" class="form-control" value="{{ now()->toDateString() }}" aria-label="{{ __('Date') }}"></div></div>
-                    <div class="row g-0 mb-2">@include('operations.partials.account-select', ['label' => 'Proceeds into', 'wrapperClass' => 'col-12', 'accounts' => $accounts])</div>
+                    <div class="row g-0 mb-2">@include('operations.partials.account-select', ['label' => __('Proceeds into'), 'wrapperClass' => 'col-12', 'accounts' => $accounts])</div>
                     <div class="mb-2"><input name="reason" class="form-control" placeholder="{{ __('Reason') }}" required maxlength="500" aria-label="{{ __('Reason') }}"></div>
                     <button class="btn btn-outline-danger w-100">{{ __('Dispose') }}</button></form>
             </div></div>

@@ -50,6 +50,17 @@ class Role extends Model
         return $this->scope === self::BUSINESS && $this->key === self::OWNER_KEY;
     }
 
+    /** Name for screens: system role names are translated; names typed by a business are shown as typed. */
+    public function label(): string
+    {
+        return $this->is_system ? __((string) $this->name) : (string) $this->name;
+    }
+
+    public function descriptionLabel(): string
+    {
+        return $this->is_system ? __((string) $this->description) : (string) $this->description;
+    }
+
     public function isEditable(): bool
     {
         return ! $this->is_system;

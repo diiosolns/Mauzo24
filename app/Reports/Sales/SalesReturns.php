@@ -35,7 +35,7 @@ class SalesReturns extends BusinessReport
     {
         $q = $this->analytics()->saleHeaders($c->analytics())->where('h.category', 'Return')
             ->leftJoin('customer as c', fn ($j) => $j->on('c.id', '=', 'h.customerid')->where('c.businessid', '=', $c->businessid))
-            ->selectRaw("h.transdate AS date, h.transid AS credit_note, h.reference_transid AS original, COALESCE(c.name, 'Walk-in customer') AS customer,
+            ->selectRaw("h.transdate AS date, h.transid AS credit_note, h.reference_transid AS original, COALESCE(c.name, ".\Illuminate\Support\Facades\DB::connection()->getPdo()->quote(__('Walk-in customer')).") AS customer,
                 COALESCE(h.source, 'return') AS kind, h.remarks AS reason, -h.amounttotal AS amount, -COALESCE(h.tax, 0) AS tax, -h.amountpaid AS settled");
         match ($c->filter('type')) {
             'adjustment' => $q->where('h.source', 'adjustment'),

@@ -1,6 +1,6 @@
 @extends('platform.layouts.app')
 @php $creating = ! $business->exists; @endphp
-@section('title', $creating ? 'Register a business' : 'Edit '.$business->name)
+@section('title', $creating ? __('Register a business') : __('Edit :v1', ['v1' => $business->name]))
 @section('actions')
     <a href="{{ $creating ? route('platform.businesses.index') : route('platform.businesses.show', $business) }}" class="btn btn-light">{{ __('Cancel') }}</a>
 @endsection
@@ -16,7 +16,7 @@
                 <input id="name" name="name" class="form-control" required maxlength="200" value="{{ old('name', $business->name) }}"></div>
             <div class="col-md-6"><label class="form-label" for="type">{{ __('Business type *') }}</label>
                 <select id="type" name="type" class="form-select" required>
-                    @foreach ($types as $t)<option value="{{ $t->id }}" @selected((int) old('type', $business->type) === $t->id)>{{ $t->type }}</option>@endforeach
+                    @foreach ($types as $t)<option value="{{ $t->id }}" @selected((int) old('type', $business->type) === $t->id)>{{ __((string) $t->type) }}</option>@endforeach
                 </select>
                 @if ($types->isEmpty())<div class="small text-danger mt-1">{{ __('Add a business type under Categories') }} &amp; {{ __('types first.') }}</div>@endif
             </div>

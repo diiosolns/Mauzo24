@@ -16,8 +16,8 @@
             @php $p = $prefs[$key] ?? null; @endphp
             <tr>
                 <td>{{ $def['label'] }}</td>
-                <td class="text-center"><input type="hidden" name="prefs[{{ $key }}][database]" value="0"><input class="form-check-input" type="checkbox" name="prefs[{{ $key }}][database]" value="1" @checked(!$p || $p->via_database) aria-label="{{ $def['label'] }} in-app"></td>
-                <td class="text-center"><input type="hidden" name="prefs[{{ $key }}][mail]" value="0"><input class="form-check-input" type="checkbox" name="prefs[{{ $key }}][mail]" value="1" @checked(!$p || $p->via_mail) @disabled(!$hasEmail) aria-label="{{ $def['label'] }} e-mail"></td>
+                <td class="text-center"><input type="hidden" name="prefs[{{ $key }}][database]" value="0"><input class="form-check-input" type="checkbox" name="prefs[{{ $key }}][database]" value="1" @checked(!$p || $p->via_database) aria-label="{{ __(':v1 in-app', ['v1' => $def['label']]) }}"></td>
+                <td class="text-center"><input type="hidden" name="prefs[{{ $key }}][mail]" value="0"><input class="form-check-input" type="checkbox" name="prefs[{{ $key }}][mail]" value="1" @checked(!$p || $p->via_mail) @disabled(!$hasEmail) aria-label="{{ __(':v1 e-mail', ['v1' => $def['label']]) }}"></td>
             </tr>
         @endforeach
         </tbody>

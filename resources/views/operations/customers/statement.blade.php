@@ -1,6 +1,6 @@
 @extends($print ? 'operations.partials.print-layout' : 'layouts.business')
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); @endphp
-@section('title', 'Statement · '.$customer->name)
+@section('title', __('Statement · :v1', ['v1' => $customer->name]))
 @section('subtitle', \App\Support\Prefs::date($from).' – '.\App\Support\Prefs::date($to))
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
@@ -54,7 +54,7 @@
                     <div class="row g-2 mt-2">
                         <div class="col-6"><input name="amount" type="number" step="any" min="0" class="form-control" placeholder="{{ __('Amount') }}" required aria-label="{{ __('Amount') }}" value="{{ round($open->sum(fn ($i) => (float) $i->amounttotal - (float) $i->amountpaid), 2) }}"></div>
                         <div class="col-6"><select name="method" class="form-select" aria-label="{{ __('Method') }}">@foreach ($methods as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-                        @include('operations.partials.account-select', ['label' => 'Into account', 'wrapperClass' => 'col-12'])
+                        @include('operations.partials.account-select', ['label' => __('Into account'), 'wrapperClass' => 'col-12'])
                         <div class="col-12"><input name="reference" class="form-control form-control-sm" placeholder="{{ __('Reference (optional)') }}" maxlength="100"></div>
                     </div>
                     <button class="btn btn-primary w-100 mt-3">{{ __('Record payment') }}</button>

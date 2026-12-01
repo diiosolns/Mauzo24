@@ -47,7 +47,7 @@ class PaymentCollections extends BusinessReport
             ->where('tp.businessid', $c->businessid)->where('tp.direction', 'in')->where('tp.status', 'active')->where('tp.method', '!=', 'credit_note')
             ->whereIn('h.type', \App\Support\Legacy\TransactionTypes::SALE_ALIASES)
             ->whereBetween('tp.paid_at', [$c->from, $c->to])
-            ->selectRaw("tp.paid_at AS date, tp.receipt_no AS receipt, COALESCE(c.name, 'Walk-in customer') AS customer, COALESCE(doc.number, tp.transid) AS sale,
+            ->selectRaw("tp.paid_at AS date, tp.receipt_no AS receipt, COALESCE(c.name, ".\Illuminate\Support\Facades\DB::connection()->getPdo()->quote(__('Walk-in customer')).") AS customer, COALESCE(doc.number, tp.transid) AS sale,
                 tp.method, a.accname AS account, tp.reference, tp.amount, u.name AS received_by");
         if ($m = $c->filter('method')) {
             $q->where('tp.method', $m);

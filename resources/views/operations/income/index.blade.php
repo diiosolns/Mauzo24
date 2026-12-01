@@ -18,8 +18,8 @@
             <tbody>@forelse ($entries as $e)
                 <tr><td>{{ $e->income_number }}</td><td>{{ \App\Support\Prefs::date($e->received_date) }}</td><td>{{ $e->description }}<div class="small text-soft">{{ $e->reference }}</div></td><td>{{ $e->category?->keyword ?? '—' }}</td>
                     <td class="small">{{ $e->account?->accname ?? '—' }}</td><td class="text-end">{{ Money::biz($e->amount) }}</td><td>@include('operations.partials.status', ['status' => $e->status])</td>
-                    <td>@if ($e->status === 'active') @can('income.reverse')<form method="POST" action="{{ route('ops.income.reverse', $e->id) }}" data-confirm="Reverse {{ $e->income_number }}?" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</td></tr>
-            @empty<tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-coins', 'title' => 'No other income in this period'])</td></tr>@endforelse</tbody>
+                    <td>@if ($e->status === 'active') @can('income.reverse')<form method="POST" action="{{ route('ops.income.reverse', $e->id) }}" data-confirm="{{ __('Reverse :v1?', ['v1' => $e->income_number]) }}" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</td></tr>
+            @empty<tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-coins', 'title' => __('No other income in this period')])</td></tr>@endforelse</tbody>
         </table></div><div class="mt-3">{{ $entries->links() }}</div></div></div>
     </div>
     @can('income.create')
@@ -30,7 +30,7 @@
                 <div class="row g-2 mb-2"><div class="col-6"><input name="amount" type="number" step="any" min="0" class="form-control" placeholder="{{ __('Amount') }}" required aria-label="{{ __('Amount') }}"></div><div class="col-6"><input name="received_date" type="date" class="form-control" value="{{ now()->toDateString() }}" aria-label="{{ __('Date') }}"></div></div>
                 <div class="mb-2"><select name="category_id" class="form-select" aria-label="{{ __('Category') }}"><option value="">{{ __('Category') }}</option>@foreach ($categories as $c)<option value="{{ $c->id }}">{{ $c->keyword }}</option>@endforeach</select></div>
                 <div class="mb-2"><select name="customer_id" class="form-select" aria-label="{{ __('Received from') }}"><option value="">{{ __('Received from (optional)') }}</option>@foreach ($customers as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
-                <div class="row g-0 mb-2">@include('operations.partials.account-select', ['label' => 'Received into', 'wrapperClass' => 'col-12', 'accounts' => $accounts])</div>
+                <div class="row g-0 mb-2">@include('operations.partials.account-select', ['label' => __('Received into'), 'wrapperClass' => 'col-12', 'accounts' => $accounts])</div>
                 <div class="mb-3"><input name="reference" class="form-control form-control-sm" placeholder="{{ __('Reference (optional)') }}" maxlength="100" aria-label="{{ __('Reference') }}"></div>
                 <button class="btn btn-primary w-100">{{ __('Save') }}</button>
             </form></div></div>

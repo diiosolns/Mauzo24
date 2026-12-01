@@ -31,7 +31,7 @@
                         <div class="small text-soft mt-1">{{ $audiences[$a->audience] ?? $a->audience }} · {{ $a->recipients_count }} {{ __('recipient(s) ·') }} {{ \App\Support\Prefs::datetime($a->sent_at) }} · {{ $a->author?->name }}</div>
                     </li>
                 @empty
-                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-bell', 'title' => 'No announcements sent yet'])</li>
+                    <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-bell', 'title' => __('No announcements sent yet')])</li>
                 @endforelse
             </ul>
             <div class="card-body">{{ $announcements->links() }}</div>

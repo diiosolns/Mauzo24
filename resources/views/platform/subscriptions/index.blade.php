@@ -22,7 +22,7 @@
         </form>
     </div>
     @if ($subscriptions->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => 'No subscriptions match', 'text' => 'Assign plans from a business page.'])
+        @include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => __('No subscriptions match'), 'text' => __('Assign plans from a business page.')])
     @else
     <div class="table-responsive"><table class="table table-hover mb-0">
         <thead class="table-light"><tr><th>{{ __('Business') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Status') }}</th><th>{{ __('Started') }}</th><th>{{ __('Ends') }}</th><th>{{ __('Amount') }}</th><th></th></tr></thead>

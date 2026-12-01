@@ -32,7 +32,7 @@
         </form>
     </div>
     @if ($invoices->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No invoices found'])
+        @include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => __('No invoices found')])
     @else
     <div class="table-responsive"><table class="table table-hover mb-0">
         <thead class="table-light"><tr><th>{{ __('Invoice') }}</th><th>{{ __('Business') }}</th><th>{{ __('Type') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Paid') }}</th><th>{{ __('Status') }}</th><th>{{ __('Due') }}</th><th></th></tr></thead>

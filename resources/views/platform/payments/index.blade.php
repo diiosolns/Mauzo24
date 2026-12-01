@@ -10,8 +10,8 @@
 
 @section('content')
 <div class="row g-gs mb-3">
-    <div class="col-sm-6">@include('platform.partials.kpi', ['label' => 'Awaiting verification', 'value' => $pending, 'icon' => 'ni-clock', 'tone' => 'warning', 'href' => route('platform.payments.index', ['status' => 'pending'])])</div>
-    <div class="col-sm-6">@include('platform.partials.kpi', ['label' => 'Verified but not matched to an invoice', 'value' => $unallocated, 'icon' => 'ni-link-alt', 'tone' => 'info', 'href' => route('platform.payments.index', ['unallocated' => 1])])</div>
+    <div class="col-sm-6">@include('platform.partials.kpi', ['label' => __('Awaiting verification'), 'value' => $pending, 'icon' => 'ni-clock', 'tone' => 'warning', 'href' => route('platform.payments.index', ['status' => 'pending'])])</div>
+    <div class="col-sm-6">@include('platform.partials.kpi', ['label' => __('Verified but not matched to an invoice'), 'value' => $unallocated, 'icon' => 'ni-link-alt', 'tone' => 'info', 'href' => route('platform.payments.index', ['unallocated' => 1])])</div>
 </div>
 <div class="card">
     <div class="card-body border-bottom">
@@ -27,7 +27,7 @@
         </form>
     </div>
     @if ($payments->isEmpty())
-        @include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => 'No payments found'])
+        @include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => __('No payments found')])
     @else
     <div class="table-responsive"><table class="table table-hover mb-0">
         <thead class="table-light"><tr><th>{{ __('Reference') }}</th><th>{{ __('Business') }}</th><th>{{ __('Method') }}</th><th>{{ __('Provider ref') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th>{{ __('Invoice') }}</th><th>{{ __('Paid') }}</th><th></th></tr></thead>

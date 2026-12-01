@@ -1,7 +1,7 @@
 @extends('layouts.business')
 @php use App\Support\Money; @endphp
-@section('title', 'Goods received '.$grn->grn_number)
-@section('subtitle', $grn->supplier?->name.' · '.\App\Support\Prefs::date($grn->received_date).($grn->order ? ' · order '.$grn->order->po_number : ''))
+@section('title', __('Goods received :v1', ['v1' => $grn->grn_number]))
+@section('subtitle', $grn->supplier?->name.' · '.\App\Support\Prefs::date($grn->received_date).($grn->order ? ' · '.__('order :v1', ['v1' => $grn->order->po_number]) : ''))
 @section('actions')@if ($grn->transid)<a href="{{ route('ops.bills.show', $grn->transid) }}" class="btn btn-sm btn-primary">{{ __('Supplier invoice #') }}{{ $grn->transid }}</a>@endif @endsection
 @section('content')
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm mb-0">

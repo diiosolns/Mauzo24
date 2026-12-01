@@ -3,7 +3,7 @@
 @section('subtitle', __('What every quotation, invoice, receipt and statement shows. Issued documents keep what they were issued with.'))
 @section('actions')<a href="{{ route('documents.index') }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>{{ __('Documents') }}</span></a>@endsection
 @section('content')
-@php $labels = config('documents.labels.en'); @endphp
+@php $labels = \App\Support\DocLabels::all(); @endphp
 <div class="row g-gs">
     <div class="col-xl-8">
         <form method="POST" action="{{ route('documents.settings.update') }}">@csrf @method('PUT')
@@ -59,10 +59,10 @@
                 <tbody>
                 @foreach ($sequences as $type => $seq)
                     <tr><td>{{ $labels[$type] }}</td>
-                        <td><input name="seq[{{ $type }}][prefix]" maxlength="30" class="form-control form-control-sm" value="{{ old('seq.'.$type.'.prefix', $seq->prefix) }}" aria-label="{{ $labels[$type] }} prefix" required></td>
-                        <td><input type="number" min="1" max="10" name="seq[{{ $type }}][padding]" class="form-control form-control-sm" value="{{ old('seq.'.$type.'.padding', $seq->padding) }}" aria-label="{{ $labels[$type] }} digits" required></td>
-                        <td><input type="number" min="1" name="seq[{{ $type }}][next_number]" class="form-control form-control-sm" value="{{ old('seq.'.$type.'.next_number', $seq->reset_yearly && $seq->current_year !== (int) now()->format('Y') ? 1 : $seq->next_number) }}" aria-label="{{ $labels[$type] }} next number" required></td>
-                        <td><input type="hidden" name="seq[{{ $type }}][reset_yearly]" value="0"><input type="checkbox" class="form-check-input" name="seq[{{ $type }}][reset_yearly]" value="1" @checked($seq->reset_yearly) aria-label="{{ $labels[$type] }} restart yearly"></td>
+                        <td><input name="seq[{{ $type }}][prefix]" maxlength="30" class="form-control form-control-sm" value="{{ old('seq.'.$type.'.prefix', $seq->prefix) }}" aria-label="{{ __(':v1 prefix', ['v1' => $labels[$type]]) }}" required></td>
+                        <td><input type="number" min="1" max="10" name="seq[{{ $type }}][padding]" class="form-control form-control-sm" value="{{ old('seq.'.$type.'.padding', $seq->padding) }}" aria-label="{{ __(':v1 digits', ['v1' => $labels[$type]]) }}" required></td>
+                        <td><input type="number" min="1" name="seq[{{ $type }}][next_number]" class="form-control form-control-sm" value="{{ old('seq.'.$type.'.next_number', $seq->reset_yearly && $seq->current_year !== (int) now()->format('Y') ? 1 : $seq->next_number) }}" aria-label="{{ __(':v1 next number', ['v1' => $labels[$type]]) }}" required></td>
+                        <td><input type="hidden" name="seq[{{ $type }}][reset_yearly]" value="0"><input type="checkbox" class="form-check-input" name="seq[{{ $type }}][reset_yearly]" value="1" @checked($seq->reset_yearly) aria-label="{{ __(':v1 restart yearly', ['v1' => $labels[$type]]) }}"></td>
                         <td class="text-nowrap small"><code>{{ $seq->preview() }}</code></td></tr>
                 @endforeach
                 </tbody>
@@ -111,7 +111,7 @@
                 <button class="btn btn-sm btn-primary">{{ __('Upload') }}</button>
             </form>
             <div class="form-note">{{ __('PNG or JPG, up to 1 MB.') }}{{ $kind === 'signature' ? ' A scan on a white or transparent background.' : '' }}</div>
-            @if ($img)<form method="POST" action="{{ route('documents.settings.image.remove', $kind) }}" class="mt-2" data-confirm="Remove the {{ strtolower($title) }} from new documents?">@csrf @method('DELETE')<button class="btn btn-sm btn-light text-danger">{{ __('Remove') }}</button></form>@endif
+            @if ($img)<form method="POST" action="{{ route('documents.settings.image.remove', $kind) }}" class="mt-2" data-confirm="{{ __('Remove the :v1 from new documents?', ['v1' => strtolower($title)]) }}">@csrf @method('DELETE')<button class="btn btn-sm btn-light text-danger">{{ __('Remove') }}</button></form>@endif
         </div></div>
         @endforeach
         <div class="card card-bordered"><div class="card-body">
