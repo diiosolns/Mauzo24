@@ -166,8 +166,8 @@ final class AnalyticsFilter
     public function label(): string
     {
         return $this->period === 'custom'
-            ? $this->from->format('d M Y').' – '.$this->to->format('d M Y')
-            : config('analytics.periods')[$this->period];
+            ? \App\Support\Prefs::date($this->from).' – '.\App\Support\Prefs::date($this->to)
+            : __(config('analytics.periods')[$this->period]);
     }
 
     /** Query-string representation (for links, the JSON endpoint and the API). */

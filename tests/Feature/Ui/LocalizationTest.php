@@ -22,7 +22,7 @@ function m24TranslationKeys(): array
             if (! str_ends_with($file->getFilename(), '.php')) {
                 continue;
             }
-            preg_match_all("/__\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", $file->getContents(), $m);
+            preg_match_all("/(?:__|trans_choice)\\(\\s*'((?:[^'\\\\]|\\\\.)*)'/", $file->getContents(), $m);
             foreach ($m[1] as $k) {
                 $keys[] = str_replace(["\\'", '\\\\'], ["'", '\\'], $k);
             }
@@ -51,6 +51,28 @@ test('lang/sw.json is valid and keeps every placeholder of its English key', fun
 test('every translatable string in the code has a Swahili entry (no hardcoded English left behind)', function () {
     $sw = json_decode(file_get_contents(lang_path('sw.json')), true);
     $missing = array_values(array_filter(m24TranslationKeys(), fn ($k) => ! array_key_exists($k, $sw)));
+    expect($missing)->toBe([]);
+});
+
+test('every label list translated at runtime has a Swahili entry', function () {
+    $sw = json_decode(file_get_contents(lang_path('sw.json')), true);
+    $missing = [];
+    foreach (['operations.payment_methods', 'operations.account_kinds', 'operations.stock_movement_types', 'operations.recurring_frequencies',
+        'reports.exports.formats', 'reports.schedules.frequencies', 'reports.schedules.periods', 'preferences.themes', 'platform.payment_methods',
+        'analytics.payment_methods', 'analytics.periods', 'analytics.transaction_types', 'analytics.payment_statuses'] as $key) {
+        foreach ((array) config($key) as $v) {
+            if (is_string($v) && ! isset($sw[$v])) {
+                $missing[] = "$key: $v";
+            }
+        }
+    }
+    foreach (['documents.statuses', 'reports.groups', 'platform.features'] as $key) {
+        foreach ((array) config($key) as $v) {
+            if (is_array($v) && isset($v['label']) && ! isset($sw[$v['label']])) {
+                $missing[] = "$key: {$v['label']}";
+            }
+        }
+    }
     expect($missing)->toBe([]);
 });
 

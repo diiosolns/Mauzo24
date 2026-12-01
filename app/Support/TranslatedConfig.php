@@ -14,7 +14,7 @@ final class TranslatedConfig
     private const LISTS = [
         'operations.payment_methods', 'operations.account_kinds', 'operations.stock_movement_types', 'operations.recurring_frequencies',
         'reports.exports.formats', 'reports.schedules.frequencies', 'reports.schedules.periods', 'preferences.themes',
-        'platform.payment_methods',
+        'platform.payment_methods', 'analytics.payment_methods', 'analytics.periods', 'analytics.transaction_types', 'analytics.payment_statuses',
     ];
 
     /** Config keys whose values are [key => ['label' => …]] lists. */
