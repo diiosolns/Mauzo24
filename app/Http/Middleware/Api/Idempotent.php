@@ -20,7 +20,8 @@ use Symfony\Component\HttpFoundation\Response;
  *    (header Idempotent-Replayed: true) — nothing is recorded twice.
  *  - The same key with a different request body, user or endpoint → 409 idempotency_key_reused.
  *  - A retry while the first request is still running → 409 idempotency_in_progress (Retry-After).
- *  - Server errors (5xx) and 401/403/409/429 answers are not stored, so the client can retry.
+ *  - Only successful (2xx) responses are stored. Refusals (validation, insufficient stock or balance,
+ *    permissions, 5xx …) wrote nothing, so the same key can be retried — e.g. after the stock arrives.
  *
  * The key is also passed to the domain layer (App\Services\Operations\Idempotency) by the
  * controllers, so two parallel requests can never both post.
@@ -79,7 +80,7 @@ class Idempotent
         }
 
         $status = $response->getStatusCode();
-        if ($status >= 500 || in_array($status, [401, 403, 409, 429], true) || ! $response instanceof JsonResponse) {
+        if ($status < 200 || $status >= 300 || ! $response instanceof JsonResponse) {
             DB::table('api_idempotency_records')->where('id', $id)->delete();
         } else {
             DB::table('api_idempotency_records')->where('id', $id)->update([

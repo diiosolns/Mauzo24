@@ -8,6 +8,9 @@ class DocumentResource extends ApiResource
 {
     public function toArray($request): array
     {
+        // Invoices / receipts: paid and balance come from the posted sale (payments, returns, credit notes), as on screen.
+        $state = app(\App\Services\Documents\DocumentService::class)->paymentState($this->resource);
+
         return [
             'id' => $this->id,
             'doc_type' => $this->doc_type,
@@ -25,8 +28,9 @@ class DocumentResource extends ApiResource
             'discount_total' => self::num($this->discount_total),
             'tax_total' => self::num($this->tax_total),
             'total' => self::num($this->total),
-            'amount_paid' => self::num($this->amount_paid),
-            'balance' => round(max(0, (float) $this->total - (float) $this->amount_paid), 2),
+            'amount_paid' => $state ? $state['paid'] : self::num($this->amount_paid),
+            'balance' => $state ? $state['balance'] : round(max(0, (float) $this->total - (float) $this->amount_paid), 2),
+            'payment_state' => $state['state'] ?? null,
             'reference' => $this->reference,
             'notes' => $this->notes,
             'transid' => $this->transid,

@@ -39,6 +39,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions) {
         // The /api/v1 interface always answers in JSON (401/403/404/422), never with login redirects or HTML.
         $exceptions->shouldRenderJsonWhen(fn (\Illuminate\Http\Request $request) => $request->is('api/*') || $request->expectsJson());
+        // Phase 9: refusals by business rules (insufficient stock, wrong state …) are answers, not errors.
+        $exceptions->dontReport(\App\Http\Controllers\Api\V1\ApiDomainException::class);
         // Phase 9: one error envelope {message, code, errors?} for the API, never a stack trace.
         $exceptions->render(fn (\Throwable $e, \Illuminate\Http\Request $request) => $request->is('api/*') ? \App\Support\Api\ApiExceptionRenderer::render($e, $request) : null);
     })->create();

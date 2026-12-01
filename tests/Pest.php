@@ -171,3 +171,31 @@ function authorizer(): \App\Services\Rbac\BusinessAuthorizer
 
     return $a;
 }
+
+/*
+|--------------------------------------------------------------------------
+| Phase 9 (REST API) fixtures
+|--------------------------------------------------------------------------
+*/
+
+/** Sign in through the API and return the plain-text Bearer token. */
+function apiToken(User $user, string $deviceId = 'test-device-0001', string $password = 'api-test-pass'): string
+{
+    $user->forceFill(['password' => bcrypt($password)])->save();
+    $res = test()->postJson('/api/v1/auth/login', ['phone' => $user->phone, 'password' => $password, 'device_id' => $deviceId, 'device_name' => 'Test phone', 'platform' => 'android']);
+    $res->assertCreated();
+    auth()->forgetGuards();
+
+    return $res->json('data.token');
+}
+
+/** @return array<string, string> */
+function bearer(string $token, array $extra = []): array
+{
+    return ['Authorization' => 'Bearer '.$token, 'Accept' => 'application/json'] + $extra;
+}
+
+function idem(string $token, ?string $key = null, array $extra = []): array
+{
+    return bearer($token, ['Idempotency-Key' => $key ?? (string) \Illuminate\Support\Str::uuid()] + $extra);
+}

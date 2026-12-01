@@ -19,6 +19,8 @@ Artisan::command('inspire', function () {
 // worker every minute that exits when the queue is empty).
 \Illuminate\Support\Facades\Schedule::command('mauzo:run-report-schedules')->everyFiveMinutes()->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('mauzo:prune-report-exports')->dailyAt('02:10')->withoutOverlapping();
+// Phase 9: expired / idle API tokens, old idempotency records and sync tombstones.
+\Illuminate\Support\Facades\Schedule::command('mauzo:api-prune')->dailyAt('02:25')->withoutOverlapping();
 if (config('queue.default') === 'database') {
     \Illuminate\Support\Facades\Schedule::command('queue:work database --queue='.config('reports.exports.queue', 'reports').',default --stop-when-empty --max-time=55 --tries=1')
         ->everyMinute()->withoutOverlapping(5);

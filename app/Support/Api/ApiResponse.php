@@ -18,9 +18,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 final class ApiResponse
 {
-    public static function item(JsonResource|array|null $data, int $status = 200, array $meta = []): JsonResponse
+    public static function item(mixed $data, int $status = 200, array $meta = []): JsonResponse
     {
-        $payload = ['data' => $data instanceof JsonResource ? $data->resolve(request()) : $data];
+        $payload = ['data' => match (true) {
+            $data instanceof JsonResource => $data->resolve(request()),
+            $data instanceof \Illuminate\Contracts\Support\Arrayable => $data->toArray(),
+            default => $data,
+        }];
         if ($meta !== []) {
             $payload['meta'] = $meta;
         }
