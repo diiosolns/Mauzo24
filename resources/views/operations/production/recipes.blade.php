@@ -20,8 +20,8 @@
     @can('production.manage')
     <div class="col-lg-4"><div class="card"><div class="card-body"><h6 class="card-title">{{ __('Add or update a material') }}</h6>
         <form method="POST" action="{{ route('ops.production.recipes.save') }}">@csrf
-            <div class="mb-2"><label class="form-label small" for="rp">{{ __('Product') }}</label><select id="rp" name="product_id" class="form-select" required>@foreach ($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
-            <div class="mb-2"><label class="form-label small" for="rm">{{ __('Material') }}</label><select id="rm" name="material_id" class="form-select" required>@foreach ($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
+            <div class="mb-2"><label class="form-label small" for="rp">{{ __('Product') }}</label><select id="rp" name="product_id" class="form-select" required data-searchable>@foreach ($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
+            <div class="mb-2"><label class="form-label small" for="rm">{{ __('Material') }}</label><select id="rm" name="material_id" class="form-select" required data-searchable>@foreach ($products as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></div>
             <div class="row g-2 mb-3"><div class="col-6"><label class="form-label small" for="mq">{{ __('Material qty') }}</label><input id="mq" name="material_qty" type="number" step="any" min="0" class="form-control" required></div>
                 <div class="col-6"><label class="form-label small" for="oq">{{ __('makes (units)') }}</label><input id="oq" name="output_qty" type="number" step="any" min="0" class="form-control" required value="1"></div></div>
             <button class="btn btn-primary w-100">{{ __('Save') }}</button>

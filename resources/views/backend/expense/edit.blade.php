@@ -152,7 +152,7 @@
                                                                     </div>
                                                                     <div class="media-text">
                                                                         <a href="{{ route('expense.index') }}" class="title">{{ $cat->keyword }}</a>
-                                                                        <span class="text smaller">{{ $cat->cat }}</span>
+                                                                        <span class="text smaller">{{ __((string) $cat->cat) }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>

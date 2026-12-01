@@ -5,7 +5,7 @@
     @csrf
     <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
     <div class="row g-3 mb-3">
-        <div class="col-md-4"><label class="form-label" for="supplier_id">{{ __('Supplier') }}</label><select id="supplier_id" name="supplier_id" class="form-select" required>
+        <div class="col-md-4"><label class="form-label" for="supplier_id">{{ __('Supplier') }}</label><select id="supplier_id" name="supplier_id" class="form-select" required data-searchable>
             <option value="">{{ __('Choose supplier') }}</option>@foreach ($suppliers as $s)<option value="{{ $s->id }}" @selected((string) old('supplier_id', $selectedSupplier) === (string) $s->id)>{{ $s->name }}</option>@endforeach</select>
             @if ($suppliers->isEmpty())<div class="form-note">{{ __('Add a supplier first under Customers') }} &amp; {{ __('suppliers.') }}</div>@endif</div>
         <div class="col-md-3"><label class="form-label" for="order_date">{{ __('Order date') }}</label><input id="order_date" type="date" name="order_date" value="{{ old('order_date', now()->toDateString()) }}" class="form-control"></div>

@@ -87,7 +87,7 @@
                                                                 <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="service">
                                                             </div>
                                                             <div class="media-text">
-                                                                <a href="{{ route('expense.show', $expense->id) }}" class="title">{{ $expense->expensename }}</a>
+                                                                <a href="{{ route('expense.show', $expense->id) }}" class="title">{{ __((string) $expense->expensename) }}</a>
                                                                 <span class="small text">{{ $expense->orderno }}</span>
                                                                 @if (($expense->approval ?? 'Accepted') !== 'Accepted')<span class="badge text-bg-warning-soft">{{ __((string) $expense->approval) }}</span>@endif
                                                             </div>

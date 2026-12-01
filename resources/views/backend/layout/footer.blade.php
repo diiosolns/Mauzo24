@@ -34,9 +34,9 @@
 
 
 <!-- jQuery -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="{{ asset('backend/vendor/jquery/jquery.min.js') }}"></script>
 <!-- Select2 JS -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+<script src="{{ asset('backend/vendor/select2/select2.min.js') }}"></script>
 
 <!-- JavaScript -->
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>

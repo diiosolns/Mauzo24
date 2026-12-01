@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
     @include('partials.theme-head')
     <!-- Select2 CSS -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <link href="{{ asset('backend/vendor/select2/select2.min.css') }}" rel="stylesheet" />
     <style>
         .full-width-table {
             width: 100% !important;

@@ -53,7 +53,7 @@ class ProfitAndLoss extends BusinessReport
             $cur = $this->figures($f);
             $prev = $this->figures($f->previous());
             $rev = $cur['total_revenue'];
-            $line = fn (string $label, float $a, ?float $p, string $style = 'item') => ['line' => __($label), 'amount' => round($a, 2), 'share' => $this->pct($a, $rev),
+            $line = fn (string $label, float $a, ?float $p, string $style = 'item') => ['_key' => $label, 'line' => __($label), 'amount' => round($a, 2), 'share' => $this->pct($a, $rev),
                 'previous' => $p === null ? null : round($p, 2), 'change' => $p !== null && abs($p) > 0.009 ? round(($a - $p) / abs($p) * 100, 1) : null, '_style' => $style];
             $rows = [
                 ['line' => __('Revenue'), 'amount' => null, 'share' => null, 'previous' => null, 'change' => null, '_style' => 'heading'],
@@ -81,7 +81,7 @@ class ProfitAndLoss extends BusinessReport
 
     public function summary(ReportContext $c): array
     {
-        $rows = collect($this->rows($c))->keyBy('line');
+        $rows = collect($this->rows($c))->keyBy('_key');
         $rev = (float) $rows['Total revenue']['amount'];
 
         return [
@@ -94,7 +94,7 @@ class ProfitAndLoss extends BusinessReport
 
     public function chart(ReportContext $c): ?array
     {
-        $r = collect($this->rows($c))->keyBy('line');
+        $r = collect($this->rows($c))->keyBy('_key');
 
         return ['type' => 'bar', 'labels' => [__('Revenue'), __('Cost of sales'), __('Gross profit'), __('Expenses'), __('Operating profit')], 'datasets' => [
             ['label' => 'This period', 'data' => [$r['Total revenue']['amount'], $r['Cost of goods sold']['amount'] + $r['Cost of services']['amount'], $r['Gross profit']['amount'],

@@ -36,6 +36,7 @@
     <title>@yield('title', 'Platform') · {{ $brand->get('branding.platform_name') }} {{ __('Platform') }}</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
+    <link href="{{ asset('backend/vendor/select2/select2.min.css') }}" rel="stylesheet">
     @include('partials.theme-head')
     <style>
         :root { --m24-primary: {{ preg_match('/^#[0-9a-fA-F]{6}$/', $brand->get('branding.primary_color')) ? $brand->get('branding.primary_color') : '#5f38f9' }}; }
@@ -181,6 +182,8 @@
 
 @include('platform.partials.confirm-modal')
 
+<script src="{{ asset('backend/vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ asset('backend/vendor/select2/select2.min.js') }}"></script>
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>
 @include('partials.theme-script')
 @include('partials.ui-kit')

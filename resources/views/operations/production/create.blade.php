@@ -3,7 +3,7 @@
 @section('title', __('New production run'))
 @section('content')
 <form method="GET" class="card mb-3"><div class="card-body d-flex gap-2 align-items-end flex-wrap">
-    <div><label class="form-label" for="product">{{ __('Product to make') }}</label><select id="product" name="product" class="form-select" onchange="this.form.submit()"><option value="">{{ __('Choose product') }}</option>@foreach ($products as $p)<option value="{{ $p->id }}" @selected((string) $productId === (string) $p->id)>{{ $p->name }}</option>@endforeach</select></div>
+    <div><label class="form-label" for="product">{{ __('Product to make') }}</label><select id="product" name="product" class="form-select" onchange="this.form.submit()" data-searchable><option value="">{{ __('Choose product') }}</option>@foreach ($products as $p)<option value="{{ $p->id }}" @selected((string) $productId === (string) $p->id)>{{ $p->name }}</option>@endforeach</select></div>
     <noscript><button class="btn btn-light">{{ __('Load recipe') }}</button></noscript>
 </div></form>
 @if ($productId)

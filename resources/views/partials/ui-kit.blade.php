@@ -2,7 +2,7 @@
   Phase 8 — shared interface behaviour for every signed-in layout (legacy backend, business and platform).
     • toasts for flash messages (skipped when the page already shows the same alert)
     • loading state on submitted forms (button disabled + spinner; restored on back navigation)
-    • searchable selects: <select data-searchable> or any single select with more than 15 options (Select2, theme aware)
+    • searchable selects: <select data-searchable> (Select2, theme aware; native change events still fire)
     • global search dropdown (#m24GlobalSearch), "/" focuses it; ↑/↓/Enter/Escape keyboard support
   Opt out per form with data-no-loading, per select with data-no-search.
 --}}
@@ -119,8 +119,10 @@ window.M24 = window.M24 || {};
         $(root || document).find('select').each(function () {
             var s = this;
             if (s.multiple || s.hasAttribute('data-no-search') || $(s).hasClass('select2-hidden-accessible') || $(s).hasClass('js-select2')) return;
-            if (!s.hasAttribute('data-searchable') && s.options.length <= 15) return;
+            if (!s.hasAttribute('data-searchable')) return;   // opt-in: legacy pages bind native change events
             var modal = $(s).closest('.modal');
+            // Select2 triggers jQuery events only: re-dispatch a native change for addEventListener code.
+            $(s).on('select2:select select2:unselect select2:clear', function () { s.dispatchEvent(new Event('change', { bubbles: true })); });
             $(s).select2({ width: '100%', dropdownParent: modal.length ? modal : $(document.body),
                 language: { noResults: function () { return @json(__('No results')); }, searching: function () { return T.searching; } } });
             // Select2 hides the original; keep its label working for screen readers and clicks.

@@ -94,7 +94,7 @@
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($product->qnty, 0) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($product->unitprice, 0) }}</td>
                                                     <td class="tb-col">{{ \App\Support\Prefs::number($product->totalprice, 0) }}</td>
-                                                    <td class="tb-col">{{ $product->cat }}</td>
+                                                    <td class="tb-col">{{ __((string) $product->cat) }}</td>
                                                     {{-- <td class="tb-col tb-col-xl">
                                                         {{ \Carbon\Carbon::parse($product->created_at)->format('Y-m-d') }}
                                                     </td> --}}

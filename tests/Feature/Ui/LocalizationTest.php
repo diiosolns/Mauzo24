@@ -167,3 +167,14 @@ test('report rows, chart labels and document names follow the screen language', 
     app()->setLocale('en');
     expect(\App\Support\DocLabels::get('invoice'))->toBe('Invoice');
 });
+
+test('every business report renders in Swahili (labels translated, lookups unaffected)', function () {
+    Prefs::save($this->owner, ['locale' => 'sw']);
+    foreach (app(\App\Reports\ReportRegistry::class)->all() as $report) {
+        if (($report->scope ?? 'business') !== 'business') {
+            continue;
+        }
+        $this->actingAs($this->owner)->get(route('reports.show', $report->key))->assertOk();
+    }
+    $this->actingAs($this->owner)->get(route('reports.show', 'profit-loss'))->assertSee('Jumla ya mapato')->assertSee('Faida ghafi');
+});

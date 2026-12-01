@@ -41,7 +41,7 @@
     </div></div></div>
     <div class="col-12"><div class="card card-bordered"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
         <span>{{ __('Notification preferences are managed per event.') }} <a href="{{ route('notifications.preferences') }}">{{ __('Notification preferences') }}</a></span>
-        <button class="btn btn-primary">{{ __('Save preferences') }}</button>
+        <button type="submit" class="btn btn-primary">{{ __('Save preferences') }}</button>
     </div></div></div>
 </form>
 @endsection
