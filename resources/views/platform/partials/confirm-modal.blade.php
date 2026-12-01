@@ -33,11 +33,11 @@
         document.getElementById('m24ConfirmText').textContent = form.dataset.confirm;
         var ok = document.getElementById('m24ConfirmOk');
         ok.className = 'btn btn-' + (form.dataset.confirmTone || 'danger');
-        ok.textContent = form.dataset.confirmButton || 'Confirm';
+        ok.textContent = form.dataset.confirmButton || @json(__('Confirm'));
         var needReason = form.hasAttribute('data-confirm-reason');
         reasonWrap.classList.toggle('d-none', !needReason);
         reason.value = ''; reason.classList.remove('is-invalid');
-        document.getElementById('m24ConfirmReasonLabel').textContent = form.dataset.confirmReason || 'Reason';
+        document.getElementById('m24ConfirmReasonLabel').textContent = form.dataset.confirmReason || @json(__('Reason'));
         modal.classList.add('show');
         (needReason ? reason : ok).focus();
     }, true);
@@ -52,7 +52,9 @@
             hidden.value = reason.value.trim(); pending.appendChild(hidden);
         }
         pending.dataset.confirmed = '1';
-        var f = pending; close(); f.submit();
+        var f = pending; close();
+        // requestSubmit fires the submit event again (skipped above) so loading indicators run.
+        if (f.requestSubmit) { f.requestSubmit(); } else { f.submit(); }
     };
 })();
 </script>

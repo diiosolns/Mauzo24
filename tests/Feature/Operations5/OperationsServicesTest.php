@@ -95,6 +95,9 @@ test('reconciliation compares the statement with the book balance and locks reco
 });
 
 test('assets depreciate straight-line and disposal records the gain or loss', function () {
+    // Ages are measured from a date-only acquisition date: pin the clock to midnight so the result
+    // does not depend on the time of day the suite runs (exactly 2 of 4 years elapsed).
+    $this->travelTo(now()->startOfDay());
     $asset = Asset::create(['businessid' => $this->bid, 'userid' => $this->owner->id, 'name' => 'Freezer', 'buying_price' => '1,200,000', 'current_value' => '1200000',
         'acquired_date' => now()->subYears(2)->toDateString(), 'condition' => 'New', 'working_status' => 'Working', 'need_repair' => 'No', 'qnty' => 1, 'status' => 'Active',
         'useful_life_years' => 4, 'salvage_value' => 200000]);

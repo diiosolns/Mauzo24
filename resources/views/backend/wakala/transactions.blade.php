@@ -89,7 +89,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="tb-col">{{ number_format($transaction->amount, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($transaction->amount, 0) }}</td>
                                                     <td class="tb-col">{{ $transaction->type }}</td>
                                                     <td class="tb-col tb-col-xl">{{ $transaction->transdate }}</td>
                                                     <td class="tb-col tb-col-end">
@@ -128,8 +128,8 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }}</span>{{ number_format($Capital,0) }}</div>
-                                                                <span class="smaller">{{ __('Cash in hand TZS') }} {{ number_format($Capital-$TotalFloat, 0) }}</span>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }}</span>{{ \App\Support\Prefs::number($Capital,0) }}</div>
+                                                                <span class="smaller">{{ __('Cash in hand TZS') }} {{ \App\Support\Prefs::number($Capital-$TotalFloat, 0) }}</span>
                                                             </div>
                                                             <ul class="nk-data-list-group d-flex flex-column flex-sm-row flex-md-column gap g-4">
                                                                 <li class="nk-data-list-item">
@@ -137,7 +137,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($Capital-$TotalFloat, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($Capital-$TotalFloat, 0) }}</div>
                                                                         <span class="smaller">{{ __('Total Cash') }}</span>
                                                                     </div>
                                                                 </li>
@@ -147,7 +147,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($wakalainfo->balance, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($wakalainfo->balance, 0) }}</div>
                                                                         <span class="smaller">{{ $wakalainfo->service }}</span>
                                                                     </div>
                                                                 </li>
@@ -162,7 +162,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalCashIn, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalCashIn, 0) }}</div>
                                                                         <span class="smaller">{{ __('Cash-In') }}</span>
                                                                     </div>
                                                                 </li>
@@ -171,7 +171,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalCashOut, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalCashOut, 0) }}</div>
                                                                         <span class="smaller">{{ __('Cash-Out') }}</span>
                                                                     </div>
                                                                 </li>

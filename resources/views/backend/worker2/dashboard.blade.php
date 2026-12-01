@@ -43,7 +43,7 @@
                                         <div class="">
                                             <div class="card-title mb-0 mt-2 mt-sm-0">
                                                 <h5 class="title text-white mb-3 mb-xl-5">{{ __('Sales & income') }}</h5>
-                                                <div class="amount h1 text-white">{{ number_format($totalSalesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
+                                                <div class="amount h1 text-white">{{ \App\Support\Prefs::number($totalSalesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -57,7 +57,7 @@
                                         <div class="">
                                             <div class="card-title  text-white mb-0 mt-2 mt-sm-0">
                                                 <h5 class="title text-white mb-3 mb-xl-5">{{ __('Expenses') }}</h5>
-                                                <div class="amount h1 text-white">{{ number_format($totalExpensesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
+                                                <div class="amount h1 text-white">{{ \App\Support\Prefs::number($totalExpensesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -71,7 +71,7 @@
                                         <div class="">
                                             <div class="card-title text-white mb-0 mt-2 mt-sm-0">
                                                 <h5 class="title text-white mb-3 mb-xl-5">{{ __('Purchases') }}</h5>
-                                                <div class="amount h1 text-white">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
+                                                <div class="amount h1 text-white">{{ \App\Support\Prefs::number($totalPurchasesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -85,7 +85,7 @@
                                         <div class="">
                                             <div class="card-title text-white mb-0 mt-2 mt-sm-0">
                                                 <h5 class="title text-primary mb-3 mb-xl-5">{{ __('Cash') }}</h5>
-                                                <div class="amount h1 text-primary">{{ number_format(($totalSalesAmountCurrentMonth - $totalExpensesAmountCurrentMonth), 0) }} <small class="text-light">{{ __('TZS') }}</small> </div>
+                                                <div class="amount h1 text-primary">{{ \App\Support\Prefs::number(($totalSalesAmountCurrentMonth - $totalExpensesAmountCurrentMonth), 0) }} <small class="text-light">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -126,7 +126,7 @@
                                                     </div>
                                                     <div class="media-text">
                                                         <a href="" class="title">{{ \Carbon\Carbon::parse($sale->date)->format('F d, Y') }}</a>
-                                                        <span class="text smaller">{{ number_format($sale->amounttotal, 0) }} {{ __('TZS') }}</span>
+                                                        <span class="text smaller">{{ \App\Support\Prefs::number($sale->amounttotal, 0) }} {{ __('TZS') }}</span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -162,7 +162,7 @@
                                                     </div>
                                                     <div class="media-text">
                                                         <a href="" class="title">{{ \Carbon\Carbon::parse($exp->date)->format('F d, Y') }}</a>
-                                                        <span class="text smaller">{{ number_format($exp->amount, 0) }} {{ __('TZS') }}</span>
+                                                        <span class="text smaller">{{ \App\Support\Prefs::number($exp->amount, 0) }} {{ __('TZS') }}</span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -198,7 +198,7 @@
                                                     </div>
                                                     <div class="media-text">
                                                         <a href="" class="title">{{ \Carbon\Carbon::parse($p->date)->format('F d, Y') }}</a>
-                                                        <span class="text smaller">{{ number_format($p->amounttotal, 0) }} {{ __('TZS') }}</span>
+                                                        <span class="text smaller">{{ \App\Support\Prefs::number($p->amounttotal, 0) }} {{ __('TZS') }}</span>
                                                     </div>
                                                 </div>
                                             </td>

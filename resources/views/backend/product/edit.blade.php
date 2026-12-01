@@ -192,7 +192,7 @@
                                                                     </div>
                                                                     <div class="media-text">
                                                                         <a href="{{ route('product.index') }}" class="title">{{ $cat->type }}</a>
-                                                                        <span class="text smaller">{{ number_format($cat->product_count, 0) }}</span>
+                                                                        <span class="text smaller">{{ \App\Support\Prefs::number($cat->product_count, 0) }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>

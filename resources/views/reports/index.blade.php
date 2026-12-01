@@ -43,7 +43,7 @@
 <div class="card card-bordered mt-2"><div class="card-body">
     <h6 class="card-title">{{ __('Your recent exports') }}</h6>
     @foreach ($recent as $e)
-        <div class="d-flex justify-content-between small border-bottom py-1"><span>{{ __($e->report_title) }} · {{ strtoupper($e->format) }} · {{ $e->created_at->format('d M Y H:i') }}</span>
+        <div class="d-flex justify-content-between small border-bottom py-1"><span>{{ __($e->report_title) }} · {{ strtoupper($e->format) }} · {{ \App\Support\Prefs::datetime($e->created_at) }}</span>
             @include('reports.partials.export-status', ['e' => $e, 'downloadRoute' => ($platform ?? false) ? 'platform.reports.download' : 'reports.download'])</div>
     @endforeach
 </div></div>

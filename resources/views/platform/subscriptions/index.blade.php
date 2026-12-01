@@ -32,9 +32,9 @@
                 <td><div class="fw-medium">{{ $s->business?->name ?? '—' }}</div><div class="small text-soft">{{ $s->businessid }}</div></td>
                 <td>{{ $s->plan->name }}<div class="small text-soft">{{ $s->billing_cycle ?? ($s->status === 'trial' ? 'trial' : '') }}</div></td>
                 <td>@include('platform.partials.status', ['status' => $s->status])</td>
-                <td class="small">{{ $s->starts_at?->format('d M Y') ?? '—' }}</td>
-                <td class="small">{{ $s->ends_at?->format('d M Y') ?? ($s->status === 'pending' ? '—' : __('No expiry')) }}@if($s->status === 'grace')<div class="text-warning">{{ __('grace to') }} {{ $s->grace_ends_at?->format('d M') }}</div>@endif</td>
-                <td>{{ __('TZS') }} {{ number_format((float) $s->amount) }}</td>
+                <td class="small">{{ \App\Support\Prefs::date($s->starts_at) ?? '—' }}</td>
+                <td class="small">{{ \App\Support\Prefs::date($s->ends_at) ?? ($s->status === 'pending' ? '—' : __('No expiry')) }}@if($s->status === 'grace')<div class="text-warning">{{ __('grace to') }} {{ $s->grace_ends_at?->format('d M') }}</div>@endif</td>
+                <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $s->amount) }}</td>
                 <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ route('platform.subscriptions.show', $s) }}">{{ __('Open') }}</a></td>
             </tr>
         @endforeach

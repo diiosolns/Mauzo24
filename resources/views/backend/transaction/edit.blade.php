@@ -20,7 +20,7 @@
                                         <div class="nk-block-head-content">
                                             <ul class="d-flex">
                                                 <li>
-                                                    <h2> <span class="text-bg-success-soft">{{ __('TZS') }} {{ number_format(($totalAmount),0) }}</span> </h2>
+                                                    <h2> <span class="text-bg-success-soft">{{ __('TZS') }} {{ \App\Support\Prefs::number(($totalAmount),0) }}</span> </h2>
                                                 </li>
                                             </ul>
                                         </div>
@@ -216,7 +216,7 @@
                                                                                 </div>
                                                                                 <div class="media-text">
                                                                                     <a href="{{ route('expense.index') }}" class="title">{{ $detail->qnty }} - {{ $detail->name }}</a>
-                                                                                    <span class="text smaller">{{ number_format(($detail->total_amount),0) }}</span>
+                                                                                    <span class="text smaller">{{ \App\Support\Prefs::number(($detail->total_amount),0) }}</span>
                                                                                 </div>
                                                                             </div>
                                                                         </td>

@@ -63,7 +63,7 @@
                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                     </div>
                                                     <div class="media-text">
-                                                        <a href="" class="title">{{ number_format($sale->amounttotal, 0) }} </a>
+                                                        <a href="" class="title">{{ \App\Support\Prefs::number($sale->amounttotal, 0) }} </a>
                                                         <span class="text smaller">{{ \Carbon\Carbon::parse($sale->month)->format('M-y') }}</span>
                                                     </div>
                                                 </div>
@@ -97,7 +97,7 @@
                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                     </div>
                                                     <div class="media-text">
-                                                        <a href="" class="title">{{ number_format($exp->amounttotal, 0) }} </a>
+                                                        <a href="" class="title">{{ \App\Support\Prefs::number($exp->amounttotal, 0) }} </a>
                                                         <span class="text smaller">{{ \Carbon\Carbon::parse($exp->month)->format('M-y') }}</span>
                                                     </div>
                                                 </div>
@@ -131,7 +131,7 @@
                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                     </div>
                                                     <div class="media-text">
-                                                        <a href="" class="title">{{ number_format($p->amounttotal, 0) }} </a>
+                                                        <a href="" class="title">{{ \App\Support\Prefs::number($p->amounttotal, 0) }} </a>
                                                         <span class="text smaller">{{ \Carbon\Carbon::parse($p->month)->format('M-y') }}</span>
                                                     </div>
                                                 </div>

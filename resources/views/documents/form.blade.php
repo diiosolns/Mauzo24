@@ -79,7 +79,7 @@
                     <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="modeAdj" value="adjustment" @checked($mode !== 'return')><label class="form-check-label" for="modeAdj">{{ __('Price adjustment / allowance (no goods returned)') }}</label></div>
                     <div class="form-check"><input class="form-check-input" type="radio" name="mode" id="modeRet" value="return" @checked($mode === 'return')><label class="form-check-label" for="modeRet">{{ __('Goods returned') }}</label></div>
                 </div>
-                <p class="small text-soft">{{ __('Still creditable on this sale:') }} <strong>{{ number_format($creditable, 2) }}</strong>{{ __('. The credit first settles what the customer still owes on the sale; anything left stays as customer credit.') }}</p>
+                <p class="small text-soft">{{ __('Still creditable on this sale:') }} <strong>{{ \App\Support\Prefs::number($creditable, 2) }}</strong>{{ __('. The credit first settles what the customer still owes on the sale; anything left stays as customer credit.') }}</p>
                 @error('lines')<div class="alert alert-danger py-2">{{ $message }}</div>@enderror
                 <div id="adjSection">
                     <table class="table table-sm align-middle mb-2"><thead><tr><th>{{ __('Description') }}</th><th style="width: 170px;">{{ __('Amount (incl. tax)') }}</th><th></th></tr></thead><tbody id="adjRows"></tbody></table>
@@ -92,8 +92,8 @@
                     <table class="table table-sm align-middle mb-2"><thead><tr><th>{{ __('Item sold') }}</th><th class="text-end">{{ __('Sold') }}</th><th class="text-end">{{ __('Already returned') }}</th><th style="width: 130px;">{{ __('Return now') }}</th></tr></thead><tbody>
                         @foreach ($saleLines as $i => $sl)
                             @php $avail = max(0, (float) $sl->qnty - (float) $sl->returned_qty); @endphp
-                            <tr><td>{{ $sl->name }}<input type="hidden" name="lines[r{{ $i }}][source_line_id]" value="{{ $sl->id }}" data-ret></td><td class="text-end">{{ rtrim(rtrim(number_format($sl->qnty, 4), '0'), '.') }}</td>
-                                <td class="text-end">{{ rtrim(rtrim(number_format((float) $sl->returned_qty, 4), '0'), '.') ?: 0 }}</td>
+                            <tr><td>{{ $sl->name }}<input type="hidden" name="lines[r{{ $i }}][source_line_id]" value="{{ $sl->id }}" data-ret></td><td class="text-end">{{ \App\Support\Money::qty($sl->qnty) }}</td>
+                                <td class="text-end">{{ \App\Support\Money::qty($sl->returned_qty) }}</td>
                                 <td><input type="number" step="any" min="0" max="{{ $avail }}" name="lines[r{{ $i }}][qty]" class="form-control form-control-sm" value="{{ $byLine[$sl->id]['qty'] ?? 0 }}" data-ret @disabled($avail <= 0)></td></tr>
                         @endforeach
                     </tbody></table>
@@ -106,8 +106,8 @@
                 @error('lines')<div class="alert alert-danger py-2">{{ $message }}</div>@enderror
                 <table class="table table-sm align-middle"><thead><tr><th>{{ __('Item') }}</th><th class="text-end">{{ __('Sold') }}</th><th class="text-end">{{ __('Delivered before') }}</th><th style="width: 130px;">{{ __('Deliver now') }}</th></tr></thead><tbody>
                     @forelse (array_values($undelivered) as $i => $u)
-                        <tr><td>{{ $u['name'] }}<input type="hidden" name="lines[{{ $i }}][source_line_id]" value="{{ $u['line_id'] }}"></td><td class="text-end">{{ rtrim(rtrim(number_format($u['ordered'], 4), '0'), '.') }}</td>
-                            <td class="text-end">{{ rtrim(rtrim(number_format($u['delivered'], 4), '0'), '.') ?: 0 }}</td>
+                        <tr><td>{{ $u['name'] }}<input type="hidden" name="lines[{{ $i }}][source_line_id]" value="{{ $u['line_id'] }}"></td><td class="text-end">{{ \App\Support\Money::qty($u['ordered']) }}</td>
+                            <td class="text-end">{{ \App\Support\Money::qty($u['delivered']) ?: 0 }}</td>
                             <td><input type="number" step="any" min="0" max="{{ $u['remaining'] }}" name="lines[{{ $i }}][qty]" class="form-control form-control-sm" value="{{ $byLine[$u['line_id']]['qty'] ?? $u['remaining'] }}" @disabled($u['remaining'] <= 0)></td></tr>
                     @empty
                         <tr><td colspan="4" class="text-soft">{{ __('This sale has no goods to deliver (services only).') }}</td></tr>

@@ -21,10 +21,10 @@
                                         <div class="nk-block-head-content">
                                             <ul class="d-flex">
                                                 <li>
-                                                    <h2> <span class="text-bg-success-soft"><em class="icon ni ni-arrow-long-up"></em>{{ number_format(($totalSales+$totalIncome),0) }}</span> </h2>
+                                                    <h2> <span class="text-bg-success-soft"><em class="icon ni ni-arrow-long-up"></em>{{ \App\Support\Prefs::number(($totalSales+$totalIncome),0) }}</span> </h2>
                                                 </li>
                                                 <li>
-                                                    <h2> <span class="text-bg-danger-soft ml-2"><em class="icon ni ni-arrow-long-down"></em>{{ number_format(($totalPurchase),0) }}</span> </h2>
+                                                    <h2> <span class="text-bg-danger-soft ml-2"><em class="icon ni ni-arrow-long-down"></em>{{ \App\Support\Prefs::number(($totalPurchase),0) }}</span> </h2>
                                                 </li>
                                             </ul>
                                         </div>
@@ -85,7 +85,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="tb-col">{{ number_format($transaction->amounttotal, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($transaction->amounttotal, 0) }}</td>
                                                     <td class="tb-col">{{ $transaction->type }}</td>
                                                     <td class="tb-col">{{ \Carbon\Carbon::parse($transaction->transdate)->format('Y-m-d') }}</td>
                                                     <td class="tb-col tb-col-end">
@@ -137,7 +137,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format(($totalSales),0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number(($totalSales),0) }}</div>
                                                                         <span class="smaller">{{ __('Sales') }}</span>
                                                                     </div>
                                                                 </li>
@@ -146,7 +146,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format(($totalIncome),0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number(($totalIncome),0) }}</div>
                                                                         <span class="smaller">{{ __('Income') }}</span>
                                                                     </div>
                                                                 </li>
@@ -155,7 +155,7 @@
                                                                         <em class="icon ni ni-trend-down"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format(($totalPurchase),0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number(($totalPurchase),0) }}</div>
                                                                         <span class="smaller">{{ __('Purchases') }}</span>
                                                                     </div>
                                                                 </li>
@@ -165,7 +165,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format(($totalSalesPaid+$totalIncomePaid),0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number(($totalSalesPaid+$totalIncomePaid),0) }}</div>
                                                                         <span class="smaller">{{ __('Paid Ammount') }}</span>
                                                                     </div>
                                                                 </li>
@@ -174,7 +174,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format(($totalSales+$totalIncome)-($totalSalesPaid+$totalIncomePaid),0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number(($totalSales+$totalIncome)-($totalSalesPaid+$totalIncomePaid),0) }}</div>
                                                                         <span class="smaller">{{ __('Receivables') }}</span>
                                                                     </div>
                                                                 </li>

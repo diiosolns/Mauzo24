@@ -2,7 +2,10 @@
 
 namespace App\Support;
 
-/** Consistent currency formatting for dashboards (amounts are whole units of the business currency). */
+/**
+ * Consistent currency formatting for screens (amounts are whole units of the business currency).
+ * Separators follow the viewer's number-format preference (Phase 8); the default is 1,234.56.
+ */
 final class Money
 {
     public static function format(?float $amount, string $currency = 'TZS', int $decimals = 0): string
@@ -12,7 +15,7 @@ final class Money
         }
         $sign = $amount < 0 ? '−' : '';
 
-        return $sign.$currency.' '.number_format(abs($amount), $decimals);
+        return $sign.$currency.' '.Prefs::number(abs($amount), $decimals);
     }
 
     /** Short form for tight spaces: 1.2M, 350K. */
@@ -25,7 +28,9 @@ final class Money
         [$div, $suffix] = $abs >= 1e9 ? [1e9, 'B'] : ($abs >= 1e6 ? [1e6, 'M'] : ($abs >= 1e3 ? [1e3, 'K'] : [1, '']));
         $n = $abs / $div;
 
-        return ($amount < 0 ? '−' : '').$currency.' '.($suffix === '' ? number_format($n) : rtrim(rtrim(number_format($n, 1), '0'), '.').$suffix);
+        [$dec] = Prefs::separators();
+
+        return ($amount < 0 ? '−' : '').$currency.' '.($suffix === '' ? Prefs::number($n) : rtrim(rtrim(Prefs::number($n, 1), '0'), $dec).$suffix);
     }
 
     /** Format in the active business's currency (views). */
@@ -39,6 +44,8 @@ final class Money
     /** Quantity without trailing zeros: 3, 2.5, 0.125. */
     public static function qty(mixed $qty): string
     {
-        return rtrim(rtrim(number_format((float) $qty, 3, '.', ','), '0'), '.') ?: '0';
+        [$dec] = Prefs::separators();
+
+        return rtrim(rtrim(Prefs::number((float) $qty, 3), '0'), $dec) ?: '0';
     }
 }

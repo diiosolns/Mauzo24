@@ -12,15 +12,15 @@
             <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">{{ $sub->plan->name }}</h5>@include('platform.partials.status', ['status' => $sub->status])</div>
             <dl class="row small mb-0">
                 <dt class="col-5">{{ __('Billing cycle') }}</dt><dd class="col-7">{{ $sub->billing_cycle ? ucfirst($sub->billing_cycle) : '—' }}</dd>
-                <dt class="col-5">{{ __('Price') }}</dt><dd class="col-7">{{ __('TZS') }} {{ number_format((float) $sub->amount, 2) }}</dd>
-                <dt class="col-5">{{ __('Starts') }}</dt><dd class="col-7">{{ $sub->starts_at?->format('d M Y H:i') ?? '—' }}</dd>
-                <dt class="col-5">{{ __('Ends') }}</dt><dd class="col-7">{{ $sub->ends_at?->format('d M Y H:i') ?? ($sub->status === 'pending' ? 'after activation' : __('No expiry')) }}</dd>
-                @if ($sub->trial_ends_at)<dt class="col-5">{{ __('Trial ends') }}</dt><dd class="col-7">{{ $sub->trial_ends_at->format('d M Y') }}</dd>@endif
-                @if ($sub->grace_ends_at)<dt class="col-5">{{ __('Grace ends') }}</dt><dd class="col-7">{{ $sub->grace_ends_at->format('d M Y') }}</dd>@endif
+                <dt class="col-5">{{ __('Price') }}</dt><dd class="col-7">{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $sub->amount, 2) }}</dd>
+                <dt class="col-5">{{ __('Starts') }}</dt><dd class="col-7">{{ \App\Support\Prefs::datetime($sub->starts_at) ?? '—' }}</dd>
+                <dt class="col-5">{{ __('Ends') }}</dt><dd class="col-7">{{ \App\Support\Prefs::datetime($sub->ends_at) ?? ($sub->status === 'pending' ? 'after activation' : __('No expiry')) }}</dd>
+                @if ($sub->trial_ends_at)<dt class="col-5">{{ __('Trial ends') }}</dt><dd class="col-7">{{ \App\Support\Prefs::date($sub->trial_ends_at) }}</dd>@endif
+                @if ($sub->grace_ends_at)<dt class="col-5">{{ __('Grace ends') }}</dt><dd class="col-7">{{ \App\Support\Prefs::date($sub->grace_ends_at) }}</dd>@endif
                 <dt class="col-5">{{ __('Days left') }}</dt><dd class="col-7">{{ $sub->daysRemaining() ?? '—' }}</dd>
                 <dt class="col-5">{{ __('Auto-renew') }}</dt><dd class="col-7">{{ $sub->auto_renew ? __('Yes') : __('No') }}</dd>
                 @if ($sub->scheduledPrice)<dt class="col-5">{{ __('Scheduled change') }}</dt><dd class="col-7">{{ $sub->scheduledPrice->label() }} {{ __('at renewal') }}</dd>@endif
-                @if ($sub->approved_at)<dt class="col-5">{{ __('Approved') }}</dt><dd class="col-7">{{ $sub->approved_at->format('d M Y H:i') }}</dd>@endif
+                @if ($sub->approved_at)<dt class="col-5">{{ __('Approved') }}</dt><dd class="col-7">{{ \App\Support\Prefs::datetime($sub->approved_at) }}</dd>@endif
                 @if ($sub->notes)<dt class="col-5">{{ __('Notes') }}</dt><dd class="col-7">{{ $sub->notes }}</dd>@endif
             </dl>
         </div></div>
@@ -61,8 +61,8 @@
                 <tbody>@forelse ($invoices as $i)
                     <tr><td><a href="{{ route('platform.invoices.show', $i) }}">{{ $i->invoice_number }}</a></td><td>{{ $i->kind }}</td>
                         <td>{{ $i->period_start?->format('d M y') }} {{ $i->period_end ? '→ '.$i->period_end->format('d M y') : '' }}</td>
-                        <td>{{ __('TZS') }} {{ number_format((float) $i->amount) }}@if((float)$i->credit > 0)<div class="text-soft">{{ __('credit') }} {{ number_format((float) $i->credit) }}</div>@endif</td>
-                        <td>{{ __('TZS') }} {{ number_format((float) $i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td></tr>
+                        <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $i->amount) }}@if((float)$i->credit > 0)<div class="text-soft">{{ __('credit') }} {{ \App\Support\Prefs::number((float) $i->credit) }}</div>@endif</td>
+                        <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td></tr>
                 @empty <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No invoices for this subscription'])</td></tr> @endforelse</tbody>
             </table></div>
         </div>
@@ -70,7 +70,7 @@
             <ul class="list-group list-group-flush small">
                 @forelse ($events as $e)
                     <li class="list-group-item">
-                        <div class="d-flex justify-content-between"><span class="fw-medium text-capitalize">{{ str_replace('_', ' ', $e->event) }}</span><span class="text-soft">{{ $e->created_at?->format('d M Y H:i') }}</span></div>
+                        <div class="d-flex justify-content-between"><span class="fw-medium text-capitalize">{{ str_replace('_', ' ', $e->event) }}</span><span class="text-soft">{{ \App\Support\Prefs::datetime($e->created_at) }}</span></div>
                         <div class="text-soft">{{ $e->from_status ?? '—' }} → {{ $e->to_status ?? '—' }}@if($e->fromPlan && $e->fromPlan->id !== $e->toPlan?->id) · {{ $e->fromPlan->name }} → {{ $e->toPlan?->name }}@endif · {{ $e->actor?->name ?? 'system' }}</div>
                         @if ($e->notes)<div>{{ $e->notes }}</div>@endif
                     </li>

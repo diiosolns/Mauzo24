@@ -38,10 +38,10 @@
                 <td>{{ $p->business?->name ?? $p->businessid }}</td>
                 <td>{{ config('platform.payment_methods.'.$p->method, $p->method) }}<div class="small text-soft">{{ config('platform.payment_providers.'.$p->provider, $p->provider) }}</div></td>
                 <td class="small">{{ $p->provider_reference }}</td>
-                <td>{{ __('TZS') }} {{ number_format((float) $p->amount) }}@if((float)$p->refunded_amount > 0)<div class="small text-danger">-{{ number_format((float) $p->refunded_amount) }}</div>@endif</td>
+                <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $p->amount) }}@if((float)$p->refunded_amount > 0)<div class="small text-danger">-{{ \App\Support\Prefs::number((float) $p->refunded_amount) }}</div>@endif</td>
                 <td>@include('platform.partials.status', ['status' => $p->status])</td>
                 <td class="small">{{ $p->invoice?->invoice_number ?? '—' }}</td>
-                <td class="small">{{ $p->paid_at?->format('d M Y') }}</td>
+                <td class="small">{{ \App\Support\Prefs::date($p->paid_at) }}</td>
                 <td class="text-end"><a href="{{ route('platform.payments.show', $p) }}" class="btn btn-sm btn-outline-primary">{{ __('Open') }}</a></td>
             </tr>
         @endforeach

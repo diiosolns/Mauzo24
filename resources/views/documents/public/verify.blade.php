@@ -21,7 +21,7 @@
 <main>
     <div class="card">
         @if ($doc->isVoid())
-            <div class="status bad">{{ __('✕ This document has been VOIDED') }}{{ $doc->cancelled_at ? ' on '.$doc->cancelled_at->format('d M Y') : '' }} {{ __('and is no longer valid.') }}</div>
+            <div class="status bad">{{ __('✕ This document has been VOIDED') }}{{ $doc->cancelled_at ? ' on '.\App\Support\Prefs::date($doc->cancelled_at) : '' }} {{ __('and is no longer valid.') }}</div>
         @elseif (! $intact)
             <div class="status bad">{{ __('✕ This document\'s record does not match its fingerprint. Contact') }} {{ $p['business']['name'] }}.</div>
         @else
@@ -31,9 +31,9 @@
         <p class="soft">{{ $p['business']['name'] }}@if ($p['business']['tin']) {{ __('· TIN') }} {{ $p['business']['tin'] }}@endif</p>
         <hr>
         <dl>
-            <dt>{{ __('Date issued') }}</dt><dd>{{ \Carbon\Carbon::parse($p['issue_date'])->format('d M Y') }}</dd>
+            <dt>{{ __('Date issued') }}</dt><dd>{{ \App\Support\Prefs::date($p['issue_date']) }}</dd>
             @if ($p['party']['name'])<dt>{{ $p['type'] === 'purchase_order' ? __('Supplier') : __('Customer') }}</dt><dd>{{ $p['party']['name'] }}</dd>@endif
-            @if (config('documents.types.'.$p['type'].'.priced'))<dt>{{ __('Total') }}</dt><dd>{{ $p['currency'] }} {{ number_format((float) $p['totals']['total'], 2) }}</dd>@endif
+            @if (config('documents.types.'.$p['type'].'.priced'))<dt>{{ __('Total') }}</dt><dd>{{ $p['currency'] }} {{ \App\Support\Prefs::number((float) $p['totals']['total'], 2) }}</dd>@endif
             @if ($state && in_array($p['type'], ['invoice', 'sales_receipt'], true) && ! $doc->isVoid())<dt>{{ __('Payment status') }}</dt><dd>{{ ucfirst($state['state']) }}</dd>@endif
             <dt>{{ __('Fiscal status') }}</dt><dd>{{ ($p['fiscal']['status'] ?? '') === 'fiscalized' ? __('Fiscalized · ').$p['fiscal']['reference'] : __('Not a TRA fiscal receipt') }}</dd>
         </dl>

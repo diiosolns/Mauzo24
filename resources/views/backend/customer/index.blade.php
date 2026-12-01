@@ -213,7 +213,7 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller"></span> {{ __('People :') }} {{ number_format(($totalCustomer+$totalSpplier),0) }}</div>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller"></span> {{ __('People :') }} {{ \App\Support\Prefs::number(($totalCustomer+$totalSpplier),0) }}</div>
                                                             </div>
                                                             <ul class="nk-data-list-group d-flex flex-column flex-sm-row flex-md-column gap g-4 pt-5">
                                                                 <li class="nk-data-list-item">
@@ -221,7 +221,7 @@
                                                                         <em class="icon ni ni-users"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalCustomer,0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalCustomer,0) }}</div>
                                                                         <span class="smaller">{{ __('My customers') }}</span>
                                                                     </div>
                                                                 </li>
@@ -230,7 +230,7 @@
                                                                         <em class="icon ni ni-users"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalSpplier,0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalSpplier,0) }}</div>
                                                                         <span class="smaller">{{ __('My suppliers') }}</span>
                                                                     </div>
                                                                 </li>

@@ -59,6 +59,8 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'business', 'subscription'])->group(function () {
+    // Phase 8: global search inside the active business (permission-filtered per record type)
+    Route::get('/search', \App\Http\Controllers\SearchController::class)->middleware('throttle:120,1')->name('search');
 
     // Dashboard (the controller sends users without dashboard.view to the first page they may open)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

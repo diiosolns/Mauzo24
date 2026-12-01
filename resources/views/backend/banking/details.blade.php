@@ -104,7 +104,7 @@
 	                                                    <div class="d-flex flex-wrap gap g-3 mt-2 mb-2">
 	                                                            <div class="gap-col">
 	                                                                <div class="d-flex align-items-center">
-	                                                                    <div class="amount h3 mb-0">{{ number_format($bankinfo->balance, 0) }}</div>
+	                                                                    <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($bankinfo->balance, 0) }}</div>
 	                                                                    <span class="ms-1 small">{{ __('Balance') }}</span>
 	                                                                </div>
 	                                                            </div>

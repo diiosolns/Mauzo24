@@ -83,25 +83,39 @@ final class Prefs
     }
 
     /** A date (no time-zone shift: calendar dates are not moved across midnight). */
-    public static function date(mixed $value): string
+    /** Date in the user's format; null when there is no date (so `?? '—'` fallbacks keep working). */
+    public static function date(mixed $value): ?string
     {
         $d = self::carbon($value);
 
-        return $d ? $d->format(self::dateFormat()) : '';
+        return $d ? $d->copy()->locale(app()->getLocale())->translatedFormat(self::dateFormat()) : null;
     }
 
-    /** A moment in time, shown in the user's time zone. */
-    public static function datetime(mixed $value): string
+    /**
+     * Date and time in the user's format. Real timestamps (created_at, paid_at …) are stored in UTC and
+     * converted to the user's time zone; pass $shift = false for values typed in local time (e.g. transdate).
+     */
+    public static function datetime(mixed $value, bool $shift = true): ?string
     {
         $d = self::carbon($value);
+        if (! $d) {
+            return null;
+        }
 
-        return $d ? $d->copy()->setTimezone(self::tz())->format(self::dateTimeFormat()) : '';
+        return ($shift ? $d->copy()->setTimezone(self::tz()) : $d->copy())->locale(app()->getLocale())->translatedFormat(self::dateTimeFormat());
     }
 
-    /** number_format with the user's separators (explicit separators always win). */
+    /** @return array{0: string, 1: string} [decimal point, thousands separator] of the viewer's number format. */
+    public static function separators(): array
+    {
+        $f = config('preferences.number_formats.'.self::get()['number_format'], ['.', ',']);
+
+        return [$f[0] ?? '.', $f[1] ?? ','];
+    }
+
     public static function number(mixed $value, int $decimals = 0, ?string $decimal = null, ?string $thousands = null): string
     {
-        [$d, $t] = config('preferences.number_formats.'.self::get()['number_format'], ['.', ',']);
+        [$d, $t] = self::separators();
 
         return number_format((float) $value, $decimals, $decimal ?? $d, $thousands ?? $t);
     }

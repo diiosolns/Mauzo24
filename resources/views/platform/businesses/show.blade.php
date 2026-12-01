@@ -1,7 +1,7 @@
 @extends('platform.layouts.app')
 @section('title', $business->name)
 @section('subtitle')
-    {{ $business->businessid }} · {{ $typeName ?? __('Type #').$business->type }} {{ __('· registered') }} {{ $business->created_at?->format('d M Y') ?? 'before tracking' }}
+    {{ $business->businessid }} · {{ $typeName ?? __('Type #').$business->type }} {{ __('· registered') }} {{ \App\Support\Prefs::date($business->created_at) ?? 'before tracking' }}
 @endsection
 @php $tzs = fn ($v) => 'TZS '.number_format((float) $v, 2); @endphp
 @section('actions')
@@ -47,8 +47,8 @@
                 <dl class="row small mb-2">
                     <dt class="col-5">{{ __('Cycle') }}</dt><dd class="col-7">{{ $current->billing_cycle ? ucfirst($current->billing_cycle) : ($current->status === 'trial' ? __('Free trial') : '—') }}</dd>
                     <dt class="col-5">{{ __('Price') }}</dt><dd class="col-7">{{ $tzs($current->amount) }}</dd>
-                    <dt class="col-5">{{ __('Period') }}</dt><dd class="col-7">{{ $current->starts_at?->format('d M Y') }} → {{ $current->ends_at?->format('d M Y') ?? 'no expiry' }}</dd>
-                    @if ($current->grace_ends_at)<dt class="col-5">{{ __('Grace until') }}</dt><dd class="col-7">{{ $current->grace_ends_at->format('d M Y') }}</dd>@endif
+                    <dt class="col-5">{{ __('Period') }}</dt><dd class="col-7">{{ \App\Support\Prefs::date($current->starts_at) }} → {{ \App\Support\Prefs::date($current->ends_at) ?? 'no expiry' }}</dd>
+                    @if ($current->grace_ends_at)<dt class="col-5">{{ __('Grace until') }}</dt><dd class="col-7">{{ \App\Support\Prefs::date($current->grace_ends_at) }}</dd>@endif
                     @if ($current->scheduledPrice)<dt class="col-5">{{ __('Scheduled') }}</dt><dd class="col-7">{{ __('Downgrade to') }} {{ $current->scheduledPrice->plan->name }} {{ __('at renewal') }}</dd>@endif
                 </dl>
                 <a href="{{ route('platform.subscriptions.show', $current) }}" class="btn btn-sm btn-outline-primary">{{ __('Manage subscription') }}</a>
@@ -66,7 +66,7 @@
             @if ($usage)
                 <div class="row g-2 small">
                     @foreach (['members' => 'Users', 'products' => 'Products', 'customers' => 'Customers', 'transactions' => 'Transactions', 'transactions_30d' => 'Transactions (30d)', 'expenses' => 'Expenses', 'bank_accounts' => 'Bank accounts', 'wakala_agents' => 'Wakala agents', 'assets' => 'Assets'] as $key => $label)
-                        <div class="col-6 d-flex justify-content-between border-bottom py-1"><span class="text-soft">{{ $label }}</span><span class="fw-bold">{{ number_format($usage[$key]) }}</span></div>
+                        <div class="col-6 d-flex justify-content-between border-bottom py-1"><span class="text-soft">{{ $label }}</span><span class="fw-bold">{{ \App\Support\Prefs::number($usage[$key]) }}</span></div>
                     @endforeach
                 </div>
                 <div class="small text-soft mt-2">{{ __('Last transaction:') }} {{ $usage['last_transaction_at'] ? \Carbon\Carbon::parse($usage['last_transaction_at'])->diffForHumans() : 'never' }} {{ __('· Last login:') }} {{ $usage['last_login_at'] ? \Carbon\Carbon::parse($usage['last_login_at'])->diffForHumans() : 'unknown' }}</div>
@@ -157,7 +157,7 @@
                         <thead class="table-light"><tr><th>#</th><th>{{ __('Plan') }}</th><th>{{ __('Status') }}</th><th>{{ __('Period') }}</th><th>{{ __('Amount') }}</th></tr></thead>
                         <tbody>@forelse ($subscriptions as $s)
                             <tr><td><a href="{{ route('platform.subscriptions.show', $s) }}">#{{ $s->id }}</a></td><td>{{ $s->plan->name }} <span class="text-soft">{{ $s->billing_cycle }}</span></td><td>@include('platform.partials.status', ['status' => $s->status])</td>
-                                <td>{{ $s->starts_at?->format('d M Y') ?? '—' }} → {{ $s->ends_at?->format('d M Y') ?? '—' }}</td><td>{{ $tzs($s->amount) }}</td></tr>
+                                <td>{{ \App\Support\Prefs::date($s->starts_at) ?? '—' }} → {{ \App\Support\Prefs::date($s->ends_at) ?? '—' }}</td><td>{{ $tzs($s->amount) }}</td></tr>
                         @empty <tr><td colspan="5">@include('platform.partials.empty', ['title' => 'No subscription history'])</td></tr> @endforelse</tbody>
                     </table></div>
                 </div>
@@ -165,7 +165,7 @@
                     <div class="table-responsive"><table class="table mb-0 small">
                         <thead class="table-light"><tr><th>{{ __('Invoice') }}</th><th>{{ __('Type') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Paid') }}</th><th>{{ __('Status') }}</th><th>{{ __('Due') }}</th></tr></thead>
                         <tbody>@forelse ($invoices as $i)
-                            <tr><td><a href="{{ route('platform.invoices.show', $i) }}">{{ $i->invoice_number }}</a></td><td>{{ $i->kind }}</td><td>{{ $tzs($i->amount) }}</td><td>{{ $tzs($i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td><td>{{ $i->due_at?->format('d M Y') }}</td></tr>
+                            <tr><td><a href="{{ route('platform.invoices.show', $i) }}">{{ $i->invoice_number }}</a></td><td>{{ $i->kind }}</td><td>{{ $tzs($i->amount) }}</td><td>{{ $tzs($i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td><td>{{ \App\Support\Prefs::date($i->due_at) }}</td></tr>
                         @empty <tr><td colspan="6">@include('platform.partials.empty', ['title' => 'No invoices'])</td></tr> @endforelse</tbody>
                     </table></div>
                 </div>
@@ -173,7 +173,7 @@
                     <div class="table-responsive"><table class="table mb-0 small">
                         <thead class="table-light"><tr><th>{{ __('Reference') }}</th><th>{{ __('Method') }}</th><th>{{ __('Provider ref') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th>{{ __('Date') }}</th></tr></thead>
                         <tbody>@forelse ($payments as $p)
-                            <tr><td><a href="{{ route('platform.payments.show', $p) }}">{{ $p->reference }}</a></td><td>{{ config('platform.payment_methods.'.$p->method, $p->method) }}</td><td>{{ $p->provider_reference }}</td><td>{{ $tzs($p->amount) }}</td><td>@include('platform.partials.status', ['status' => $p->status])</td><td>{{ $p->paid_at?->format('d M Y') }}</td></tr>
+                            <tr><td><a href="{{ route('platform.payments.show', $p) }}">{{ $p->reference }}</a></td><td>{{ config('platform.payment_methods.'.$p->method, $p->method) }}</td><td>{{ $p->provider_reference }}</td><td>{{ $tzs($p->amount) }}</td><td>@include('platform.partials.status', ['status' => $p->status])</td><td>{{ \App\Support\Prefs::date($p->paid_at) }}</td></tr>
                         @empty <tr><td colspan="6">@include('platform.partials.empty', ['title' => 'No payments'])</td></tr> @endforelse</tbody>
                     </table></div>
                 </div>
@@ -186,14 +186,14 @@
             <div class="col-lg-6"><div class="card"><div class="card-header"><h6 class="mb-0">{{ __('Business status') }}</h6></div>
                 <ul class="list-group list-group-flush">
                     @forelse ($statusHistory as $h)
-                        <li class="list-group-item small"><div class="d-flex justify-content-between"><span>{{ $h->from_status ?: 'new' }} → <strong>{{ $h->to_status }}</strong></span><span class="text-soft">{{ $h->created_at?->format('d M Y H:i') }}</span></div>
+                        <li class="list-group-item small"><div class="d-flex justify-content-between"><span>{{ $h->from_status ?: 'new' }} → <strong>{{ $h->to_status }}</strong></span><span class="text-soft">{{ \App\Support\Prefs::datetime($h->created_at) }}</span></div>
                             @if($h->reason)<div class="text-soft">{{ $h->reason }}</div>@endif<div class="text-soft">{{ __('by') }} {{ $h->actor?->name ?? 'system' }}</div></li>
                     @empty <li class="list-group-item">@include('platform.partials.empty', ['title' => 'No status changes recorded'])</li> @endforelse
                 </ul></div></div>
             <div class="col-lg-6"><div class="card"><div class="card-header"><h6 class="mb-0">{{ __('Subscription events') }}</h6></div>
                 <ul class="list-group list-group-flush">
                     @forelse ($events as $e)
-                        <li class="list-group-item small"><div class="d-flex justify-content-between"><span class="fw-medium">{{ str_replace('_', ' ', $e->event) }}</span><span class="text-soft">{{ $e->created_at?->format('d M Y H:i') }}</span></div>
+                        <li class="list-group-item small"><div class="d-flex justify-content-between"><span class="fw-medium">{{ str_replace('_', ' ', $e->event) }}</span><span class="text-soft">{{ \App\Support\Prefs::datetime($e->created_at) }}</span></div>
                             <div class="text-soft">{{ $e->from_status ?? '—' }} → {{ $e->to_status ?? '—' }} · {{ $e->toPlan?->name }} {{ __('· by') }} {{ $e->actor?->name ?? 'system' }}</div>@if($e->notes)<div>{{ $e->notes }}</div>@endif</li>
                     @empty <li class="list-group-item">@include('platform.partials.empty', ['title' => 'No subscription events'])</li> @endforelse
                 </ul></div></div>
@@ -206,7 +206,7 @@
             <div class="table-responsive"><table class="table mb-0 small">
                 <thead class="table-light"><tr><th>{{ __('Time') }}</th><th>{{ __('Event') }}</th><th>{{ __('User') }}</th><th>{{ __('Subject') }}</th><th>{{ __('IP') }}</th></tr></thead>
                 <tbody>@forelse ($activity as $a)
-                    <tr><td>{{ $a->created_at?->format('d M Y H:i') }}</td><td>{{ $a->event }}</td><td>{{ $a->user_id ? '#'.$a->user_id : 'system' }}</td><td>{{ $a->auditable_type ? class_basename($a->auditable_type).'#'.$a->auditable_id : '' }}</td><td>{{ $a->ip_address }}</td></tr>
+                    <tr><td>{{ \App\Support\Prefs::datetime($a->created_at) }}</td><td>{{ $a->event }}</td><td>{{ $a->user_id ? '#'.$a->user_id : 'system' }}</td><td>{{ $a->auditable_type ? class_basename($a->auditable_type).'#'.$a->auditable_id : '' }}</td><td>{{ $a->ip_address }}</td></tr>
                 @empty <tr><td colspan="5">@include('platform.partials.empty', ['icon' => 'ni-activity', 'title' => 'No audit entries for this business'])</td></tr> @endforelse</tbody>
             </table></div>
             <div class="card-body">{{ $activity->links() }}</div>

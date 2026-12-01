@@ -95,9 +95,9 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="tb-col">{{ number_format($asset->qnty, 0) }}</td>
-                                                    <td class="tb-col">{{ number_format($asset->buying_price, 0) }}</td>
-                                                    <!-- <td class="tb-col">{{ number_format($asset->current_value, 0) }}</td> -->
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($asset->qnty, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($asset->buying_price, 0) }}</td>
+                                                    <!-- <td class="tb-col">{{ \App\Support\Prefs::number($asset->current_value, 0) }}</td> -->
                                                     <td class="tb-col">{{ $asset->acquired_date }}</td>
                                                     <td class="tb-col tb-col-xl">{{ $asset->created_at }}</td>
                                                     <td class="tb-col tb-col-end">
@@ -136,8 +136,8 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }}</span>{{ number_format($buying_price,0) }}</div>
-                                                                <span class="smaller">{{ __('Total Value TZS') }} {{ number_format($current_value, 0) }}</span>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }}</span>{{ \App\Support\Prefs::number($buying_price,0) }}</div>
+                                                                <span class="smaller">{{ __('Total Value TZS') }} {{ \App\Support\Prefs::number($current_value, 0) }}</span>
                                                             </div>
                                                             <ul class="nk-data-list-group d-flex flex-column flex-sm-row flex-md-column gap g-4">
                                                                 <li class="nk-data-list-item">
@@ -145,7 +145,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($current_value, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($current_value, 0) }}</div>
                                                                         <span class="smaller">{{ __('Current Value') }}</span>
                                                                     </div>
                                                                 </li>
@@ -156,7 +156,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalPriceWorking, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalPriceWorking, 0) }}</div>
                                                                         <span class="smaller">{{ __('Working') }}</span>
                                                                     </div>
                                                                 </li>
@@ -165,7 +165,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalPriceDefault, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalPriceDefault, 0) }}</div>
                                                                         <span class="smaller">{{ __('Defective') }}</span>
                                                                     </div>
                                                                 </li>
@@ -179,7 +179,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalPriceNew, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalPriceNew, 0) }}</div>
                                                                         <span class="smaller">{{ __('New') }}</span>
                                                                     </div>
                                                                 </li>
@@ -188,7 +188,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalPriceOld, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalPriceOld, 0) }}</div>
                                                                         <span class="smaller">{{ __('Used') }}</span>
                                                                     </div>
                                                                 </li>

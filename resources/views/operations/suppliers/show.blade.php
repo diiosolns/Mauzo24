@@ -18,7 +18,7 @@
                 <tbody>
                 @forelse ($docs as $d)
                     <tr><td><a href="{{ route('ops.bills.show', $d->transid) }}">#{{ $d->transid }}</a> <span class="small text-soft">{{ $d->category === 'Return' ? __('Debit note') : __('Invoice') }}</span></td>
-                        <td>{{ \Carbon\Carbon::parse($d->transdate)->format('d M Y') }}</td><td>{{ $d->external_ref ?? '—' }}</td>
+                        <td>{{ \App\Support\Prefs::date($d->transdate) }}</td><td>{{ $d->external_ref ?? '—' }}</td>
                         <td class="text-end">{{ $m($d->amounttotal) }}</td><td class="text-end">{{ $m($d->amountpaid) }}</td><td>@include('operations.partials.status', ['status' => $d->status, 'category' => $d->category])</td></tr>
                 @empty
                     <tr><td colspan="6" class="text-center text-soft py-3">{{ __('No purchases from this supplier yet.') }}</td></tr>
@@ -28,7 +28,7 @@
         <div class="row g-gs">
             <div class="col-md-6"><div class="card h-100"><div class="card-body">
                 <h6 class="card-title">{{ __('Purchase orders') }}</h6>
-                @forelse ($orders as $o)<a href="{{ route('ops.po.show', $o->id) }}" class="d-flex justify-content-between border-bottom py-1 small text-reset"><span>{{ $o->po_number }} · {{ $o->order_date->format('d M Y') }}</span><span>{{ $m($o->total) }} @include('operations.partials.status', ['status' => $o->status])</span></a>
+                @forelse ($orders as $o)<a href="{{ route('ops.po.show', $o->id) }}" class="d-flex justify-content-between border-bottom py-1 small text-reset"><span>{{ $o->po_number }} · {{ \App\Support\Prefs::date($o->order_date) }}</span><span>{{ $m($o->total) }} @include('operations.partials.status', ['status' => $o->status])</span></a>
                 @empty<p class="small text-soft mb-0">{{ __('No orders.') }}</p>@endforelse
             </div></div></div>
             <div class="col-md-6"><div class="card h-100"><div class="card-body">

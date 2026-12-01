@@ -66,7 +66,7 @@
                 <input type="number" id="posInvoiceDiscount" class="form-control" min="0" step="any" value="0">
             </div>
             <div class="col-sm-7 text-sm-end">
-                <div class="small text-soft">{{ __('Subtotal') }} <span id="posGross">0</span> {{ __('· Discount') }} <span id="posDiscount">0</span>@if ($settings['tax.enabled']) · {{ $settings['tax.name'] }} {{ rtrim(rtrim(number_format($settings['tax.rate'], 2), '0'), '.') }}%{{ $settings['tax.prices_include_tax'] ? ' incl.' : '' }} <span id="posTax">0</span>@endif</div>
+                <div class="small text-soft">{{ __('Subtotal') }} <span id="posGross">0</span> {{ __('· Discount') }} <span id="posDiscount">0</span>@if ($settings['tax.enabled']) · {{ $settings['tax.name'] }} {{ \App\Support\Money::qty($settings['tax.rate']) }}%{{ $settings['tax.prices_include_tax'] ? ' incl.' : '' }} <span id="posTax">0</span>@endif</div>
                 <div class="pos-total">{{ __('Total') }} <span id="posTotal">0</span></div>
             </div>
         </div>

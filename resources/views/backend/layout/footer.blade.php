@@ -5,19 +5,22 @@
                 <div class="nk-footer">
                     <div class="container-fluid">
                         <div class="nk-footer-wrap">
-                            <div class="nk-footer-copyright"> &copy; {{ date('Y') }} <a href="/" target="_blank" class="text-reset">{{ __('Mauzo24') }}</a>{{ __('. All rights reserved') }} 
+                            <div class="nk-footer-copyright"> &copy; {{ date('Y') }} <a href="{{ url('/') }}" class="text-reset">{{ __('Mauzo24') }}</a>{{ __('. All rights reserved') }} 
                             </div>
                             <div class="nk-footer-links">
                                 <ul class="nav nav-sm">
                                     <li class="nav-item">
-                                        <a href="#" class="nav-link">{{ __('About') }}</a>
+                                        <a href="{{ route('preferences.edit') }}" class="nav-link">{{ __('Preferences') }}</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="#" class="nav-link">{{ __('Support') }}</a>
+                                        <a href="{{ route('notifications.index') }}" class="nav-link">{{ __('Notifications') }}</a>
                                     </li>
+                                    @php $m24SupportEmail = app(\App\Services\Platform\PlatformSettings::class)->get('support.email'); @endphp
+                                    @if ($m24SupportEmail)
                                     <li class="nav-item">
-                                        <a href="#" class="nav-link">{{ __('Blog') }}</a>
+                                        <a href="mailto:{{ $m24SupportEmail }}" class="nav-link">{{ __('Support') }}</a>
                                     </li>
+                                    @endif
                                 </ul>
                             </div>
                         </div>
@@ -39,6 +42,7 @@
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>
 @include('partials.theme-script')
 @include('partials.page-helpers')
+@include('partials.ui-kit')
 <script src="{{ asset('backend/assets/js/scripts.js') }}"></script>
 
 

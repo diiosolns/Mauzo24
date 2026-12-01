@@ -10,7 +10,7 @@
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
     <thead><tr><th>{{ __('Run') }}</th><th>{{ __('Date') }}</th><th>{{ __('Product') }}</th><th class="text-end">{{ __('Quantity') }}</th><th class="text-end">{{ __('Unit cost') }}</th><th class="text-end">{{ __('Total cost') }}</th><th>{{ __('By') }}</th><th>{{ __('Status') }}</th></tr></thead>
     <tbody>@forelse ($runs as $r)
-        <tr><td><a href="{{ route('ops.production.show', $r->id) }}">{{ $r->productionid }}</a></td><td>{{ $r->created_at?->format('d M Y') ?? $r->productioncreated_at }}</td><td>{{ $r->product?->name }}</td>
+        <tr><td><a href="{{ route('ops.production.show', $r->id) }}">{{ $r->productionid }}</a></td><td>{{ \App\Support\Prefs::date($r->created_at) ?? $r->productioncreated_at }}</td><td>{{ $r->product?->name }}</td>
             <td class="text-end">{{ Money::qty($r->qnty) }}</td><td class="text-end">{{ $r->unit_cost ? Money::biz($r->unit_cost, 2) : '—' }}</td><td class="text-end">{{ Money::biz($r->totalprice) }}</td><td>{{ $r->user?->name }}</td>
             <td>@include('operations.partials.status', ['status' => $r->cancelled_at ? 'Cancelled' : 'Closed'])</td></tr>
     @empty <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-setting', 'title' => 'No production runs yet'])</td></tr> @endforelse</tbody>

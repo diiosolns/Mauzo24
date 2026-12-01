@@ -10,7 +10,7 @@
     @forelse ($bills as $b)
         @php $due = \Carbon\Carbon::parse($b->duedate ?? $b->transdate); @endphp
         <tr><td><a href="{{ route('ops.bills.show', $b->transid) }}">#{{ $b->transid }}</a></td><td>{{ $suppliers[$b->customerid] ?? '—' }}</td><td>{{ $b->external_ref ?? '—' }}</td>
-            <td>{{ \Carbon\Carbon::parse($b->transdate)->format('d M Y') }}</td><td class="{{ $due->isPast() ? 'text-danger' : '' }}">{{ $due->format('d M Y') }}</td>
+            <td>{{ \App\Support\Prefs::date($b->transdate) }}</td><td class="{{ $due->isPast() ? 'text-danger' : '' }}">{{ \App\Support\Prefs::date($due) }}</td>
             <td class="text-end">{{ Money::biz($b->amounttotal) }}</td><td class="text-end">{{ Money::biz($b->amountpaid) }}</td><td class="text-end fw-medium">{{ Money::biz((float) $b->amounttotal - (float) $b->amountpaid) }}</td></tr>
     @empty
         <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-check-circle', 'title' => 'No unpaid supplier invoices'])</td></tr>

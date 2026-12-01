@@ -16,7 +16,7 @@
         <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
             <thead><tr><th>{{ __('No.') }}</th><th>{{ __('Date') }}</th><th>{{ __('Description') }}</th><th>{{ __('Category') }}</th><th>{{ __('Account') }}</th><th class="text-end">{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
             <tbody>@forelse ($entries as $e)
-                <tr><td>{{ $e->income_number }}</td><td>{{ $e->received_date->format('d M Y') }}</td><td>{{ $e->description }}<div class="small text-soft">{{ $e->reference }}</div></td><td>{{ $e->category?->keyword ?? '—' }}</td>
+                <tr><td>{{ $e->income_number }}</td><td>{{ \App\Support\Prefs::date($e->received_date) }}</td><td>{{ $e->description }}<div class="small text-soft">{{ $e->reference }}</div></td><td>{{ $e->category?->keyword ?? '—' }}</td>
                     <td class="small">{{ $e->account?->accname ?? '—' }}</td><td class="text-end">{{ Money::biz($e->amount) }}</td><td>@include('operations.partials.status', ['status' => $e->status])</td>
                     <td>@if ($e->status === 'active') @can('income.reverse')<form method="POST" action="{{ route('ops.income.reverse', $e->id) }}" data-confirm="Reverse {{ $e->income_number }}?" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</td></tr>
             @empty<tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-coins', 'title' => 'No other income in this period'])</td></tr>@endforelse</tbody>

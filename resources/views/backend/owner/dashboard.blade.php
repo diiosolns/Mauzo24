@@ -40,7 +40,7 @@
                                                             <div class="d-none d-sm-inline-block nk-chart-project-active js-pureknob" data-readonly="true" data-size="110" data-angle-offset="0.4" data-angle-start="1" data-angle-end="1" data-value="{{ $percentageOfMonth }}" data-track-width="0.15"></div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Sales & income') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalSalesAmountCurrentMonth, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalSalesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> +2.7%
@@ -63,7 +63,7 @@
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Expenses') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalExpensesAmountCurrentMonth, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalExpensesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 10.5%
@@ -86,7 +86,7 @@
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Purchases') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalPurchasesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 2%
@@ -109,7 +109,7 @@
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Total Profit') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalSalesAmountCurrentMonth-$totalExpensesAmountCurrentMonth, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalSalesAmountCurrentMonth-$totalExpensesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 14.2%
@@ -144,19 +144,19 @@
                                             <div class="card-body d-flex flex-column justify-content-between">
                                                 <div class="row g-gs text-center">
                                                     <div class="col-6 col-sm-3">
-                                                        <div class="amount h2 mb-0 text-secondary">{{ number_format($totalSalesAmountCurrentMonth, 0) }}</div>
+                                                        <div class="amount h2 mb-0 text-secondary">{{ \App\Support\Prefs::number($totalSalesAmountCurrentMonth, 0) }}</div>
                                                         <span class="smaller">{{ __('Revenue') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
-                                                        <div class="amount h2 mb-0 text-primary">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }}</div>
+                                                        <div class="amount h2 mb-0 text-primary">{{ \App\Support\Prefs::number($totalPurchasesAmountCurrentMonth, 0) }}</div>
                                                         <span class="smaller">{{ __('Purchases') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
-                                                        <div class="amount h2 mb-0 text-danger">{{ number_format($totalExpensesAmountCurrentMonth, 0) }}</div>
+                                                        <div class="amount h2 mb-0 text-danger">{{ \App\Support\Prefs::number($totalExpensesAmountCurrentMonth, 0) }}</div>
                                                         <span class="smaller">{{ __('Expenses') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
-                                                        <div class="amount h2 mb-0 text-success">{{ number_format($totalSalesAmountCurrentMonth-$totalExpensesAmountCurrentMonth, 0) }}</div>
+                                                        <div class="amount h2 mb-0 text-success">{{ \App\Support\Prefs::number($totalSalesAmountCurrentMonth-$totalExpensesAmountCurrentMonth, 0) }}</div>
                                                         <span class="smaller">{{ __('Profit') }}</span>
                                                     </div>
                                                 </div><!-- .row -->

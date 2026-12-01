@@ -15,7 +15,7 @@
 <div class="row g-gs">
     <div class="col-lg-8"><div class="card"><div class="card-body"><h6 class="card-title">{{ __('Token purchases') }}</h6><div class="table-responsive"><table class="table table-sm align-middle mb-0">
         <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Meter') }}</th><th>{{ __('Token') }}</th><th class="text-end">{{ __('Units') }}</th><th class="text-end">{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
-        <tbody>@forelse ($purchases as $p)<tr><td>{{ $p->purchased_at?->format('d M Y') ?? $p->created_at?->format('d M Y') }}</td><td>{{ $p->meter_no }}</td><td class="small">{{ $p->token ?? '—' }}</td>
+        <tbody>@forelse ($purchases as $p)<tr><td>{{ \App\Support\Prefs::date($p->purchased_at) ?? \App\Support\Prefs::date($p->created_at) }}</td><td>{{ $p->meter_no }}</td><td class="small">{{ $p->token ?? '—' }}</td>
             <td class="text-end">{{ Money::qty(LegacyMoney::parse($p->unit)) }}</td><td class="text-end">{{ Money::biz(LegacyMoney::parse($p->amount)) }}</td><td>@include('operations.partials.status', ['status' => $p->status])</td>
             <td>@if ($p->status !== 'Reversed') @can('expenses.delete')<form method="POST" action="{{ route('ops.electricity.tokens.reverse', $p->id) }}" data-confirm="{{ __('Reverse this token purchase and its expense?') }}" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</td></tr>
         @empty<tr><td colspan="7" class="text-center text-soft py-3">{{ __('No purchases yet.') }}</td></tr>@endforelse</tbody>

@@ -29,7 +29,7 @@
                                                             <div class="nk-chart-project-active js-pureknob" data-readonly="true" data-size="110" data-angle-offset="0.4" data-angle-start="1" data-angle-end="1" data-value="{{ $percentageOfMonth }}" data-track-width="0.15"></div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Sales & income') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalSalesAmountToday, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalSalesAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> +2.7%
@@ -52,7 +52,7 @@
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Expenses') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalExpensesAmountToday, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalExpensesAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 10.5%
@@ -75,7 +75,7 @@
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Purchases') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalPurchasesAmountToday, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalPurchasesAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 2%
@@ -98,7 +98,7 @@
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
                                                                 <h5 class="title mb-3 mb-xl-5">{{ __('Wakala') }}</h5>
-                                                                <div class="amount h1">{{ number_format($totalWakalaAmountToday, 0) }}</div>
+                                                                <div class="amount h1">{{ \App\Support\Prefs::number($totalWakalaAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 14.2%

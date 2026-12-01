@@ -13,7 +13,7 @@
                         @isset($growth)
                             @if ($growth !== null)
                                 <span class="m24d-badge {{ $growth >= 0 ? 'm24d-up' : 'm24d-down' }}" title="{{ __('Compared with the previous period of the same length') }}">
-                                    <em class="icon ni {{ $growth >= 0 ? 'ni-arrow-up' : 'ni-arrow-down' }}"></em>{{ number_format(abs($growth), 1) }}%
+                                    <em class="icon ni {{ $growth >= 0 ? 'ni-arrow-up' : 'ni-arrow-down' }}"></em>{{ \App\Support\Prefs::number(abs($growth), 1) }}%
                                 </span>
                             @else
                                 <span class="m24d-badge m24d-flat" title="{{ __('No data in the previous period') }}">{{ __('new') }}</span>

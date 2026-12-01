@@ -1,7 +1,7 @@
 @extends($print ? 'operations.partials.print-layout' : 'layouts.business')
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); @endphp
 @section('title', 'Statement · '.$customer->name)
-@section('subtitle', $from->format('d M Y').' – '.$to->format('d M Y'))
+@section('subtitle', \App\Support\Prefs::date($from).' – '.\App\Support\Prefs::date($to))
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
     <form method="GET" class="d-flex gap-2"><input type="date" name="from" value="{{ $from->toDateString() }}" class="form-control form-control-sm" aria-label="{{ __('From') }}"><input type="date" name="to" value="{{ $to->toDateString() }}" class="form-control form-control-sm" aria-label="{{ __('To') }}"><button class="btn btn-sm btn-light">{{ __('Show') }}</button></form>
@@ -16,13 +16,13 @@
 <div class="row g-gs">
     <div class="{{ $print ? 'col-12' : 'col-xl-8' }}">
         <div class="card"><div class="card-body">
-            @if ($print)<h4 class="mb-0">{{ $business?->name }}</h4><p class="small text-soft">{{ __('Statement of account ·') }} {{ $customer->name }} · {{ $from->format('d M Y') }} – {{ $to->format('d M Y') }}</p>@endif
+            @if ($print)<h4 class="mb-0">{{ $business?->name }}</h4><p class="small text-soft">{{ __('Statement of account ·') }} {{ $customer->name }} · {{ \App\Support\Prefs::date($from) }} – {{ \App\Support\Prefs::date($to) }}</p>@endif
             <div class="table-responsive"><table class="table table-sm mb-0">
                 <thead><tr><th>{{ __('Date') }}</th><th>{{ __('Description') }}</th><th>{{ __('Reference') }}</th><th class="text-end">{{ __('Debit') }}</th><th class="text-end">{{ __('Credit') }}</th><th class="text-end">{{ __('Balance') }}</th></tr></thead>
                 <tbody>
-                    <tr class="text-soft"><td>{{ $from->format('d M Y') }}</td><td colspan="4">{{ __('Opening balance') }}</td><td class="text-end">{{ $m($opening) }}</td></tr>
+                    <tr class="text-soft"><td>{{ \App\Support\Prefs::date($from) }}</td><td colspan="4">{{ __('Opening balance') }}</td><td class="text-end">{{ $m($opening) }}</td></tr>
                     @forelse ($rows as $e)
-                        <tr><td class="text-nowrap">{{ $e['date']->format('d M Y') }}</td><td>{{ $e['type'] }}</td>
+                        <tr><td class="text-nowrap">{{ \App\Support\Prefs::date($e['date']) }}</td><td>{{ $e['type'] }}</td>
                             <td>@if ($e['link'] && ! $print)<a href="{{ $e['link'] }}">#{{ $e['ref'] }}</a>@else{{ $e['ref'] }}@endif</td>
                             <td class="text-end">{{ $e['debit'] ? $m($e['debit']) : '' }}</td><td class="text-end">{{ $e['credit'] ? $m($e['credit']) : '' }}</td><td class="text-end">{{ $m($e['balance']) }}</td></tr>
                     @empty

@@ -89,7 +89,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="tb-col">{{ number_format($transaction->amount, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($transaction->amount, 0) }}</td>
                                                     <td class="tb-col">{{ $transaction->type }}</td>
                                                     <td class="tb-col tb-col-xl">{{ $transaction->transdate }}</td>
                                                     <td class="tb-col tb-col-end">
@@ -128,8 +128,8 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }} </span>{{ number_format($TotalBalance,0) }}</div>
-                                                                <span class="smaller">{{ __('Total Balance TZS') }} {{ number_format($TotalBalance, 0) }}</span>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }} </span>{{ \App\Support\Prefs::number($TotalBalance,0) }}</div>
+                                                                <span class="smaller">{{ __('Total Balance TZS') }} {{ \App\Support\Prefs::number($TotalBalance, 0) }}</span>
                                                             </div>
                                                             <div class="pb-4">
                                                                 <a href="{{ route('banking.info') }}" class="btn btn-primary">{{ __('View accounts') }}</a>
@@ -142,7 +142,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($bankinfo->balance, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($bankinfo->balance, 0) }}</div>
                                                                         <span class="smaller"> {{ $bankinfo->bank }} | {{ $bankinfo->accno }}</span>
                                                                     </div>
                                                                 </li>
@@ -157,7 +157,7 @@
                                                                         <em class="icon ni ni-trend-up"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalWithdraw, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalWithdraw, 0) }}</div>
                                                                         <span class="smaller">{{ __('Withdraws') }}</span>
                                                                     </div>
                                                                 </li>
@@ -166,7 +166,7 @@
                                                                         <em class="icon ni ni-coins"></em>
                                                                     </div>
                                                                     <div class="amount-wrap">
-                                                                        <div class="amount h3 mb-0">{{ number_format($totalDeposite, 0) }}</div>
+                                                                        <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($totalDeposite, 0) }}</div>
                                                                         <span class="smaller">{{ __('Deposites') }}</span>
                                                                     </div>
                                                                 </li>

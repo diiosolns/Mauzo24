@@ -9,7 +9,7 @@
 @endphp
 @section('title', $labels[$type].' '.$doc->displayNumber())
 @section('subtitle')
-    {{ $doc->party->name ?? ($type === 'sales_receipt' ? __('Walk-in customer') : '') }}{{ $doc->party ? ' · ' : '' }}{{ $doc->issue_date?->format('d M Y') }}
+    {{ $doc->party->name ?? ($type === 'sales_receipt' ? __('Walk-in customer') : '') }}{{ $doc->party ? ' · ' : '' }}{{ \App\Support\Prefs::date($doc->issue_date) }}
     · @include('documents.partials.badge', ['doc' => $doc, 'state' => $state])
     @if ($doc->transid) · <a href="{{ route('ops.sales.show', $doc->transid) }}">{{ __('Sale #') }}{{ $doc->transid }}</a>@endif
 @endsection
@@ -71,9 +71,9 @@
     <div class="alert alert-info d-flex flex-wrap gap-2 align-items-center"><span class="text-break flex-grow-1"><strong>{{ __('Secure link:') }}</strong> <span id="shareLink">{{ session('share_link') }}</span></span>
         <button type="button" class="btn btn-sm btn-light" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('shareLink').textContent)">{{ __('Copy') }}</button></div>
 @endif
-@if ($doc->isVoid() && $doc->cancel_reason)<div class="alert alert-danger"><strong>{{ ucfirst($doc->status) }}</strong> {{ optional($doc->cancelled_at)->format('d M Y H:i') }} — {{ $doc->cancel_reason }}</div>@endif
+@if ($doc->isVoid() && $doc->cancel_reason)<div class="alert alert-danger"><strong>{{ ucfirst($doc->status) }}</strong> {{ \App\Support\Prefs::datetime($doc->cancelled_at) }} — {{ $doc->cancel_reason }}</div>@endif
 @if ($state && $state['awaiting_approval'])<div class="alert alert-warning">{{ __('The sale of this invoice is held for approval.') }} @can('sales.approve')<a href="{{ route('ops.sales.approvals') }}">{{ __('Review approvals') }}</a>@endcan</div>@endif
-@if ($doc->isExpired())<div class="alert alert-warning">{{ __('This quotation expired on') }} {{ $doc->valid_until->format('d M Y') }}{{ __('. You can still convert it, or duplicate it with new prices.') }}</div>@endif
+@if ($doc->isExpired())<div class="alert alert-warning">{{ __('This quotation expired on') }} {{ \App\Support\Prefs::date($doc->valid_until) }}{{ __('. You can still convert it, or duplicate it with new prices.') }}</div>@endif
 
 <div class="row g-gs">
     <div class="col-xl-8">
@@ -93,7 +93,7 @@
             <div class="d-flex justify-content-between"><span>{{ __('Total') }}</span><strong>{{ $doc->currency }} {{ $m($state['total']) }}</strong></div>
             <div class="d-flex justify-content-between"><span>{{ __('Paid') }}</span><span>{{ $m($state['paid']) }}</span></div>
             <div class="d-flex justify-content-between fw-bold {{ $state['state'] === 'overdue' ? 'text-danger' : '' }}"><span>{{ __('Balance') }}</span><span>{{ $m($state['balance']) }}</span></div>
-            @if ($doc->due_date)<div class="small text-soft mt-1">{{ __('Due') }} {{ $doc->due_date->format('d M Y') }}</div>@endif
+            @if ($doc->due_date)<div class="small text-soft mt-1">{{ __('Due') }} {{ \App\Support\Prefs::date($doc->due_date) }}</div>@endif
             @can('receivables.manage')@if ($state['balance'] > 0.009 && ! $state['awaiting_approval'])
                 <hr><form method="POST" action="{{ route('documents.payment', $doc->id) }}">@csrf
                     <div class="row g-2">
@@ -128,7 +128,7 @@
         </div></div>
         @endcan
         @elseif ($type === 'delivery_note' && $doc->received_by)
-            <div class="alert alert-success">{{ __('Delivered') }} {{ optional($doc->delivered_at)->format('d M Y H:i') }} {{ __('· received by') }} {{ $doc->received_by }}</div>
+            <div class="alert alert-success">{{ __('Delivered') }} {{ \App\Support\Prefs::datetime($doc->delivered_at) }} {{ __('· received by') }} {{ $doc->received_by }}</div>
         @endif
 
         @if ($allocations->isNotEmpty())
@@ -158,7 +158,7 @@
             <ul class="list-unstyled small mb-0">
                 @foreach ($events as $e)
                     <li class="py-1 border-bottom"><strong>{{ ucfirst(str_replace('_', ' ', $e->event)) }}</strong>@if ($e->from_status !== $e->to_status && $e->to_status) <span class="text-soft">({{ $e->from_status ?? 'new' }} → {{ $e->to_status }})</span>@endif
-                        <div class="text-soft">{{ $e->created_at?->format('d M Y H:i') }} · {{ $e->user->name ?? __('System') }}@if (! empty($e->meta['reason'])) · {{ $e->meta['reason'] }}@endif @if (! empty($e->meta['to']) && is_string($e->meta['to'])) · {{ $e->meta['to'] }}@endif</div></li>
+                        <div class="text-soft">{{ \App\Support\Prefs::datetime($e->created_at) }} · {{ $e->user->name ?? __('System') }}@if (! empty($e->meta['reason'])) · {{ $e->meta['reason'] }}@endif @if (! empty($e->meta['to']) && is_string($e->meta['to'])) · {{ $e->meta['to'] }}@endif</div></li>
                 @endforeach
             </ul>
             @if ($deliveries->isNotEmpty())
@@ -166,7 +166,7 @@
                 <ul class="list-unstyled small mb-0">
                     @foreach ($deliveries as $dl)
                         <li class="py-1 border-bottom">{{ ucfirst($dl->channel) }}@if ($dl->recipient) · {{ $dl->recipient }}@endif @if ($dl->status !== 'sent')<span class="badge text-bg-danger-soft">{{ $dl->status }}</span>@endif
-                            <div class="text-soft">{{ $dl->created_at?->format('d M Y H:i') }} · {{ $dl->user->name ?? __('Public link') }}@if ($dl->link_expires_at) {{ __('· link valid until') }} {{ $dl->link_expires_at->format('d M Y') }}@endif</div></li>
+                            <div class="text-soft">{{ \App\Support\Prefs::datetime($dl->created_at) }} · {{ $dl->user->name ?? __('Public link') }}@if ($dl->link_expires_at) {{ __('· link valid until') }} {{ \App\Support\Prefs::date($dl->link_expires_at) }}@endif</div></li>
                     @endforeach
                 </ul>
             @endif

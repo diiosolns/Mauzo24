@@ -24,7 +24,9 @@
     </div>
 </div></div></div>
 @include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-light btn-sm m24-theme-floating', 'm24ToggleLabel' => true])
+@include('partials.language-switcher', ['m24LangFloating' => true])
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>
 @include('partials.theme-script')
+@include('partials.ui-kit')
 </body>
 </html>

@@ -9,20 +9,20 @@
 
 @section('content')
 <div class="row g-gs mb-4">
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Registered businesses', 'value' => number_format($k['businesses_total']), 'icon' => 'ni-building', 'tone' => 'primary',
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Registered businesses', 'value' => \App\Support\Prefs::number($k['businesses_total']), 'icon' => 'ni-building', 'tone' => 'primary',
         'sub' => "<span class='text-success'>{$k['businesses_active']} active</span> · <span class='text-danger'>{$k['businesses_suspended']} suspended</span> · {$k['businesses_expired']} expired", 'href' => route('platform.businesses.index')])</div>
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Registered users', 'value' => number_format($k['users_total']), 'icon' => 'ni-users', 'tone' => 'info',
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Registered users', 'value' => \App\Support\Prefs::number($k['users_total']), 'icon' => 'ni-users', 'tone' => 'info',
         'sub' => $k['users_suspended'].' suspended', 'href' => route('platform.users.index')])</div>
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Active subscriptions', 'value' => number_format($k['subscriptions_active']), 'icon' => 'ni-repeat', 'tone' => 'success',
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Active subscriptions', 'value' => \App\Support\Prefs::number($k['subscriptions_active']), 'icon' => 'ni-repeat', 'tone' => 'success',
         'sub' => "{$k['subscriptions_trial']} on trial · {$k['subscriptions_inactive']} inactive · {$k['subscriptions_pending']} pending", 'href' => route('platform.subscriptions.index')])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Revenue ('.$period->label().')', 'value' => $tzs($k['revenue_period']), 'icon' => 'ni-coins', 'tone' => 'success',
         'sub' => 'This year: '.$tzs($k['revenue_year']), 'href' => route('platform.reports.show', ['revenue'] + $period->query())])</div>
 
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'New registrations', 'value' => number_format($k['registrations_period']), 'icon' => 'ni-user-add', 'tone' => 'primary',
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'New registrations', 'value' => \App\Support\Prefs::number($k['registrations_period']), 'icon' => 'ni-user-add', 'tone' => 'primary',
         'sub' => "Today {$k['registrations_today']} · Month {$k['registrations_month']} · Year {$k['registrations_year']}"])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Outstanding payments', 'value' => $tzs($k['outstanding_amount']), 'icon' => 'ni-alert-circle', 'tone' => 'warning',
         'sub' => "{$k['outstanding_invoices']} unpaid invoice(s) · {$k['payments_pending']} payment(s) to verify", 'href' => route('platform.invoices.index', ['status' => 'outstanding'])])</div>
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Expiring in '.$k['expiring_days'].' days', 'value' => number_format($k['expiring_count']), 'icon' => 'ni-clock', 'tone' => 'danger',
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Expiring in '.$k['expiring_days'].' days', 'value' => \App\Support\Prefs::number($k['expiring_count']), 'icon' => 'ni-clock', 'tone' => 'danger',
         'href' => route('platform.subscriptions.index', ['expiring' => 1])])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Renewals / cancellations', 'value' => $k['renewals_period'].' / '.$k['cancellations_period'], 'icon' => 'ni-swap', 'tone' => 'info',
         'sub' => "{$k['activations_period']} activations · {$k['expirations_period']} expirations"])</div>
@@ -94,7 +94,7 @@
             @forelse ($expiring as $s)
                 <a href="{{ route('platform.subscriptions.show', $s) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
                     <span><span class="fw-medium">{{ $s->business?->name ?? $s->businessid }}</span><br><span class="small text-soft">{{ $s->plan?->name }} · @include('platform.partials.status', ['status' => $s->status])</span></span>
-                    <span class="small">{{ $s->ends_at?->format('d M Y') }}</span>
+                    <span class="small">{{ \App\Support\Prefs::date($s->ends_at) }}</span>
                 </a>
             @empty
                 @include('platform.partials.empty', ['icon' => 'ni-calendar-check', 'title' => 'Nothing expiring soon'])

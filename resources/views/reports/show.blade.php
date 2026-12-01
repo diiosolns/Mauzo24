@@ -125,7 +125,7 @@
         </div>
         @if ($page->total() > 0)
         <div class="card-inner d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3">
-            <span class="small text-soft">{{ number_format($page->firstItem() ?? 0) }}–{{ number_format($page->lastItem() ?? 0) }} {{ __('of') }} {{ number_format($page->total()) }} {{ __('rows · totals cover all rows') }}</span>
+            <span class="small text-soft">{{ \App\Support\Prefs::number($page->firstItem() ?? 0) }}–{{ \App\Support\Prefs::number($page->lastItem() ?? 0) }} {{ __('of') }} {{ \App\Support\Prefs::number($page->total()) }} {{ __('rows · totals cover all rows') }}</span>
             <div class="d-flex align-items-center gap-2">
                 <form method="GET" class="d-flex align-items-center gap-1">@foreach ($ctx->query() + (request('business') ? ['business' => request('business')] : []) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
                     <label for="perPage" class="small text-soft">{{ __('Rows') }}</label><select id="perPage" name="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">@foreach ([25, 50, 100] as $n)<option @selected((int) request('per_page', 25) === $n)>{{ $n }}</option>@endforeach</select></form>

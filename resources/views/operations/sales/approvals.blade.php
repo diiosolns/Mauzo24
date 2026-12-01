@@ -11,7 +11,7 @@
         <thead><tr><th>{{ __('Sale') }}</th><th>{{ __('Date') }}</th><th>{{ __('Customer') }}</th><th class="text-end">{{ __('Total') }}</th><th>{{ __('Why held') }}</th><th></th></tr></thead>
         <tbody>
         @foreach ($pending as $s)
-            <tr><td><a href="{{ route('ops.sales.show', $s->transid) }}">#{{ $s->transid }}</a></td><td>{{ \Carbon\Carbon::parse($s->transdate)->format('d M Y H:i') }}</td>
+            <tr><td><a href="{{ route('ops.sales.show', $s->transid) }}">#{{ $s->transid }}</a></td><td>{{ \App\Support\Prefs::datetime($s->transdate, false) }}</td>
                 <td>{{ $customers[$s->customerid] ?? __('Walk-in') }}</td><td class="text-end">{{ Money::biz($s->amounttotal) }}</td>
                 <td class="small text-soft">{{ \Illuminate\Support\Str::after($s->remarks, '[Held for approval: ') ? rtrim(\Illuminate\Support\Str::after($s->remarks, '[Held for approval: '), ']') : '' }}</td>
                 <td class="text-nowrap">

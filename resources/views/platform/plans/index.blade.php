@@ -22,7 +22,7 @@
                 <p class="small text-soft mt-2">{{ $plan->description }}</p>
                 <div class="mb-3">
                     @forelse ($plan->prices as $p)
-                        <div class="d-flex justify-content-between small border-bottom py-1 {{ $p->is_active ? '' : 'text-decoration-line-through text-soft' }}"><span>{{ ucfirst($p->billing_cycle) }}</span><span class="fw-bold">{{ __('TZS') }} {{ number_format((float) $p->price) }}</span></div>
+                        <div class="d-flex justify-content-between small border-bottom py-1 {{ $p->is_active ? '' : 'text-decoration-line-through text-soft' }}"><span>{{ ucfirst($p->billing_cycle) }}</span><span class="fw-bold">{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $p->price) }}</span></div>
                     @empty <div class="small text-soft">{{ __('No paid cycles (free / grandfathered)') }}</div> @endforelse
                     @if ($plan->trial_days)<div class="small text-soft mt-1">{{ $plan->trial_days }}{{ __('-day trial') }}</div>@endif
                 </div>
@@ -32,7 +32,7 @@
                         @if ($def['type'] === 'module')
                             <li><em class="icon ni {{ !$f || $f->enabled ? 'ni-check text-success' : 'ni-cross text-danger' }}"></em> {{ $def['label'] }}</li>
                         @else
-                            <li><em class="icon ni ni-users text-soft"></em> {{ $def['label'] }}: <strong>{{ $f && $f->limit_value !== null ? number_format($f->limit_value) : __('Unlimited') }}</strong></li>
+                            <li><em class="icon ni ni-users text-soft"></em> {{ $def['label'] }}: <strong>{{ $f && $f->limit_value !== null ? \App\Support\Prefs::number($f->limit_value) : __('Unlimited') }}</strong></li>
                         @endif
                     @endforeach
                 </ul>

@@ -306,6 +306,7 @@
                             <div class="nk-header-tools">
                                 @if (Route::has('login'))
                                 <ul class="nk-quick-nav ms-2">
+                                    <li>@include('partials.language-switcher', ['m24LangClass' => 'btn btn-icon btn-md btn-zoom'])</li>
                                     <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                     
                                      @auth

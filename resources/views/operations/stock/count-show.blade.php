@@ -2,7 +2,7 @@
 @php use App\Support\Money; $draft = $count->status === 'draft'; @endphp
 @section('title', 'Stock count '.$count->reference)
 @section('subtitle')
-    {{ $count->location?->name }} {{ __('· started') }} {{ $count->created_at->format('d M Y H:i') }} {{ __('by') }} {{ $count->user?->name }} · @include('operations.partials.status', ['status' => $count->status])
+    {{ $count->location?->name }} {{ __('· started') }} {{ \App\Support\Prefs::datetime($count->created_at) }} {{ __('by') }} {{ $count->user?->name }} · @include('operations.partials.status', ['status' => $count->status])
 @endsection
 @section('actions')
 @if ($draft)<form method="POST" action="{{ route('ops.counts.cancel', $count->id) }}" data-confirm="{{ __('Cancel this stock count?') }}">@csrf<button class="btn btn-sm btn-outline-danger">{{ __('Cancel count') }}</button></form>@endif

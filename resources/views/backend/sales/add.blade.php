@@ -339,7 +339,7 @@
                                                                     </div>
                                                                     <div class="media-text">
                                                                         <a href="{{ route('product.index') }}" class="title">{{ __('Products (Sold Items)') }}</a>
-                                                                        <span class="text smaller">{{ number_format($productCount, 0) }}</span>
+                                                                        <span class="text smaller">{{ \App\Support\Prefs::number($productCount, 0) }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -371,7 +371,7 @@
                                                                     </div>
                                                                     <div class="media-text">
                                                                         <a href="{{ route('dropdown.index') }}" class="title">{{ __('Services (Non-inventory)') }}</a>
-                                                                        <span class="text smaller">{{ number_format($dropdownCount, 0) }}</span>
+                                                                        <span class="text smaller">{{ \App\Support\Prefs::number($dropdownCount, 0) }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -403,7 +403,7 @@
                                                                     </div>
                                                                     <div class="media-text">
                                                                         <a href="{{ route('customer.index') }}" class="title">{{ __('Customers') }}</a>
-                                                                        <span class="text smaller">{{ number_format($customerCount, 0) }}</span>
+                                                                        <span class="text smaller">{{ \App\Support\Prefs::number($customerCount, 0) }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>

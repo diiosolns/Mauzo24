@@ -60,8 +60,8 @@
                     <td>{{ $b->owner?->name ?? '—' }}<div class="small text-soft">{{ $b->owner?->phone }}</div></td>
                     <td>{{ $b->city }}<div class="small text-soft">{{ $b->country }}</div></td>
                     <td>@include('platform.partials.status', ['status' => $b->status])</td>
-                    <td>@if ($sub){{ $sub->plan?->name }} @include('platform.partials.status', ['status' => $sub->status])@if($sub->ends_at)<div class="small text-soft">{{ __('until') }} {{ $sub->ends_at->format('d M Y') }}</div>@endif @else<span class="text-soft small">{{ __('No subscription') }}</span>@endif</td>
-                    <td class="small">{{ $b->created_at?->format('d M Y') ?? '—' }}</td>
+                    <td>@if ($sub){{ $sub->plan?->name }} @include('platform.partials.status', ['status' => $sub->status])@if($sub->ends_at)<div class="small text-soft">{{ __('until') }} {{ \App\Support\Prefs::date($sub->ends_at) }}</div>@endif @else<span class="text-soft small">{{ __('No subscription') }}</span>@endif</td>
+                    <td class="small">{{ \App\Support\Prefs::date($b->created_at) ?? '—' }}</td>
                     <td class="text-end"><a href="{{ route('platform.businesses.show', $b) }}" class="btn btn-sm btn-outline-primary">{{ __('Open') }}</a></td>
                 </tr>
             @endforeach

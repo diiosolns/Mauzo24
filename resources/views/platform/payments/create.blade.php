@@ -12,7 +12,7 @@
                 <select id="invoice_id" name="invoice_id" class="form-select" onchange="var o=this.selectedOptions[0]; if(o.dataset.business){document.getElementById('businessid').value=o.dataset.business; document.getElementById('amount').value=o.dataset.balance;}">
                     <option value="">{{ __('— No invoice (reconcile later) —') }}</option>
                     @foreach ($openInvoices as $i)
-                        <option value="{{ $i->id }}" data-business="{{ $i->businessid }}" data-balance="{{ $i->balance() }}" @selected(old('invoice_id', $invoice?->id) == $i->id)>{{ $i->invoice_number }} · {{ $i->business?->name ?? $i->businessid }} {{ __('· balance TZS') }} {{ number_format($i->balance()) }}</option>
+                        <option value="{{ $i->id }}" data-business="{{ $i->businessid }}" data-balance="{{ $i->balance() }}" @selected(old('invoice_id', $invoice?->id) == $i->id)>{{ $i->invoice_number }} · {{ $i->business?->name ?? $i->businessid }} {{ __('· balance TZS') }} {{ \App\Support\Prefs::number($i->balance()) }}</option>
                     @endforeach
                 </select></div>
             <div class="col-md-6"><label class="form-label" for="businessid">{{ __('Business ID *') }}</label><input id="businessid" name="businessid" class="form-control" required value="{{ old('businessid', $businessid) }}"></div>

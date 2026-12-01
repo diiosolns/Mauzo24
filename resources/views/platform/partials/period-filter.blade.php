@@ -14,5 +14,5 @@
         <div><label class="form-label small mb-1">{{ __('To') }}</label><input type="date" name="to" class="form-control form-control-sm" value="{{ $period->to->toDateString() }}"></div>
         <div class="align-self-end"><button class="btn btn-sm btn-primary" type="submit">{{ __('Apply') }}</button></div>
     </div>
-    <div class="col-sm-auto small text-soft align-self-center">{{ $period->from->format('d M Y') }} – {{ $period->to->format('d M Y') }}</div>
+    <div class="col-sm-auto small text-soft align-self-center">{{ \App\Support\Prefs::date($period->from) }} – {{ \App\Support\Prefs::date($period->to) }}</div>
 </form>

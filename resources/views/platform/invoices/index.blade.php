@@ -28,7 +28,7 @@
                 <select id="status" name="status" class="form-select"><option value="">{{ __('Any') }}</option><option value="outstanding" @selected(request('status')==='outstanding')>{{ __('Outstanding') }}</option>
                     @foreach (['unpaid', 'partially_paid', 'paid', 'void', 'refunded'] as $s)<option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>@endforeach</select></div>
             <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">{{ __('Filter') }}</button><a href="{{ route('platform.invoices.index') }}" class="btn btn-light">{{ __('Reset') }}</a></div>
-            <div class="col-md-2 text-md-end small">{{ __('Outstanding total') }}<br><strong>{{ __('TZS') }} {{ number_format($outstanding, 2) }}</strong></div>
+            <div class="col-md-2 text-md-end small">{{ __('Outstanding total') }}<br><strong>{{ __('TZS') }} {{ \App\Support\Prefs::number($outstanding, 2) }}</strong></div>
         </form>
     </div>
     @if ($invoices->isEmpty())
@@ -39,12 +39,12 @@
         <tbody>
         @foreach ($invoices as $i)
             <tr>
-                <td>{{ $i->invoice_number }}<div class="small text-soft">{{ $i->issued_at?->format('d M Y') }}</div></td>
+                <td>{{ $i->invoice_number }}<div class="small text-soft">{{ \App\Support\Prefs::date($i->issued_at) }}</div></td>
                 <td>{{ $i->business?->name ?? $i->businessid }}</td>
                 <td>{{ $i->kind }}<div class="small text-soft">{{ $i->plan?->name }} {{ $i->billing_cycle }}</div></td>
-                <td>{{ __('TZS') }} {{ number_format((float) $i->amount) }}</td><td>{{ __('TZS') }} {{ number_format((float) $i->amount_paid) }}</td>
+                <td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $i->amount) }}</td><td>{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $i->amount_paid) }}</td>
                 <td>@include('platform.partials.status', ['status' => $i->status])</td>
-                <td class="small {{ $i->isOutstanding() && $i->due_at?->isPast() ? 'text-danger fw-bold' : '' }}">{{ $i->due_at?->format('d M Y') }}</td>
+                <td class="small {{ $i->isOutstanding() && $i->due_at?->isPast() ? 'text-danger fw-bold' : '' }}">{{ \App\Support\Prefs::date($i->due_at) }}</td>
                 <td class="text-end"><a href="{{ route('platform.invoices.show', $i) }}" class="btn btn-sm btn-outline-primary">{{ __('Open') }}</a></td>
             </tr>
         @endforeach

@@ -27,7 +27,7 @@
                 @forelse ($invoice->payments as $p)
                     <li class="list-group-item d-flex justify-content-between">
                         <span><a href="{{ route('platform.payments.show', $p) }}">{{ $p->reference }}</a><br><span class="text-soft">{{ config('platform.payment_methods.'.$p->method, $p->method) }} · {{ $p->provider_reference }}</span></span>
-                        <span class="text-end">{{ __('TZS') }} {{ number_format((float) $p->amount) }}<br>@include('platform.partials.status', ['status' => $p->status])</span>
+                        <span class="text-end">{{ __('TZS') }} {{ \App\Support\Prefs::number((float) $p->amount) }}<br>@include('platform.partials.status', ['status' => $p->status])</span>
                     </li>
                 @empty
                     <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => 'No payments recorded'])</li>

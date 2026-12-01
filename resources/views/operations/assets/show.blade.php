@@ -34,7 +34,7 @@
         </div></form>
         @endcan
         <div class="card"><div class="card-body"><h6 class="card-title">{{ __('History') }}</h6>
-            @forelse ($events as $e)<div class="d-flex justify-content-between border-bottom py-1 small"><span>{{ $e->created_at?->format('d M Y') }} · {{ ucfirst($e->event) }} · {{ $e->note }} <span class="text-soft">{{ $e->user?->name }}</span></span>
+            @forelse ($events as $e)<div class="d-flex justify-content-between border-bottom py-1 small"><span>{{ \App\Support\Prefs::date($e->created_at) }} · {{ ucfirst($e->event) }} · {{ $e->note }} <span class="text-soft">{{ $e->user?->name }}</span></span>
                 <span>{{ Money::biz($e->value_before) }} → {{ Money::biz($e->value_after) }}</span></div>
             @empty<p class="small text-soft mb-0">{{ __('No changes recorded.') }}</p>@endforelse
         </div></div>
@@ -55,7 +55,7 @@
                     <button class="btn btn-outline-danger w-100">{{ __('Dispose') }}</button></form>
             </div></div>
         @endcan @else
-            <div class="alert alert-secondary small">{{ __('Disposed on') }} {{ $asset->disposed_at?->format('d M Y') }} {{ __('for') }} {{ Money::biz($asset->disposal_value) }}: {{ $asset->disposal_reason }}</div>
+            <div class="alert alert-secondary small">{{ __('Disposed on') }} {{ \App\Support\Prefs::date($asset->disposed_at) }} {{ __('for') }} {{ Money::biz($asset->disposal_value) }}: {{ $asset->disposal_reason }}</div>
         @endif
         @include('operations.partials.attachments', ['type' => 'asset', 'id' => $asset->id, 'canAttach' => auth()->user()->can('assets.update')])
     </div>

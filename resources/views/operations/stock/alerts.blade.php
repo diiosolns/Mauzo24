@@ -15,7 +15,7 @@
     @foreach ([['Expired batches', $alerts['expired'], 'danger'], ['Expiring within '.$alerts['expiry_days'].' days', $alerts['expiring'], 'warning']] as [$title, $list, $tone])
     <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h6 class="card-title">{{ $title }} <span class="badge text-bg-{{ $tone }}-soft">{{ $list->count() }}</span></h6>
         @forelse ($list as $b)
-            <div class="d-flex justify-content-between align-items-center border-bottom py-1 small"><span><a href="{{ route('ops.stock.card', $b->product_id) }}">{{ $b->product?->name }}</a> {{ __('· batch') }} {{ $b->batch_no }} · {{ $b->expiry_date->format('d M Y') }}</span>
+            <div class="d-flex justify-content-between align-items-center border-bottom py-1 small"><span><a href="{{ route('ops.stock.card', $b->product_id) }}">{{ $b->product?->name }}</a> {{ __('· batch') }} {{ $b->batch_no }} · {{ \App\Support\Prefs::date($b->expiry_date) }}</span>
                 <span>{{ Money::qty($b->qty_remaining) }}
                 @if ($b->expiry_date->isPast()) @can('inventory.adjust')
                     <form method="POST" action="{{ route('ops.stock.adjust') }}" class="d-inline" data-confirm="Write off {{ Money::qty($b->qty_remaining) }} expired {{ $b->product?->name }} (batch {{ $b->batch_no }})?">@csrf

@@ -15,8 +15,8 @@
         <thead><tr><th>{{ __('Order') }}</th><th>{{ __('Supplier') }}</th><th>{{ __('Ordered') }}</th><th>{{ __('Expected') }}</th><th class="text-end">{{ __('Total') }}</th><th>{{ __('Status') }}</th></tr></thead>
         <tbody>
         @forelse ($orders as $o)
-            <tr><td><a href="{{ route('ops.po.show', $o->id) }}">{{ $o->po_number }}</a></td><td>{{ $o->supplier?->name }}</td><td>{{ $o->order_date->format('d M Y') }}</td>
-                <td>{{ $o->expected_date?->format('d M Y') ?? '—' }}</td><td class="text-end">{{ Money::biz($o->total) }}</td><td>@include('operations.partials.status', ['status' => $o->status])</td></tr>
+            <tr><td><a href="{{ route('ops.po.show', $o->id) }}">{{ $o->po_number }}</a></td><td>{{ $o->supplier?->name }}</td><td>{{ \App\Support\Prefs::date($o->order_date) }}</td>
+                <td>{{ \App\Support\Prefs::date($o->expected_date) ?? '—' }}</td><td class="text-end">{{ Money::biz($o->total) }}</td><td>@include('operations.partials.status', ['status' => $o->status])</td></tr>
         @empty
             <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No purchase orders yet'])</td></tr>
         @endforelse

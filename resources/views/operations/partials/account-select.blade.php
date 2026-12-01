@@ -9,7 +9,7 @@
         <select name="{{ $name ?? 'account_id' }}" id="{{ $name ?? 'account_id' }}" class="form-select" @if($required ?? false) required @endif>
             <option value="">{{ ($required ?? false) ? __('Choose an account') : __('Not linked to an account') }}</option>
             @foreach ($m24Accounts as $acc)
-                <option value="{{ $acc->id }}" @selected((string) old($name ?? 'account_id', $selected ?? '') === (string) $acc->id)>{{ $acc->accname }} · {{ $acc->bank }}{{ $acc->kind ? ' ('.($m24Kinds[$acc->kind] ?? $acc->kind).')' : '' }} — {{ number_format((float) $acc->balance) }}</option>
+                <option value="{{ $acc->id }}" @selected((string) old($name ?? 'account_id', $selected ?? '') === (string) $acc->id)>{{ $acc->accname }} · {{ $acc->bank }}{{ $acc->kind ? ' ('.($m24Kinds[$acc->kind] ?? $acc->kind).')' : '' }} — {{ \App\Support\Prefs::number((float) $acc->balance) }}</option>
             @endforeach
         </select>
     </div>

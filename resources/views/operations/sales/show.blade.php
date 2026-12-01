@@ -2,7 +2,7 @@
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); $balance = (float) $sale->amounttotal - (float) $sale->amountpaid; @endphp
 @section('title', ($isReturn ? 'Return' : 'Sale').' #'.$sale->transid)
 @section('subtitle')
-    {{ \Carbon\Carbon::parse($sale->transdate)->format('d M Y H:i') }} · {{ $customer?->name ?? __('Walk-in customer') }} · @include('operations.partials.status', ['status' => $sale->status, 'category' => $sale->category])
+    {{ \App\Support\Prefs::datetime($sale->transdate, false) }} · {{ $customer?->name ?? __('Walk-in customer') }} · @include('operations.partials.status', ['status' => $sale->status, 'category' => $sale->category])
 @endsection
 @section('actions')
 <div class="d-flex flex-wrap gap-2">
@@ -81,7 +81,7 @@
             @forelse ($payments as $p)
                 <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
                     <span><strong>{{ $p->receipt_no }}</strong> · {{ $methods[$p->method] ?? ucfirst(str_replace('_', ' ', $p->method)) }}{{ $p->account ? ' → '.$p->account->accname : '' }}{{ $p->reference ? ' · '.$p->reference : '' }}
-                        <span class="text-soft">· {{ optional($p->paid_at)->format('d M Y H:i') }} · {{ $p->user?->name }}</span></span>
+                        <span class="text-soft">· {{ \App\Support\Prefs::datetime($p->paid_at) }} · {{ $p->user?->name }}</span></span>
                     <span class="text-nowrap">{{ $p->direction === 'out' ? '−' : '' }}{{ $m($p->amount) }} @include('operations.partials.status', ['status' => $p->status])
                         @if (isset($receipts[$p->id]))
                             <a href="{{ route('documents.show', $receipts[$p->id]) }}" class="btn btn-link btn-sm p-0 ms-2">{{ __('Receipt') }}</a>
@@ -105,7 +105,7 @@
             <h6 class="card-title">{{ __('Related documents') }}</h6>
             @foreach ($related as $r)
                 <a href="{{ route('ops.sales.show', $r->transid) }}" class="d-flex justify-content-between border-bottom py-2 small text-reset">
-                    <span>#{{ $r->transid }} · {{ $r->category === 'Return' ? __('Return') : ($r->source === 'exchange' ? __('Exchange sale') : __('Sale')) }} · {{ \Carbon\Carbon::parse($r->transdate)->format('d M Y') }}</span>
+                    <span>#{{ $r->transid }} · {{ $r->category === 'Return' ? __('Return') : ($r->source === 'exchange' ? __('Exchange sale') : __('Sale')) }} · {{ \App\Support\Prefs::date($r->transdate) }}</span>
                     <span>{{ $m($r->amounttotal) }} @include('operations.partials.status', ['status' => $r->status])</span>
                 </a>
             @endforeach

@@ -19,7 +19,7 @@
 
 @section('title', __('Business dashboard'))
 @section('subtitle')
-    {{ $d['business']['name'] }} · {{ $filter->label() }}@if ($filter->period !== 'custom') <span class="text-soft">({{ $filter->from->format('d M Y') }} – {{ $filter->to->format('d M Y') }})</span>@endif
+    {{ $d['business']['name'] }} · {{ $filter->label() }}@if ($filter->period !== 'custom') <span class="text-soft">({{ \App\Support\Prefs::date($filter->from) }} – {{ \App\Support\Prefs::date($filter->to) }})</span>@endif
 @endsection
 
 @section('actions')
@@ -139,12 +139,12 @@
             'value' => $m($k['inventory_value']), 'sub' => $k['products_in_stock'].' products in stock · now',
             'hint' => 'Current stock on hand valued at average cost (not selling price). Inventory is a current snapshot, not historical.'])
         @include('backend.analytics.partials.kpi', ['key' => 'low_stock_count', 'label' => 'Low-stock products', 'icon' => 'ni-alert-circle', 'tone' => $k['low_stock_count'] > 0 ? 'danger' : 'success',
-            'value' => number_format($k['low_stock_count']), 'sub' => 'At or below reorder level',
+            'value' => \App\Support\Prefs::number($k['low_stock_count']), 'sub' => 'At or below reorder level',
             'hint' => 'Products whose quantity is at or below their reorder level (default '.config('analytics.low_stock_threshold').').'])
     @endif
     @if ($can['sales'])
         @include('backend.analytics.partials.kpi', ['key' => 'total_customers', 'label' => 'Customers', 'icon' => 'ni-users', 'tone' => 'primary',
-            'value' => number_format($k['total_customers']), 'sub' => $k['new_customers'].' new · '.$k['active_customers'].' bought in period',
+            'value' => \App\Support\Prefs::number($k['total_customers']), 'sub' => $k['new_customers'].' new · '.$k['active_customers'].' bought in period',
             'hint' => 'Active customers on record; new = added in the period; bought = customers with at least one sale in the period.'])
     @endif
 </div>
@@ -256,7 +256,7 @@
             @endif
             <ul class="small mb-0 ps-3">
                 <li>@if ($ins['sales_decline']['change'] === null) {{ __('No sales in the previous period to compare with.') }}
-                    @else {{ __('Revenue') }} {{ $ins['sales_decline']['change'] >= 0 ? 'up' : 'down' }} {{ number_format(abs($ins['sales_decline']['change']), 1) }}{{ __('% vs previous period (') }}{{ $m($ins['sales_decline']['previous_revenue']) }} → {{ $m($ins['sales_decline']['revenue']) }}). @endif</li>
+                    @else {{ __('Revenue') }} {{ $ins['sales_decline']['change'] >= 0 ? 'up' : 'down' }} {{ \App\Support\Prefs::number(abs($ins['sales_decline']['change']), 1) }}{{ __('% vs previous period (') }}{{ $m($ins['sales_decline']['previous_revenue']) }} → {{ $m($ins['sales_decline']['revenue']) }}). @endif</li>
                 <li>{{ $ins['sales_decline']['weekly_decline_streak'] > 0 ? __('Weekly sales fell ').$ins['sales_decline']['weekly_decline_streak'].' week(s) in a row.' : __('No consecutive weekly declines in the last 4 weeks.') }}</li>
             </ul>
         </div>
@@ -269,7 +269,7 @@
             <h6 class="m24d-card-title"><em class="icon ni ni-alert-circle"></em> {{ __('Low-stock alerts') }} <span class="badge bg-light text-dark">{{ $ins['low_stock']['count'] }}</span></h6>
             @forelse ($ins['low_stock']['items'] as $p)
                 <div class="m24d-row"><span class="text-truncate">{{ $p['name'] }}</span>
-                    <span class="{{ $p['out_of_stock'] ? 'text-danger fw-bold' : 'text-warning' }}">{{ $p['out_of_stock'] ? __('Out of stock') : rtrim(rtrim(number_format($p['qty'], 2), '0'), '.').' left' }} <span class="text-soft">/ {{ rtrim(rtrim(number_format($p['reorder_level'], 2), '0'), '.') }}</span></span></div>
+                    <span class="{{ $p['out_of_stock'] ? 'text-danger fw-bold' : 'text-warning' }}">{{ $p['out_of_stock'] ? __('Out of stock') : \App\Support\Money::qty($p['qty']).' left' }} <span class="text-soft">/ {{ \App\Support\Money::qty($p['reorder_level']) }}</span></span></div>
             @empty
                 <p class="small text-soft mb-0">{{ __('All products are above their reorder level.') }}</p>
             @endforelse
@@ -300,7 +300,7 @@
             <h6 class="m24d-card-title"><em class="icon ni ni-wallet-out"></em> {{ __('Unusual expense increases') }}</h6>
             @forelse ($ins['expense_spikes'] as $s)
                 <div class="m24d-row"><span class="text-truncate">{{ $s['category'] }}</span>
-                    <span>{{ $m($s['current']) }} <span class="text-danger small">{{ $s['change'] === null ? 'new' : '+'.number_format($s['change'], 0).'%' }}</span></span></div>
+                    <span>{{ $m($s['current']) }} <span class="text-danger small">{{ $s['change'] === null ? 'new' : '+'.\App\Support\Prefs::number($s['change'], 0).'%' }}</span></span></div>
             @empty
                 <p class="small text-soft mb-0">{{ __('No expense category grew unusually compared with the previous period.') }}</p>
             @endforelse
@@ -327,7 +327,7 @@
             <h6 class="m24d-card-title"><em class="icon ni ni-histroy"></em> {{ __('Slow-moving inventory') }} <span class="badge bg-light text-dark">{{ $ins['slow_moving']['count'] }}</span></h6>
             @if ($ins['slow_moving']['count'])<p class="small mb-2">{{ __('No sales in') }} {{ $ins['slow_moving']['days'] }} {{ __('days ·') }} {{ $m($ins['slow_moving']['value']) }} {{ __('tied up in stock.') }}</p>@endif
             @forelse ($ins['slow_moving']['items'] as $p)
-                <div class="m24d-row"><span class="text-truncate">{{ $p['name'] }}</span><span>{{ rtrim(rtrim(number_format($p['qty'], 2), '0'), '.') }} {{ __('units ·') }} {{ $m($p['value']) }}</span></div>
+                <div class="m24d-row"><span class="text-truncate">{{ $p['name'] }}</span><span>{{ \App\Support\Money::qty($p['qty']) }} {{ __('units ·') }} {{ $m($p['value']) }}</span></div>
             @empty
                 <p class="small text-soft mb-0">{{ __('Every product in stock sold in the last') }} {{ $ins['slow_moving']['days'] }} {{ __('days.') }}</p>
             @endforelse
@@ -375,7 +375,7 @@
         <tbody>
         @foreach ($d['recent'] as $t)
             <tr>
-                <td class="text-nowrap">{{ $t['date'] ? \Carbon\Carbon::parse($t['date'])->format('d M Y') : '—' }}</td>
+                <td class="text-nowrap">{{ $t['date'] ? \App\Support\Prefs::date($t['date']) : '—' }}</td>
                 <td>@if ($isActiveBusiness)<a href="{{ route($t['kind'] === 'sale' ? 'sales.show' : 'purchases.show', $t['transid']) }}">#{{ $t['transid'] }}</a>@else #{{ $t['transid'] }} @endif</td>
                 <td><span class="m24d-badge {{ $t['kind'] === 'sale' ? 'm24d-up' : 'm24d-flat' }}">{{ $t['kind'] === 'sale' ? __('Sale') : __('Purchase') }}</span></td>
                 <td class="text-truncate" style="max-width:200px">{{ $t['party'] }}</td>

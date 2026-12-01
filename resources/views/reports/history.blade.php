@@ -16,15 +16,15 @@
     <tbody>
     @forelse ($exports as $e)
         <tr class="{{ request('ready') === $e->uuid ? 'table-success' : '' }}">
-            <td class="text-nowrap">{{ $e->created_at->format('d M Y H:i') }}@if ($e->schedule_id)<div class="small text-soft">{{ __('Scheduled') }}</div>@endif</td>
+            <td class="text-nowrap">{{ \App\Support\Prefs::datetime($e->created_at) }}@if ($e->schedule_id)<div class="small text-soft">{{ __('Scheduled') }}</div>@endif</td>
             <td>{{ __($e->report_title) }}</td>
-            <td class="small text-nowrap">{{ \Carbon\Carbon::parse($e->filters['from'] ?? $e->created_at)->format('d M Y') }} – {{ \Carbon\Carbon::parse($e->filters['to'] ?? $e->created_at)->format('d M Y') }}</td>
+            <td class="small text-nowrap">{{ \App\Support\Prefs::date($e->filters['from'] ?? $e->created_at) }} – {{ \App\Support\Prefs::date($e->filters['to'] ?? $e->created_at) }}</td>
             <td>{{ strtoupper($e->format) }}</td>
             @if ($all)<td class="small">{{ $e->user->name ?? '—' }}</td>@endif
-            <td class="text-end">{{ $e->row_count !== null ? number_format($e->row_count) : '' }}</td>
-            <td class="text-end text-nowrap small">{{ $e->file_size ? number_format($e->file_size / 1024, 1).' KB' : '' }}</td>
+            <td class="text-end">{{ $e->row_count !== null ? \App\Support\Prefs::number($e->row_count) : '' }}</td>
+            <td class="text-end text-nowrap small">{{ $e->file_size ? \App\Support\Prefs::number($e->file_size / 1024, 1).' KB' : '' }}</td>
             <td>@include('reports.partials.export-status', ['e' => $e, 'downloadRoute' => $downloadRoute])@if ($e->status === 'failed')<div class="small text-danger">{{ \Illuminate\Support\Str::limit($e->error, 120) }}</div>@endif</td>
-            <td class="small text-nowrap">{{ $e->expires_at?->format('d M Y') }}</td>
+            <td class="small text-nowrap">{{ \App\Support\Prefs::date($e->expires_at) }}</td>
         </tr>
     @empty
         <tr><td colspan="9" class="text-center text-soft py-5">{{ __('No exports yet. Open a report and choose Excel, PDF or CSV.') }}</td></tr>

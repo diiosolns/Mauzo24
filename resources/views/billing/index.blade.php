@@ -15,11 +15,11 @@
             @if ($current)
                 <div class="d-flex align-items-center gap-2 mb-2"><h3 class="mb-0">{{ $current->plan->name }}</h3>@include('platform.partials.status', ['status' => $current->status])</div>
                 <p class="mb-2">
-                    @if ($current->status === 'trial') {{ __('Free trial ends') }} <strong>{{ $current->ends_at?->format('d M Y') }}</strong> ({{ $current->daysRemaining() }} {{ __('days left).') }}
-                    @elseif ($current->status === 'grace') {{ __('Your plan ended. Pay before') }} <strong>{{ $current->grace_ends_at?->format('d M Y') }}</strong> {{ __('to avoid interruption.') }}
+                    @if ($current->status === 'trial') {{ __('Free trial ends') }} <strong>{{ \App\Support\Prefs::date($current->ends_at) }}</strong> ({{ $current->daysRemaining() }} {{ __('days left).') }}
+                    @elseif ($current->status === 'grace') {{ __('Your plan ended. Pay before') }} <strong>{{ \App\Support\Prefs::date($current->grace_ends_at) }}</strong> {{ __('to avoid interruption.') }}
                     @elseif ($current->status === 'expired') {{ __('Your subscription has expired. Choose a plan below to renew.') }}
                     @elseif ($current->status === 'suspended') {{ __('Your subscription is suspended. Please contact support.') }}
-                    @elseif ($current->ends_at) {{ ucfirst((string) $current->billing_cycle) }} {{ __('plan · renews') }} <strong>{{ $current->ends_at->format('d M Y') }}</strong> ({{ $current->daysRemaining() }} {{ __('days).') }}
+                    @elseif ($current->ends_at) {{ ucfirst((string) $current->billing_cycle) }} {{ __('plan · renews') }} <strong>{{ \App\Support\Prefs::date($current->ends_at) }}</strong> ({{ $current->daysRemaining() }} {{ __('days).') }}
                     @else {{ __('No expiry (grandfathered plan).') }}
                     @endif
                 </p>
@@ -110,7 +110,7 @@
             <div class="table-responsive"><table class="table mb-0 small">
                 <thead class="table-light"><tr><th>{{ __('Invoice') }}</th><th>{{ __('For') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
                 <tbody>@forelse ($invoices as $i)
-                    <tr><td>{{ $i->invoice_number }}<div class="text-soft">{{ __('due') }} {{ $i->due_at?->format('d M Y') }}</div></td><td>{{ $i->plan?->name ?? $i->notes }} {{ $i->billing_cycle }}</td><td>{{ $tzs($i->amount) }}</td>
+                    <tr><td>{{ $i->invoice_number }}<div class="text-soft">{{ __('due') }} {{ \App\Support\Prefs::date($i->due_at) }}</div></td><td>{{ $i->plan?->name ?? $i->notes }} {{ $i->billing_cycle }}</td><td>{{ $tzs($i->amount) }}</td>
                         <td>@include('platform.partials.status', ['status' => $i->status])</td><td><a href="{{ route('billing.invoice', $i) }}">{{ __('View') }}</a></td></tr>
                 @empty <tr><td colspan="5">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No invoices yet'])</td></tr> @endforelse</tbody>
             </table></div>
@@ -121,7 +121,7 @@
             <div class="table-responsive"><table class="table mb-0 small">
                 <thead class="table-light"><tr><th>{{ __('Date') }}</th><th>{{ __('Reference') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>@forelse ($payments as $p)
-                    <tr><td>{{ $p->paid_at?->format('d M Y') }}</td><td>{{ $p->provider_reference ?? $p->reference }}@if($p->receipt_number)<div class="text-soft">{{ __('Receipt') }} {{ $p->receipt_number }}</div>@endif @if($p->rejection_reason)<div class="text-danger">{{ $p->rejection_reason }}</div>@endif</td>
+                    <tr><td>{{ \App\Support\Prefs::date($p->paid_at) }}</td><td>{{ $p->provider_reference ?? $p->reference }}@if($p->receipt_number)<div class="text-soft">{{ __('Receipt') }} {{ $p->receipt_number }}</div>@endif @if($p->rejection_reason)<div class="text-danger">{{ $p->rejection_reason }}</div>@endif</td>
                         <td>{{ $tzs($p->amount) }}</td><td>@include('platform.partials.status', ['status' => $p->status])</td></tr>
                 @empty <tr><td colspan="4">@include('platform.partials.empty', ['icon' => 'ni-wallet', 'title' => 'No payments yet'])</td></tr> @endforelse</tbody>
             </table></div>

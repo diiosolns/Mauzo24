@@ -2,7 +2,7 @@
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); @endphp
 @section('title', 'Purchase order '.$po->po_number)
 @section('subtitle')
-    {{ $po->supplier?->name }} {{ __('· ordered') }} {{ $po->order_date->format('d M Y') }}{{ $po->expected_date ? ' · expected '.$po->expected_date->format('d M Y') : '' }} · @include('operations.partials.status', ['status' => $po->status])
+    {{ $po->supplier?->name }} {{ __('· ordered') }} {{ \App\Support\Prefs::date($po->order_date) }}{{ $po->expected_date ? ' · expected '.\App\Support\Prefs::date($po->expected_date) : '' }} · @include('operations.partials.status', ['status' => $po->status])
 @endsection
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
@@ -27,7 +27,7 @@
 <div class="card"><div class="card-body">
     <h6 class="card-title">{{ __('Deliveries') }}</h6>
     @forelse ($po->receipts as $g)
-        <a href="{{ route('ops.grn.show', $g->id) }}" class="d-flex justify-content-between border-bottom py-2 small text-reset"><span>{{ $g->grn_number }} · {{ $g->received_date->format('d M Y') }}{{ $g->supplier_invoice_no ? ' · supplier inv. '.$g->supplier_invoice_no : '' }} {{ __('· invoice #') }}{{ $g->transid }}</span><span>{{ $m($g->total) }}</span></a>
+        <a href="{{ route('ops.grn.show', $g->id) }}" class="d-flex justify-content-between border-bottom py-2 small text-reset"><span>{{ $g->grn_number }} · {{ \App\Support\Prefs::date($g->received_date) }}{{ $g->supplier_invoice_no ? ' · supplier inv. '.$g->supplier_invoice_no : '' }} {{ __('· invoice #') }}{{ $g->transid }}</span><span>{{ $m($g->total) }}</span></a>
     @empty <p class="small text-soft mb-0">{{ __('Nothing received yet.') }}</p> @endforelse
 </div></div>
 @endsection

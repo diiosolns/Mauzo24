@@ -31,7 +31,7 @@
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <span><a href="{{ route('roles.show', $a->role) }}">{{ $a->role->name }}</a>
                             @unless ($a->role->is_active)<span class="badge text-bg-secondary">{{ __('disabled') }}</span>@endunless
-                            <br><span class="small text-soft">{{ __('by') }} {{ $a->assigner?->name ?? 'system' }} · {{ $a->created_at?->format('d M Y') }}</span></span>
+                            <br><span class="small text-soft">{{ __('by') }} {{ $a->assigner?->name ?? 'system' }} · {{ \App\Support\Prefs::date($a->created_at) }}</span></span>
                         @unless ($isSelf || $isOwner)
                         <form method="POST" action="{{ route('employee.roles.revoke', [$employee->id, $a->role_id]) }}" data-confirm="Revoke {{ $a->role->name }} from {{ $employee->name }}?" data-confirm-button="{{ __('Revoke') }}">
                             @csrf @method('DELETE')<button class="btn btn-sm btn-link text-danger" type="submit">{{ __('Revoke') }}</button>

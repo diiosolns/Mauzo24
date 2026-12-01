@@ -2,7 +2,7 @@
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); $balance = (float) $bill->amounttotal - (float) $bill->amountpaid; @endphp
 @section('title', ($isReturn ? 'Debit note' : 'Supplier invoice').' #'.$bill->transid)
 @section('subtitle')
-    {{ $supplier?->name ?? __('Unknown supplier') }} · {{ \Carbon\Carbon::parse($bill->transdate)->format('d M Y') }}{{ $bill->external_ref ? ' · supplier ref. '.$bill->external_ref : '' }} · @include('operations.partials.status', ['status' => $bill->status, 'category' => $bill->category])
+    {{ $supplier?->name ?? __('Unknown supplier') }} · {{ \App\Support\Prefs::date($bill->transdate) }}{{ $bill->external_ref ? ' · supplier ref. '.$bill->external_ref : '' }} · @include('operations.partials.status', ['status' => $bill->status, 'category' => $bill->category])
 @endsection
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
@@ -25,7 +25,7 @@
         <div class="card mb-4"><div class="card-body">
             <h6 class="card-title">{{ __('Payments') }}</h6>
             @forelse ($payments as $p)
-                <div class="d-flex justify-content-between border-bottom py-2 small"><span><strong>{{ $p->receipt_no }}</strong> · {{ $methods[$p->method] ?? $p->method }}{{ $p->account ? ' ← '.$p->account->accname : '' }}{{ $p->reference ? ' · '.$p->reference : '' }} <span class="text-soft">· {{ optional($p->paid_at)->format('d M Y') }}</span></span>
+                <div class="d-flex justify-content-between border-bottom py-2 small"><span><strong>{{ $p->receipt_no }}</strong> · {{ $methods[$p->method] ?? $p->method }}{{ $p->account ? ' ← '.$p->account->accname : '' }}{{ $p->reference ? ' · '.$p->reference : '' }} <span class="text-soft">· {{ \App\Support\Prefs::date($p->paid_at) }}</span></span>
                     <span>{{ $m($p->amount) }} @include('operations.partials.status', ['status' => $p->status])
                         @if ($p->status === 'active') @can('invoices.manage')<form method="POST" action="{{ route('ops.payments.reverse', $p->id) }}" class="d-inline" data-confirm="{{ __('Reverse this payment?') }}" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="btn btn-link btn-sm p-0 ms-2 text-danger">{{ __('Reverse') }}</button></form>@endcan @endif</span></div>
             @empty <p class="small text-soft mb-0">{{ __('No payments recorded.') }}</p> @endforelse

@@ -17,7 +17,7 @@
         <thead><tr><th>{{ __('When') }}</th><th>{{ __('Product') }}</th><th>{{ __('Type') }}</th><th class="text-end">{{ __('Qty') }}</th><th class="text-end">{{ __('Unit cost') }}</th><th class="text-end">{{ __('Value') }}</th><th class="text-end">{{ __('Balance') }}</th><th>{{ __('Reference') }}</th><th>{{ __('Location') }}</th><th>{{ __('By') }}</th></tr></thead>
         <tbody>
         @forelse ($rows as $r)
-            <tr><td class="text-nowrap small">{{ $r->created_at?->format('d M Y H:i') }}</td><td><a href="{{ route('ops.stock.card', $r->product_id) }}">{{ $r->product?->name }}</a></td>
+            <tr><td class="text-nowrap small">{{ \App\Support\Prefs::datetime($r->created_at) }}</td><td><a href="{{ route('ops.stock.card', $r->product_id) }}">{{ $r->product?->name }}</a></td>
                 <td class="small">{{ $types[$r->movement_type] ?? $r->movement_type }}{{ $r->batch ? ' · '.$r->batch->batch_no : '' }}</td>
                 <td class="text-end {{ $r->quantity < 0 ? 'text-danger' : 'text-success' }}">{{ $r->quantity > 0 ? '+' : '' }}{{ Money::qty($r->quantity) }}</td>
                 <td class="text-end">{{ Money::biz($r->unit_cost, 2) }}</td><td class="text-end">{{ Money::biz($r->total_cost) }}</td><td class="text-end">{{ Money::qty($r->qty_after) }}</td>

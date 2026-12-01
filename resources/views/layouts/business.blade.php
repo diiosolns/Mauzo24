@@ -8,6 +8,13 @@
                 <div class="nk-block-head">
                     <div class="nk-block-head-between flex-wrap gap g-2">
                         <div class="nk-block-head-content">
+                            <nav aria-label="{{ __('Breadcrumb') }}" class="m24-breadcrumb">
+                                <ol class="breadcrumb breadcrumb-arrow">
+                                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                    @yield('breadcrumbs')
+                                    <li class="breadcrumb-item active" aria-current="page">@yield('title')</li>
+                                </ol>
+                            </nav>
                             <h2 class="nk-block-title">@yield('title')</h2>
                             @hasSection('subtitle')<p class="text-soft mb-0">@yield('subtitle')</p>@endif
                         </div>

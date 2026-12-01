@@ -23,7 +23,7 @@
             <li class="list-group-item">
                 <div class="d-flex justify-content-between flex-wrap gap-2">
                     <span><span class="badge text-bg-light text-capitalize">{{ str_replace('_', ' ', $c->action) }}</span> {{ $c->summary }}</span>
-                    <span class="small text-soft">{{ $c->created_at?->format('d M Y H:i') }} · {{ $c->actor?->name ?? 'system' }}</span>
+                    <span class="small text-soft">{{ \App\Support\Prefs::datetime($c->created_at) }} · {{ $c->actor?->name ?? 'system' }}</span>
                 </div>
             </li>
         @endforeach

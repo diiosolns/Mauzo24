@@ -41,7 +41,7 @@
             <div class="form-note mt-2">{{ __('Entries up to the statement date are locked once reconciled.') }}</div></div></div>
         @endcan
         <div class="card"><div class="card-body"><h6 class="card-title">{{ __('Reconciliations') }}</h6>
-            @forelse ($reconciliations as $rc)<div class="d-flex justify-content-between border-bottom py-1 small"><span>{{ $rc->statement_date->format('d M Y') }} · {{ $rc->user?->name }}</span><span>{{ $rc->difference ? Money::biz($rc->difference) : '' }} @include('operations.partials.status', ['status' => $rc->status])</span></div>
+            @forelse ($reconciliations as $rc)<div class="d-flex justify-content-between border-bottom py-1 small"><span>{{ \App\Support\Prefs::date($rc->statement_date) }} · {{ $rc->user?->name }}</span><span>{{ $rc->difference ? Money::biz($rc->difference) : '' }} @include('operations.partials.status', ['status' => $rc->status])</span></div>
             @empty<p class="small text-soft mb-0">{{ __('Not reconciled yet.') }}</p>@endforelse
         </div></div>
     </div>

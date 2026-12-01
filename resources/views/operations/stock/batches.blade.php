@@ -9,8 +9,8 @@
     <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Batch') }}</th><th>{{ __('Received') }}</th><th>{{ __('Expiry') }}</th><th class="text-end">{{ __('Received qty') }}</th><th class="text-end">{{ __('Remaining') }}</th><th class="text-end">{{ __('Unit cost') }}</th><th>{{ __('Location') }}</th></tr></thead>
     <tbody>
     @forelse ($rows as $b)
-        <tr><td><a href="{{ route('ops.stock.card', $b->product_id) }}">{{ $b->product?->name }}</a></td><td>{{ $b->batch_no }}</td><td>{{ $b->received_at?->format('d M Y') }}</td>
-            <td class="{{ $b->expiry_date && $b->expiry_date->isPast() ? 'text-danger fw-bold' : '' }}">{{ $b->expiry_date?->format('d M Y') ?? '—' }}</td>
+        <tr><td><a href="{{ route('ops.stock.card', $b->product_id) }}">{{ $b->product?->name }}</a></td><td>{{ $b->batch_no }}</td><td>{{ \App\Support\Prefs::date($b->received_at) }}</td>
+            <td class="{{ $b->expiry_date && $b->expiry_date->isPast() ? 'text-danger fw-bold' : '' }}">{{ \App\Support\Prefs::date($b->expiry_date) ?? '—' }}</td>
             <td class="text-end">{{ Money::qty($b->qty_received) }}</td><td class="text-end">{{ Money::qty($b->qty_remaining) }}</td><td class="text-end">{{ Money::biz($b->unit_cost, 2) }}</td><td>{{ $b->location?->name }}</td></tr>
     @empty
         <tr><td colspan="8">@include('platform.partials.empty', ['icon' => 'ni-calendar', 'title' => 'No batches', 'text' => 'Turn on "Track batches & expiry dates" on a product, then receive it with a batch number.'])</td></tr>

@@ -50,6 +50,7 @@
     @stack('styles')
 </head>
 <body class="nk-body" data-sidebar-collapse="lg" data-navbar-collapse="lg">
+<a class="m24-skip-link" href="#m24-main">{{ __('Skip to main content') }}</a>
 <div class="nk-app-root">
     <div class="nk-main">
         <div class="nk-sidebar nk-sidebar-fixed is-theme" id="sidebar">
@@ -114,6 +115,7 @@
                         </div>
                         <div class="nk-header-tools">
                             <ul class="nk-quick-nav ms-2">
+                                <li>@include('partials.language-switcher', ['m24LangClass' => 'btn btn-icon btn-md btn-zoom'])</li>
                                 <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                 <li>
                                     <a href="{{ route('notifications.index') }}" class="btn btn-icon btn-md btn-zoom position-relative" aria-label="{{ __('Notifications') }}">
@@ -131,6 +133,7 @@
                                             <ul class="link-list">
                                                 <li><a href="{{ route('notifications.preferences') }}"><em class="icon ni ni-setting-alt"></em><span>{{ __('Notification preferences') }}</span></a></li>
                                                 <li><a href="{{ route('profile.edit') }}"><em class="icon ni ni-user"></em><span>{{ __('My profile') }}</span></a></li>
+                                                <li><a href="{{ route('preferences.edit') }}"><em class="icon ni ni-setting"></em><span>{{ __('Preferences') }}</span></a></li>
                                                 <li>
                                                     <form method="POST" action="{{ route('logout') }}">@csrf
                                                         <button type="submit" class="btn btn-link p-0 text-reset"><em class="icon ni ni-signout"></em> <span>{{ __('Log out') }}</span></button>
@@ -146,7 +149,7 @@
                 </div>
             </div>
 
-            <div class="nk-content">
+            <div class="nk-content" id="m24-main" tabindex="-1">
                 <div class="container-fluid">
                     <div class="nk-content-inner">
                         <div class="nk-content-body">
@@ -180,6 +183,7 @@
 
 <script src="{{ asset('backend/assets/js/bundle.js') }}"></script>
 @include('partials.theme-script')
+@include('partials.ui-kit')
 <script src="{{ asset('backend/assets/js/scripts.js') }}"></script>
 <script>
     // Chart.js ships inside the theme bundle; load the CDN build only if it is missing.

@@ -107,13 +107,13 @@
 	                                                    <div class="d-flex flex-wrap gap g-3 mt-2 mb-2">
 	                                                            <div class="gap-col">
 	                                                                <div class="d-flex align-items-center">
-	                                                                    <div class="amount h3 mb-0">{{ number_format($wakalainfo->balance, 0) }}</div>
+	                                                                    <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($wakalainfo->balance, 0) }}</div>
 	                                                                    <span class="ms-1 small">{{ __('Float') }}</span>
 	                                                                </div>
 	                                                            </div>
 	                                                            <div class="gap-col">
 	                                                                <div class="d-flex align-items-center">
-	                                                                    <div class="amount h3 mb-0">{{ number_format($wakalainfo->capital, 0) }}</div>
+	                                                                    <div class="amount h3 mb-0">{{ \App\Support\Prefs::number($wakalainfo->capital, 0) }}</div>
 	                                                                    <span class="ms-1 small">{{ __('Capital') }}</span>
 	                                                                </div>
 	                                                            </div>

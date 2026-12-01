@@ -28,7 +28,7 @@
                     <li class="list-group-item">
                         <div class="d-flex justify-content-between"><span class="fw-bold">{{ $a->title }}</span>@include('platform.partials.status', ['status' => $a->level === 'critical' ? 'failed' : ($a->level === 'warning' ? 'pending' : 'active')])</div>
                         <div class="small" style="white-space:pre-line">{{ \Illuminate\Support\Str::limit($a->body, 300) }}</div>
-                        <div class="small text-soft mt-1">{{ $audiences[$a->audience] ?? $a->audience }} · {{ $a->recipients_count }} {{ __('recipient(s) ·') }} {{ $a->sent_at?->format('d M Y H:i') }} · {{ $a->author?->name }}</div>
+                        <div class="small text-soft mt-1">{{ $audiences[$a->audience] ?? $a->audience }} · {{ $a->recipients_count }} {{ __('recipient(s) ·') }} {{ \App\Support\Prefs::datetime($a->sent_at) }} · {{ $a->author?->name }}</div>
                     </li>
                 @empty
                     <li class="list-group-item">@include('platform.partials.empty', ['icon' => 'ni-bell', 'title' => 'No announcements sent yet'])</li>

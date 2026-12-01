@@ -1,6 +1,6 @@
 @extends('platform.layouts.app')
 @section('title', $user->name)
-@section('subtitle', $user->phone.' · '.$user->role.' · joined '.($user->created_at?->format('d M Y') ?? 'before tracking'))
+@section('subtitle', $user->phone.' · '.$user->role.' · joined '.(\App\Support\Prefs::date($user->created_at) ?? 'before tracking'))
 @section('actions')
     <div class="d-flex gap-2 flex-wrap">
     @can('platform.users.reset_access')
@@ -31,8 +31,8 @@
                 <dt class="col-5">{{ __('Username') }}</dt><dd class="col-7">{{ $user->username }}</dd>
                 <dt class="col-5">{{ __('E-mail') }}</dt><dd class="col-7">{{ $user->email ?: '—' }}</dd>
                 <dt class="col-5">{{ __('Active business') }}</dt><dd class="col-7">{{ $user->businessid }}</dd>
-                <dt class="col-5">{{ __('Last login') }}</dt><dd class="col-7">{{ $user->last_login_at?->format('d M Y H:i') ?? '—' }} {{ $user->last_login_ip }}</dd>
-                @if ($user->suspended_at)<dt class="col-5">{{ __('Suspended') }}</dt><dd class="col-7">{{ $user->suspended_at->format('d M Y H:i') }}<br>{{ $user->suspension_reason }}</dd>@endif
+                <dt class="col-5">{{ __('Last login') }}</dt><dd class="col-7">{{ \App\Support\Prefs::datetime($user->last_login_at) ?? '—' }} {{ $user->last_login_ip }}</dd>
+                @if ($user->suspended_at)<dt class="col-5">{{ __('Suspended') }}</dt><dd class="col-7">{{ \App\Support\Prefs::datetime($user->suspended_at) }}<br>{{ $user->suspension_reason }}</dd>@endif
             </dl>
         </div></div>
     </div>
@@ -88,13 +88,13 @@
             <div class="table-responsive"><table class="table mb-0 small">
                 <thead class="table-light"><tr><th>{{ __('Time') }}</th><th>{{ __('Event') }}</th><th>{{ __('IP') }}</th><th>{{ __('Device') }}</th></tr></thead>
                 <tbody>@forelse ($logins as $l)
-                    <tr class="{{ in_array($l->event, ['auth.login_failed', 'auth.lockout', 'auth.login_blocked_suspended']) ? 'table-warning' : '' }}"><td>{{ $l->created_at?->format('d M Y H:i') }}</td><td>{{ str_replace('auth.', '', $l->event) }}</td><td>{{ $l->ip_address }}</td><td class="text-truncate" style="max-width:180px" title="{{ $l->user_agent }}">{{ $l->user_agent }}</td></tr>
+                    <tr class="{{ in_array($l->event, ['auth.login_failed', 'auth.lockout', 'auth.login_blocked_suspended']) ? 'table-warning' : '' }}"><td>{{ \App\Support\Prefs::datetime($l->created_at) }}</td><td>{{ str_replace('auth.', '', $l->event) }}</td><td>{{ $l->ip_address }}</td><td class="text-truncate" style="max-width:180px" title="{{ $l->user_agent }}">{{ $l->user_agent }}</td></tr>
                 @empty <tr><td colspan="4">@include('platform.partials.empty', ['icon' => 'ni-signin', 'title' => 'No sign-ins recorded'])</td></tr> @endforelse</tbody>
             </table></div>
         </div>
         <div class="card mt-3"><div class="card-header"><h6 class="mb-0">{{ __('Administrative actions on this account') }}</h6></div>
             <ul class="list-group list-group-flush small">@forelse ($subjectEvents as $e)
-                <li class="list-group-item d-flex justify-content-between"><span>{{ $e->event }} @if(!empty($e->meta['reason'] ?? null))<span class="text-soft">— {{ $e->meta['reason'] }}</span>@endif</span><span class="text-soft">{{ $e->created_at?->format('d M Y H:i') }}</span></li>
+                <li class="list-group-item d-flex justify-content-between"><span>{{ $e->event }} @if(!empty($e->meta['reason'] ?? null))<span class="text-soft">— {{ $e->meta['reason'] }}</span>@endif</span><span class="text-soft">{{ \App\Support\Prefs::datetime($e->created_at) }}</span></li>
             @empty <li class="list-group-item">@include('platform.partials.empty', ['title' => 'No administrative actions'])</li> @endforelse</ul>
         </div>
     </div>
@@ -103,7 +103,7 @@
             <div class="table-responsive"><table class="table mb-0 small">
                 <thead class="table-light"><tr><th>{{ __('Time') }}</th><th>{{ __('Event') }}</th><th>{{ __('Business') }}</th></tr></thead>
                 <tbody>@forelse ($activity as $a)
-                    <tr><td>{{ $a->created_at?->format('d M Y H:i') }}</td><td>{{ $a->event }}</td><td>{{ $a->businessid ?: 'platform' }}</td></tr>
+                    <tr><td>{{ \App\Support\Prefs::datetime($a->created_at) }}</td><td>{{ $a->event }}</td><td>{{ $a->businessid ?: 'platform' }}</td></tr>
                 @empty <tr><td colspan="3">@include('platform.partials.empty', ['icon' => 'ni-activity', 'title' => 'No activity recorded'])</td></tr> @endforelse</tbody>
             </table></div>
             <div class="card-body">{{ $activity->links() }}</div>

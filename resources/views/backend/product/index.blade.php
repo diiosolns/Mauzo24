@@ -91,9 +91,9 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="tb-col">{{ number_format($product->qnty, 0) }}</td>
-                                                    <td class="tb-col">{{ number_format($product->unitprice, 0) }}</td>
-                                                    <td class="tb-col">{{ number_format($product->totalprice, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($product->qnty, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($product->unitprice, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($product->totalprice, 0) }}</td>
                                                     <td class="tb-col">{{ $product->cat }}</td>
                                                     {{-- <td class="tb-col tb-col-xl">
                                                         {{ \Carbon\Carbon::parse($product->created_at)->format('Y-m-d') }}
@@ -134,8 +134,8 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller"></span> {{ number_format(($productCount),0) }} {{ __('Items') }}</div>
-                                                                <span class="smaller">{{ __('Products count:') }} {{ number_format($productCount, 0) }}</span><br>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller"></span> {{ \App\Support\Prefs::number(($productCount),0) }} {{ __('Items') }}</div>
+                                                                <span class="smaller">{{ __('Products count:') }} {{ \App\Support\Prefs::number($productCount, 0) }}</span><br>
                                                             </div>
                                                             <div class="pb-4">
                                                                 <a data-bs-toggle="modal" data-bs-target="#addModal" class="btn btn-primary">{{ __('Add Category') }}</a>
@@ -151,7 +151,7 @@
 															                </div>
 															                <div class="amount-wrap">
 															                    <div class="amount h3 mb-0">{{ $cat->type }}</div>
-															                    <span class="smaller">{{ number_format($cat->product_count, 0) }}</span>
+															                    <span class="smaller">{{ \App\Support\Prefs::number($cat->product_count, 0) }}</span>
 															                </div>
 															            </li>
 															        </a>
@@ -164,7 +164,7 @@
 																            </div>
 																            <div class="amount-wrap">
 																                <div class="amount h3 mb-0">{{ $cat->type }}</div>
-                                                                                <span class="smaller">{{ number_format($cat->product_count, 0) }}</span>
+                                                                                <span class="smaller">{{ \App\Support\Prefs::number($cat->product_count, 0) }}</span>
 																            </div>
 																        </li>
 																    </a>

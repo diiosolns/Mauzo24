@@ -94,8 +94,8 @@
                                                         </div>
                                                     </td>
                                                     <td class="tb-col">{{ $expense->category }}</td>
-                                                    <td class="tb-col">{{ number_format($expense->qnty, 0) }}</td>
-                                                    <td class="tb-col">{{ number_format($expense->amount, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($expense->qnty, 0) }}</td>
+                                                    <td class="tb-col">{{ \App\Support\Prefs::number($expense->amount, 0) }}</td>
                                                     <td class="tb-col tb-col-xl">{{ \Carbon\Carbon::parse($expense->expdate)->format('Y-m-d') }}</td>
                                                     <td class="tb-col tb-col-end">
                                                         <div class="dropdown">

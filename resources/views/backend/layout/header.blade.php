@@ -80,6 +80,7 @@
 </head>
 
 <body class="nk-body" data-sidebar-collapse="lg" data-navbar-collapse="lg">
+<a class="m24-skip-link" href="#m24-main">{{ __('Skip to main content') }}</a>
     <!-- Root -->
     <div class="nk-app-root">
         <!-- main  -->
@@ -774,36 +775,39 @@
                                 </ul>
                             </nav>
 
-                            @if (Auth::user()->role == "Owner")
-                            <nav class="nk-header-menu nk-navbar">
+                            @php
+                                $m24Ctx = app(\App\Services\Tenancy\BusinessContext::class);
+                                $m24Businesses = $m24Ctx->accessibleBusinesses();
+                                $m24Active = $m24Ctx->business();
+                                $m24IsOwnerRole = Auth::user()->role == "Owner";
+                            @endphp
+                            @if ($m24IsOwnerRole || $m24Businesses->count() > 1)
+                            <nav class="nk-header-menu nk-navbar" aria-label="{{ __('Switch business') }}">
                                 <ul class="nk-nav">
                                     <li class="nk-nav-item has-sub">
-                                        @if (Auth::check() && Auth::user()->business)
-                                            <a href="{{ route('dashboard.switch', Auth::user()->businessid) }}" class="nk-nav-link nk-nav-toggle">
-                                                <span class="nk-nav-text">{{ Auth::user()->business->name }}</span>
-                                            </a>
-                                        @else
-                                            <!-- Show a default message or link -->
-                                            <a href="{{ route('business.index') }}" class="nk-nav-link nk-nav-toggle">
-                                                <span class="nk-nav-text">{{ __('Add Business') }}</span>
-                                            </a>
-                                        @endif
+                                        <a href="#" class="nk-nav-link nk-nav-toggle" aria-haspopup="true">
+                                            <span class="nk-nav-text">{{ $m24Active?->name ?? __('Add Business') }}</span>
+                                        </a>
                                         <ul class="nk-nav-sub nk-nav-sub-lg">
-                                            @foreach (Auth::user()->businesses as $business)
+                                            <li class="nk-nav-item"><span class="nk-nav-link small text-soft py-1">{{ __('Switch business') }}</span></li>
+                                            @foreach ($m24Businesses as $business)
                                             <li class="nk-nav-item">
-                                                <a href="{{ route('dashboard.switch', $business->businessid) }}" class="nk-nav-link bg-primary-soft-hover">
+                                                <form method="POST" action="{{ route('dashboard.switch', $business->businessid) }}">@csrf
+                                                <button type="submit" class="nk-nav-link bg-primary-soft-hover w-100 border-0 bg-transparent text-start" @if ($m24Active && $m24Active->businessid === $business->businessid) aria-current="true" @endif>
                                                     <div class="media-group flex-grow-1">
                                                         <div class="media media-md media-middle media-border text-bg-primary-soft-outline">
-                                                            <em class="icon ni ni-dashboard-fill"></em>
+                                                            <em class="icon ni {{ $m24Active && $m24Active->businessid === $business->businessid ? 'ni-check-circle-fill' : 'ni-dashboard-fill' }}"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
                                                             <span class="title">{{ $business->name }}</span>
                                                             <span class="sub-text d-block">{{ $business->businessid }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
-                                                </a>
+                                                </button>
+                                                </form>
                                             </li>
-                                            @endforeach 
+                                            @endforeach
+                                            @if ($m24IsOwnerRole)
                                             <li class="nk-nav-item">
                                                 <a href="{{ route('business.index', Auth::user()->id) }}" class="nk-nav-link bg-primary-soft-hover">
                                                     <div class="media-group flex-grow-1">
@@ -817,6 +821,7 @@
                                                     </div><!-- .media-group -->
                                                 </a>
                                             </li>
+                                            @endif
                                         </ul>
                                     </li>
                                 </ul>
@@ -830,58 +835,22 @@
                             <div class="nk-header-tools">
                                 <ul class="nk-quick-nav ms-2">
                                     <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
+                                    <li>@include('partials.language-switcher', ['m24LangClass' => 'btn btn-icon btn-md btn-zoom'])</li>
                                     <li class="dropdown">
-                                        <button class="btn btn-icon btn-sm btn-zoom d-sm-none" data-bs-toggle="dropdown" data-bs-auto-close="outside"><em class="icon ni ni-search"></em></button>
-                                        <button class="btn btn-icon btn-md btn-zoom d-none d-sm-inline-flex" data-bs-toggle="dropdown" data-bs-auto-close="outside"><em class="icon ni ni-search"></em></button>
-                                        <div class="dropdown-menu dropdown-menu-lg">
-                                            <div class="dropdown-content dropdown-content-x-lg py-1">
-                                                <div class="search-inline">
-                                                    <div class="form-control-wrap flex-grow-1">
-                                                        <input placeholder="{{ __('Type Query') }}" type="text" class="form-control-plaintext">
-                                                    </div>
-                                                    <em class="icon icon-sm ni ni-search"></em>
+                                        <button class="btn btn-icon btn-md btn-zoom" data-bs-toggle="dropdown" data-bs-auto-close="outside" data-m24-search-toggle aria-label="{{ __('Search') }} (/)" title="{{ __('Search') }} (/)"><em class="icon ni ni-search"></em></button>
+                                        <div class="dropdown-menu dropdown-menu-end dropdown-menu-lg p-0" style="width:min(420px,calc(100vw - 24px))">
+                                            <form method="GET" action="{{ route('search') }}" role="search" class="p-2 border-bottom" onsubmit="return this.q.value.trim().length >= 2">
+                                                <label for="m24GlobalSearch" class="visually-hidden">{{ __('Search') }}</label>
+                                                <div class="m24-search">
+                                                    <em class="icon ni ni-search m24-search-icon" aria-hidden="true"></em>
+                                                    <input id="m24GlobalSearch" name="q" type="search" class="form-control" autocomplete="off" maxlength="100"
+                                                           data-url="{{ route('search') }}" role="combobox" aria-expanded="true" aria-controls="m24SearchResults" aria-autocomplete="list"
+                                                           placeholder="{{ __('Products, customers, sales, documents…') }}">
                                                 </div>
+                                            </form>
+                                            <div id="m24SearchResults" class="m24-search-results" role="listbox" aria-label="{{ __('Search results') }}">
+                                                <div class="m24-sr-empty">{{ __('Type at least 2 characters') }}</div>
                                             </div>
-                                            <div class="dropdown-divider m-0"></div>
-                                            @if (Auth::user()->role == "Owner")
-                                            <div class="dropdown-content dropdown-content-x-lg py-3">
-                                                <div class="dropdown-title pb-2">
-                                                    <h5 class="title">{{ __('My Businesses') }}</h5>
-                                                </div>
-                                                <ul class="dropdown-list gap gy-2">
-                                                    @foreach (Auth::user()->businesses as $biz)
-                                                    <li>
-                                                        <a href="{{ route('dashboard.switch', $biz->businessid) }}" class="nk-nav-link bg-primary-soft-hover">
-                                                            <div class="media-group">
-                                                                <div class="media media-md media-middle media-circle text-bg-light"><em class="icon ni ni-clock"></em></div>
-                                                                <div class="media-text">
-                                                                    <div class="lead-text">{{ $biz->name }}</div>
-                                                                    <span class="sub-text">{{ $biz->businessid }}</span>
-                                                                </div>
-                                                                <div class="media-action media-action-end">
-                                                                    <button class="btn btn-md btn-zoom btn-icon me-n1"><em class="icon ni ni-eye"></em></button>
-                                                                </div>
-                                                            </div>
-                                                        </a>
-                                                    </li>
-                                                    @endforeach 
-                                                    <li>
-                                                        <a href="{{ route('business.index', Auth::user()->id) }}" class="nk-nav-link bg-primary-soft-hover">
-                                                            <div class="media-group">
-                                                                <div class="media media-md media-middle media-circle text-bg-light"><em class="icon ni ni-home"></em></div>
-                                                                <div class="media-text">
-                                                                    <div class="lead-text">{{ __('Add business') }}</div>
-                                                                    <span class="sub-text">{{ __('Manage & register new business') }}</span>
-                                                                </div>
-                                                                <div class="media-action media-action-end">
-                                                                    <button class="btn btn-md btn-zoom btn-icon me-n1"><em class="icon ni ni-plus"></em></button>
-                                                                </div>
-                                                            </div>
-                                                        </a>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                            @endif
                                         </div>
                                     </li>
                                     <li>
@@ -930,6 +899,7 @@
                                                     @endif
                                                     @endif
                                                     <li><a href="{{ route('notifications.index') }}"><em class="icon ni ni-bell"></em> <span>{{ __('Notifications') }}</span></a></li>
+                                                    <li><a href="{{ route('preferences.edit') }}"><em class="icon ni ni-setting"></em> <span>{{ __('Preferences') }}</span></a></li>
                                                     @if (Auth::user()->isPlatformAdmin())
                                                     <li><a href="{{ route('platform.dashboard') }}"><em class="icon ni ni-shield-star"></em> <span>{{ __('Platform admin') }}</span></a></li>
                                                     @endif
@@ -953,6 +923,7 @@
                 </div>
                 <!-- header -->
                 @include('billing.partials.banner')
+                <span id="m24-main" tabindex="-1"></span>
 
 
 
