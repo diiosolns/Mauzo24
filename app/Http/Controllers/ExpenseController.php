@@ -74,37 +74,14 @@ class ExpenseController extends Controller
     public function store(ExpenseRequest $request)
     {
         try {
-            $expense = DB::transaction(function () use ($request) {
-                $expense = Expense::create([
-                    'businessid' => $this->businessId(),
-                    'userid' => Auth::id(),
-                    'category' => $request->input('category'),
-                    'orderno' => TransactionNumber::PLACEHOLDER,
-                    'itemid' => $request->input('category'),
-                    'expensename' => $request->input('expensename'),
-                    'qnty' => $request->input('qnty'),
-                    'unit' => '',
-                    'amount' => $request->input('amount'),
-                    'remarks' => $request->input('remarks'),
-                    // Phase 3: self-approved only when the recorder may approve expenses.
-                    'approval' => $this->can('expenses.approve') ? 'Accepted' : 'Pending',
-                    'status' => LegacyStatus::CLOSED,
-                    'expdate' => Carbon::parse($request->input('date')),
-                ]);
-                TransactionNumber::assign($expense, 'orderno');
-                if ($request->filled('account_id')) {
-                    app(\App\Services\Finance\ExpenseOperations::class)->postToAccount($expense, (int) $request->input('account_id'));
-                }
-
-                return $expense;
-            });
+            // Phase 9: shared with the API.
+            app(\App\Services\Finance\ExpenseRecorder::class)->record($this->businessId(), $request->only(['category', 'expensename', 'qnty', 'amount', 'remarks', 'date', 'account_id']),
+                $request->user(), $this->can('expenses.approve'));
         } catch (\App\Services\Finance\InsufficientBalance $e) {
             return back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             return $this->failed($e);
         }
-
-        app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount', 'account_id']));
 
         return redirect()->route('expense.index')->with('success', __('Expense recorded successfully!'));
     }

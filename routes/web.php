@@ -449,14 +449,8 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
 | Send `Accept: application/json` (and the X-CSRF-TOKEN / XSRF-TOKEN header for writes).
 |--------------------------------------------------------------------------
 */
-Route::prefix('api/v1')->name('api.')->middleware(['force.json', 'auth', 'business', 'subscription'])->group(function () {
-    Route::get('me', [\App\Http\Controllers\Api\MeController::class, 'show'])->name('me');
-    Route::get('analytics', [\App\Http\Controllers\Api\AnalyticsController::class, 'show'])->middleware('permission:analytics.view')->name('analytics');
-    Route::get('sales', [\App\Http\Controllers\Api\SalesController::class, 'index'])->middleware(['permission:sales.view', 'plan.feature:module.sales'])->name('sales.index');
-    Route::get('products', [\App\Http\Controllers\Api\ProductController::class, 'index'])->middleware('permission:inventory.view')->name('products.index');
-    Route::get('expenses', [\App\Http\Controllers\Api\ExpenseController::class, 'index'])->middleware(['permission:expenses.view', 'plan.feature:module.expenses'])->name('expenses.index');
-    Route::post('customers', [\App\Http\Controllers\Api\CustomerController::class, 'store'])->middleware('permission:customers.manage|suppliers.manage')->name('customers.store');
-});
+// The /api/v1 routes moved to routes/api.php in Phase 9 (same URLs, names and responses).
+
 
 /*
 |--------------------------------------------------------------------------

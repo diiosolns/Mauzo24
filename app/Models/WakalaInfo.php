@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class WakalaInfo extends Model
 {
+    use \App\Models\Concerns\RecordsSyncTombstones;
+
+    /** Phase 9: entity name used by the sync API and its tombstones. */
+    public const SYNC_ENTITY = 'wakala_agents';
+
     use \App\Models\Concerns\BelongsToBusiness;
 
     use HasFactory;

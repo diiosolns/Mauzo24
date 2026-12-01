@@ -20,6 +20,9 @@ class EnsurePlanFeature
         if ($businessid && ! $this->features->allows($businessid, $feature)) {
             $this->audit->log('subscription.feature_blocked', meta: ['feature' => $feature, 'route' => $request->route()?->getName()]);
             $label = config("platform.features.$feature.label", $feature);
+            if ($request->expectsJson()) {
+                return response()->json(['message' => __(':v1 is not included in your current plan.', ['v1' => __($label)]), 'code' => 'feature_not_in_plan', 'feature' => $feature], 403);
+            }
             $target = $this->context->canManage() ? route('billing.index') : route('dashboard');
 
             return redirect($target)->with('error', __(':v1 is not included in your current plan.', ['v1' => $label]));

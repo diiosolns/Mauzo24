@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
+    use \App\Models\Concerns\RecordsSyncTombstones;
+
+    /** Phase 9: entity name used by the sync API and its tombstones. */
+    public const SYNC_ENTITY = 'sales';
+
     use \App\Models\Concerns\BelongsToBusiness;
 
     protected $table = 'transactions';

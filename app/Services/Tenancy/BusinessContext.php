@@ -200,6 +200,30 @@ class BusinessContext
     }
 
     /**
+     * Phase 9 — use a business for THIS request only (an API token's selected business),
+     * without touching users.businessid or the web session. Membership and status are
+     * verified exactly as for a switch; a refusal is audited.
+     *
+     * @throws AuthorizationException
+     */
+    public function pinForRequest(string $businessid): Business
+    {
+        $user = $this->user();
+        if (! $user || ! $this->canAccess($businessid, $user)) {
+            $this->audit->log('api.business_denied', $user, new: ['businessid' => $businessid], businessid: $user?->businessid);
+            throw new AuthorizationException(__('You are not authorised to access this business.'));
+        }
+        $target = Business::where('businessid', $businessid)->first();
+        if (! $target || ! $target->isOperational()) {
+            throw new AuthorizationException(__('This business is :v1.', ['v1' => $target?->status ?? 'unavailable']));
+        }
+        $this->business = $target;
+        $this->resolved = true;
+
+        return $target;
+    }
+
+    /**
      * Securely switch the active business.
      *
      * @throws AuthorizationException

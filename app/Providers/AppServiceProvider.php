@@ -50,6 +50,22 @@ class AppServiceProvider extends ServiceProvider
         // or MAUZO_ALLOW_DESTRUCTIVE_DB_COMMANDS=true.
         $prohibit = ! $this->app->environment('testing') && ! config('mauzo.allow_destructive_db_commands');
         DB::prohibitDestructiveCommands($prohibit);
+
+        // Phase 9: REST API — Sanctum token model and rate limits (keyed by token, else user, else IP).
+        \Laravel\Sanctum\Sanctum::usePersonalAccessTokenModel(\App\Models\Api\PersonalAccessToken::class);
+        $apiKey = function (Request $request): string {
+            $bearer = (string) $request->bearerToken();
+
+            return $bearer !== '' ? 't:'.hash('sha256', $bearer) : ($request->user() ? 'u:'.$request->user()->id : 'ip:'.$request->ip());
+        };
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute((int) config('api.rate_limits.api', 120))->by($apiKey($request)));
+        RateLimiter::for('api-writes', fn (Request $request) => $request->isMethodSafe() ? Limit::none()
+            : Limit::perMinute((int) config('api.rate_limits.writes', 60))->by('w:'.$apiKey($request)));
+        RateLimiter::for('api-sync', fn (Request $request) => Limit::perMinute((int) config('api.rate_limits.sync', 60))->by('s:'.$apiKey($request)));
+        RateLimiter::for('api-login', fn (Request $request) => [
+            Limit::perMinute((int) config('api.rate_limits.login', 10))->by('l:'.strtolower((string) $request->input('phone')).'|'.$request->ip()),
+            Limit::perMinute(30)->by('lip:'.$request->ip()),
+        ]);
         GuardedRollbackCommand::prohibit($prohibit);
 
         Gate::policy(Business::class, BusinessPolicy::class);

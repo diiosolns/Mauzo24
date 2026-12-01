@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class BankInfo extends Model
 {
+    use \App\Models\Concerns\RecordsSyncTombstones;
+
+    /** Phase 9: entity name used by the sync API and its tombstones. */
+    public const SYNC_ENTITY = 'accounts';
+
     use \App\Models\Concerns\BelongsToBusiness;
 
     protected $table = 'bank_info';

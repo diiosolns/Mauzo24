@@ -62,39 +62,14 @@ class WakalaTransController extends Controller
      */
     public function store(WakalaTransactionRequest $request, BalanceService $balances)
     {
-        $businessid = $this->businessId();
-        $amount = (float) $request->input('amount');
-
         try {
-            $trans = DB::transaction(function () use ($request, $balances, $businessid, $amount) {
-                $wakalaInfo = $balances->lockAgent($businessid, $request->input('agentid'));
-
-                if ($request->input('type') === 'Cash-In') {
-                    $balances->debit($wakalaInfo, $amount, 'Transaction amount exceeds the agent balance.');
-                } else {
-                    $balances->credit($wakalaInfo, $amount);
-                }
-
-                return WakalaTrans::create([
-                    'businessid' => $businessid,
-                    'userid' => Auth::id(),
-                    'agentid' => $wakalaInfo->id,
-                    'phone' => $request->input('phone'),
-                    'service' => $wakalaInfo->service,
-                    'amount' => $amount,
-                    'type' => $request->input('type'),
-                    'remarks' => $request->input('remarks'),
-                    'status' => 'Active',
-                    'transdate' => $request->input('transdate'), // legacy varchar format kept as submitted (validated date)
-                ]);
-            });
+            // Phase 9: shared with the API.
+            app(\App\Services\Specialized\WakalaRecorder::class)->record($this->businessId(), $request->only(['agentid', 'phone', 'amount', 'type', 'remarks', 'transdate']), $request->user());
         } catch (InsufficientBalance $e) {
             return redirect()->back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             return $this->failed($e);
         }
-
-        $this->audit->log('wakala.transaction_created', $trans, new: $trans->only(['agentid', 'amount', 'type']));
 
         return redirect()->route('wakala.transactions')->with('success', __('Transaction added successfully'));
     }

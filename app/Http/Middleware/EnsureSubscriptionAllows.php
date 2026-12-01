@@ -40,6 +40,10 @@ class EnsureSubscriptionAllows
             View::share('subscriptionNotice', $this->notice($sub, $mode));
 
             if ($mode === 'enforce' && ! $sub->isUsable() && ! $request->isMethodSafe()) {
+                if ($request->expectsJson()) {
+                    return response()->json(['message' => __('Your subscription is :v1. The account is read-only until the subscription is renewed.', ['v1' => $sub->status]),
+                        'code' => 'subscription_read_only', 'subscription_status' => $sub->status], 402);
+                }
                 $target = $this->context->canManage() ? route('billing.index') : route('dashboard');
 
                 return redirect($target)->with('error', __('Your subscription is :v1. The account is read-only until the subscription is renewed.', ['v1' => $sub->status]));

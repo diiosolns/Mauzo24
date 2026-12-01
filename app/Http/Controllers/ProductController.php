@@ -106,63 +106,20 @@ class ProductController extends Controller
             'tax_exempt' => 'nullable|boolean',
         ]);
 
-        // Phase 2: plan limit on products per business
-        $gate = app(\App\Services\Subscriptions\FeatureGate::class);
-        $bid = $this->businessId();
-        if (! $gate->canAdd($bid, 'limit.products', Product::where('businessid', $bid)->count())) {
-            return back()->withInput()->with('error', __('Your plan allows :v1 products. Upgrade the subscription to add more.', ['v1' => $gate->limit($bid,'limit.products')]));
-        }
-
-        DB::beginTransaction();
-
+        // Phase 9: shared with the API (plan limit, barcode, opening stock in the ledger).
         try {
-
-            // Step 1: Create product with temporary unique barcode
-            $tempBarcode = 'TMP'.Str::uuid();
-
-            $product = Product::create([
-                'businessid' => $this->businessId(),
-                'name' => $request->name,
-                'type' => $request->type,
-                'cat' => $request->cat,
-                'qnty' => $request->qnty,
-                'unitprice' => $request->unitprice,
-                'totalprice' => $request->totalprice,
-                'reorder_level' => $request->filled('reorder_level') ? $request->reorder_level : null,
-                'selling_price' => $request->filled('selling_price') ? $request->selling_price : null,
-                'unit' => $request->input('unit') ?: null,
-                'variant_of' => $request->input('variant_of') ?: null,
-                'variant_label' => $request->input('variant_label') ?: null,
-                'track_batches' => $request->boolean('track_batches'),
-                'tax_exempt' => $request->boolean('tax_exempt'),
-                'remarks' => $request->remarks,
-                'approval' => 'Accepted',
-                'status' => 'Closed',
-                'userid' => auth()->user()->id,
-                'barcode' => $tempBarcode, // temporary unique value
-            ]);
-
-            // Step 2: Generate final barcode from ID
-            $finalBarcode =
-                str_pad($product->id, 8, '0', STR_PAD_LEFT);
-
-            // Step 3: Update barcode
-            $product->barcode = $finalBarcode;
-            $product->save();
-            app(\App\Services\Inventory\StockLedger::class)->recordOpening($product, auth()->id());
-
-            DB::commit();
-
-            return redirect()
-                ->route('product.index')
-                ->with('success', __('Item recorded successfully!'));
-
+            app(\App\Services\Inventory\ProductCatalog::class)->create($this->businessId(), $request->only([
+                'name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice', 'reorder_level', 'selling_price', 'unit', 'variant_of', 'variant_label', 'remarks',
+            ]) + ['track_batches' => $request->boolean('track_batches'), 'tax_exempt' => $request->boolean('tax_exempt')], $request->user());
+        } catch (\RuntimeException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
         } catch (\Exception $e) {
-
-            DB::rollBack();
-
             return $this->failed($e);
         }
+
+        return redirect()
+            ->route('product.index')
+            ->with('success', __('Item recorded successfully!'));
     }
 
     /**
