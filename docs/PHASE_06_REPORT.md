@@ -1,6 +1,6 @@
 # Phase 6 — Business Documents
 
-Branch: `phase-06-documents` (from `main` at 5459473) — committed locally, **not pushed, not merged**.
+Branch: `phase-06-documents` (from `main` at 5459473) — pushed and merged to `main`.
 
 Phase 6 adds a document module covering quotations, proforma invoices, invoices, sales receipts, payment receipts, credit notes, delivery notes, customer statements and supplier purchase orders. It has a full lifecycle, A4 and thermal PDF layouts, QR verification, secure links, email and WhatsApp sharing.
 
