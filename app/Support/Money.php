@@ -27,4 +27,18 @@ final class Money
 
         return ($amount < 0 ? '−' : '').$currency.' '.($suffix === '' ? number_format($n) : rtrim(rtrim(number_format($n, 1), '0'), '.').$suffix);
     }
+
+    /** Format in the active business's currency (views). */
+    public static function biz(mixed $amount, int $decimals = 0): string
+    {
+        $currency = rescue(fn () => app(\App\Services\Tenancy\BusinessContext::class)->business()?->currency, null, false) ?: 'TZS';
+
+        return self::format($amount === null ? null : (float) $amount, $currency, $decimals);
+    }
+
+    /** Quantity without trailing zeros: 3, 2.5, 0.125. */
+    public static function qty(mixed $qty): string
+    {
+        return rtrim(rtrim(number_format((float) $qty, 3, '.', ','), '0'), '.') ?: '0';
+    }
 }

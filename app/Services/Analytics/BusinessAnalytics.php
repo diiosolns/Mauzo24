@@ -62,13 +62,13 @@ class BusinessAnalytics
     /** Product sale lines: 'Sale' lines, or 'Income' lines written by scan-to-sell (header category ≠ Invoice). */
     public static function productLineSql(): string
     {
-        return "(d.type IN ('Sale','Sales','sale','sales') OR (d.type IN ('Income','income') AND h.category <> 'Invoice'))";
+        return "(d.type IN ('Sale','Sales','sale','sales') OR (d.type IN ('Income','income') AND h.category NOT IN ('Invoice','Return')))";
     }
 
-    /** Service income lines: 'Income' lines on a regular sales invoice. */
+    /** Service income lines: 'Income' lines on a regular sales invoice (or on its credit note). */
     public static function serviceLineSql(): string
     {
-        return "(d.type IN ('Income','income') AND h.category = 'Invoice')";
+        return "(d.type IN ('Income','income') AND h.category IN ('Invoice','Return'))";
     }
 
     private function notVoid(Builder $q, string $column): Builder
@@ -298,6 +298,35 @@ class BusinessAnalytics
         }
     }
 
+    /**
+     * Other income entries (Phase 5, income_entries) per bucket. Counted as
+     * "other income" when the filters include service income and no customer
+     * filter / unpaid-only filter excludes them.
+     *
+     * @return array<string, float>
+     */
+    public function incomeBuckets(AnalyticsFilter $f, string $g): array
+    {
+        return $this->cached('income', $f, [$g], function () use ($f, $g) {
+            $out = array_fill_keys(DateBucket::keys($f->from, $f->to, $g), 0.0);
+            if (! $f->includesServiceIncome() || ! in_array($f->paymentStatus, ['all', 'paid'], true)
+                || ! \Illuminate\Support\Facades\Schema::hasTable('income_entries')) {
+                return $out;
+            }
+            $b = DateBucket::sql('i.received_date', $g);
+            $q = DB::table('income_entries as i')->where('i.businessid', $f->businessid)->where('i.status', 'active')
+                ->whereBetween('i.received_date', [$f->from->startOfDay()->toDateTimeString(), $f->to->endOfDay()->toDateTimeString()])
+                ->when($f->customerid !== null, fn ($w) => $w->where('i.customer_id', $f->customerid));
+            foreach ($q->selectRaw("$b AS b, SUM(i.amount) AS t")->groupBy(DB::raw($b))->get() as $r) {
+                if (isset($out[$r->b])) {
+                    $out[$r->b] += (float) $r->t;
+                }
+            }
+
+            return $out;
+        });
+    }
+
     /** Line-level sales measures (revenue, COGS, gross profit) = the sum of the period's buckets. */
     public function salesTotals(AnalyticsFilter $f): array
     {
@@ -308,9 +337,10 @@ class BusinessAnalytics
             }
         }
         $unitemised = array_sum($this->unitemisedBuckets($f, $f->granularity));
+        $otherIncome = array_sum($this->incomeBuckets($f, $f->granularity));
 
         $productRevenue = $t['product_revenue'] + $unitemised;
-        $serviceIncome = $t['service_income'];
+        $serviceIncome = $t['service_income'] + $otherIncome;
         $revenue = $productRevenue + $serviceIncome;
         $gross = $revenue - $t['cogs'] - $t['service_cost'];
 
@@ -318,6 +348,7 @@ class BusinessAnalytics
             'sales_revenue' => round($productRevenue, 2),
             'unitemised_sales' => round($unitemised, 2),
             'other_income' => round($serviceIncome, 2),
+            'income_entries' => round($otherIncome, 2),
             'total_revenue' => round($revenue, 2),
             'cogs' => round($t['cogs'], 2),
             'service_costs' => round($t['service_cost'], 2),
@@ -335,19 +366,21 @@ class BusinessAnalytics
         }
         $q = $this->saleHeaders($f);
         $x = $this->share($q, $f, 'sale');
-        $row = $q->selectRaw("COUNT(*) AS n, COALESCE(SUM(h.amounttotal * $x), 0) AS invoiced, COALESCE(SUM(({$this->paidSql()}) * $x), 0) AS cash")->first();
+        $row = $q->selectRaw("COUNT(CASE WHEN h.category IS NULL OR h.category <> 'Return' THEN 1 END) AS n, COALESCE(SUM(h.amounttotal * $x), 0) AS invoiced, COALESCE(SUM(({$this->paidSql()}) * $x), 0) AS cash")->first();
 
         return ['sales_count' => (int) $row->n, 'invoiced' => round((float) $row->invoiced, 2), 'cash_received' => round((float) $row->cash, 2)];
     }
 
     private function balanceSql(): string
     {
-        return 'CASE WHEN h.amounttotal - h.amountpaid > 0 THEN h.amounttotal - h.amountpaid ELSE 0 END';
+        // Credit notes (category Return, negative) reduce what the customer owes until refunded.
+        return "CASE WHEN h.category = 'Return' THEN h.amounttotal - h.amountpaid WHEN h.amounttotal - h.amountpaid > 0 THEN h.amounttotal - h.amountpaid ELSE 0 END";
     }
 
     private function paidSql(): string
     {
-        return 'CASE WHEN h.amountpaid > h.amounttotal THEN h.amounttotal WHEN h.amountpaid < 0 THEN 0 ELSE h.amountpaid END';
+        // Refunds on credit notes are negative cash.
+        return "CASE WHEN h.category = 'Return' THEN h.amountpaid WHEN h.amountpaid > h.amounttotal THEN h.amounttotal WHEN h.amountpaid < 0 THEN 0 ELSE h.amountpaid END";
     }
 
     /**
@@ -487,8 +520,9 @@ class BusinessAnalytics
 
         $revenue = $gross = $units = $zero;
         $unitemised = $this->unitemisedBuckets($f, $g);
+        $income = $this->incomeBuckets($f, $g);
         foreach ($this->lineBuckets($f, $g) as $key => $m) {
-            $revenue[$key] = $m['product_revenue'] + $m['service_income'] + $unitemised[$key];
+            $revenue[$key] = $m['product_revenue'] + $m['service_income'] + $unitemised[$key] + $income[$key];
             $gross[$key] = $revenue[$key] - $m['cogs'] - $m['service_cost'];
             $units[$key] = $m['units'];
         }

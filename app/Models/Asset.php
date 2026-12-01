@@ -12,8 +12,7 @@ class Asset extends Model
 
     protected $fillable = [
         'businessid', 'userid', 'name', 'buying_price', 'current_value', 'acquired_date',
-        'condition', 'working_status', 'need_repair', 'qnty', 'remarks', 'status', 'created_at', 'updated_at'
-    ];
+        'condition', 'working_status', 'need_repair', 'qnty', 'remarks', 'status', 'created_at', 'updated_at', 'category', 'serial_no', 'location', 'useful_life_years', 'salvage_value', 'disposed_at', 'disposal_value', 'disposal_reason'];
 
     public function user()
     {
@@ -26,15 +25,18 @@ class Asset extends Model
     }
 
     // CRUD Functions
-    public function createAsset($data) {
+    public function createAsset($data)
+    {
         return $this->create($data);
     }
 
-    public function updateAsset($id, $data) {
+    public function updateAsset($id, $data)
+    {
         return $this->where('id', $id)->update($data);
     }
 
-    public function deleteAsset($id) {
+    public function deleteAsset($id)
+    {
         return $this->where('id', $id)->delete();
     }
 }

@@ -11,8 +11,9 @@ class BankInfo extends Model
     protected $table = 'bank_info';
 
     protected $fillable = [
-        'businessid', 'userid', 'bank', 'accno', 'accname', 'balance', 'acctype', 'remarks', 'status', 'created_at', 'updated_at'
-    ];
+        'businessid', 'userid', 'bank', 'accno', 'accname', 'balance', 'acctype', 'remarks', 'status', 'created_at', 'updated_at', 'kind', 'opening_balance', 'opening_date'];
+
+    protected $casts = ['opening_date' => 'date', 'opening_balance' => 'float'];
 
     public function user()
     {
@@ -25,15 +26,18 @@ class BankInfo extends Model
     }
 
     // CRUD Functions
-    public function createBankInfo($data) {
+    public function createBankInfo($data)
+    {
         return $this->create($data);
     }
 
-    public function updateBankInfo($id, $data) {
+    public function updateBankInfo($id, $data)
+    {
         return $this->where('id', $id)->update($data);
     }
 
-    public function deleteBankInfo($id) {
+    public function deleteBankInfo($id)
+    {
         return $this->where('id', $id)->delete();
     }
 }

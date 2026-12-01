@@ -136,14 +136,17 @@ test('editing a transaction normalises the legacy "Sales" type so it stays on da
     expect($t->fresh()->type)->toBe('Income')->and((float) $t->fresh()->amountpaid)->toBe(400.0);
 });
 
-test('deleting a transaction removes its lines', function () {
+test('deleting a transaction cancels it: stock comes back and the record is kept (Phase 5)', function () {
     $this->actingAs($this->owner)->post(route('sales.store'), salePayload($this));
     $t = Transaction::sole();
+    $stockAfterSale = (float) \App\Models\Product::find(TransactionDetail::first()->itemid)->qnty;
 
     $this->actingAs($this->owner)->delete(route('transaction.destroy', $t->transid))->assertRedirect(route('transaction.index'));
 
-    expect(Transaction::count())->toBe(0)->and(TransactionDetail::count())->toBe(0)
-        ->and(AuditLog::where('event', 'transaction.deleted')->exists())->toBeTrue();
+    expect($t->fresh()->status)->toBe('Cancelled')->and(TransactionDetail::count())->toBeGreaterThan(0)
+        ->and(Transaction::countable()->count())->toBe(0)
+        ->and((float) \App\Models\Product::find(TransactionDetail::first()->itemid)->qnty)->toBeGreaterThan($stockAfterSale)
+        ->and(AuditLog::where('event', 'sale.cancelled')->exists())->toBeTrue();
 });
 
 test('deleting a line item recomputes the total', function () {

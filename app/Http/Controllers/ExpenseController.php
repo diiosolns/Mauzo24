@@ -27,7 +27,7 @@ class ExpenseController extends Controller
         $currentMonth = Carbon::now()->month;
         $currentYear = Carbon::now()->year;
 
-        $expenses = Expense::where('businessid', $businessId)
+        $expenses = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', $currentMonth)
             ->whereYear('expdate', $currentYear)
             ->orderBy('expdate', 'desc')
@@ -92,14 +92,19 @@ class ExpenseController extends Controller
                     'expdate' => Carbon::parse($request->input('date')),
                 ]);
                 TransactionNumber::assign($expense, 'orderno');
+                if ($request->filled('account_id')) {
+                    app(\App\Services\Finance\ExpenseOperations::class)->postToAccount($expense, (int) $request->input('account_id'));
+                }
 
                 return $expense;
             });
+        } catch (\App\Services\Finance\InsufficientBalance $e) {
+            return back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             return $this->failed($e);
         }
 
-        app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount']));
+        app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount', 'account_id']));
 
         return redirect()->route('expense.index')->with('success', 'Expense recorded successfully!');
     }
@@ -164,7 +169,7 @@ class ExpenseController extends Controller
         $businessId = $this->businessId();
 
         // Get product details
-        $expenses = Expense::where('businessid', $businessId)
+        $expenses = Expense::countable()->where('businessid', $businessId)
             ->where('id', $id)
             ->firstOrFail();
 
@@ -207,14 +212,17 @@ class ExpenseController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy($id)
+    /** Phase 5: deleting an expense reverses it (row kept with status Reversed; account payment returned). */
+    public function destroy(Request $request, $id)
     {
         $expense = Expense::forCurrentBusiness()->findOrFail($id);
-        $expense->delete();
+        try {
+            app(\App\Services\Finance\ExpenseOperations::class)->reverse($expense, $request->user(), trim((string) $request->input('reason')) ?: 'Deleted from the expenses list');
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
 
-        app(AuditLogger::class)->log('expense.deleted', $expense, $expense->toArray());
-
-        return redirect()->route('expense.index')->with('success', 'Expense deleted successfully.');
+        return redirect()->route('expense.index')->with('success', 'Expense reversed; it is kept for audit and no longer counted.');
     }
 
     /**
@@ -238,7 +246,7 @@ class ExpenseController extends Controller
             //dd($key);
             $today = Carbon::today();
 
-            $query = Expense::where('businessid', $businessId)
+            $query = Expense::countable()->where('businessid', $businessId)
                 ->orderBy('expdate', 'desc');
 
             switch ($key) {
@@ -308,7 +316,7 @@ class ExpenseController extends Controller
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
             // Fetch expenses created today for the logged-in user's businessid
-            $expenses = Expense::where('businessid', $businessId)
+            $expenses = Expense::countable()->where('businessid', $businessId)
                 ->whereBetween('expdate', [$startDate, $endDate])
                 ->get();
 
@@ -318,12 +326,12 @@ class ExpenseController extends Controller
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch expenses created today for the logged-in user's businessid
-            $expenses = Expense::where('businessid', $businessId)
+            $expenses = Expense::countable()->where('businessid', $businessId)
                 ->whereDate('expdate', /* was non-existent column transdate */ $Date)
                 ->get();
         } else {
             // Fetch expenses created today for the logged-in user's businessid
-            $expenses = Expense::where('businessid', $businessId)
+            $expenses = Expense::countable()->where('businessid', $businessId)
                 ->whereDate('expdate', /* was non-existent column transdate */ Carbon::today())
                 ->get();
         }

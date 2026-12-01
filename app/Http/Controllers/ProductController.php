@@ -98,6 +98,12 @@ class ProductController extends Controller
             'unitprice' => 'required|numeric|min:0',
             'totalprice' => 'required|numeric|min:0',
             'reorder_level' => 'nullable|numeric|min:0',
+            'selling_price' => 'nullable|numeric|min:0',
+            'unit' => 'nullable|string|max:30',
+            'variant_of' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('product', 'id')->where('businessid', $this->businessId())],
+            'variant_label' => 'nullable|string|max:100',
+            'track_batches' => 'nullable|boolean',
+            'tax_exempt' => 'nullable|boolean',
         ]);
 
         // Phase 2: plan limit on products per business
@@ -123,6 +129,12 @@ class ProductController extends Controller
                 'unitprice' => $request->unitprice,
                 'totalprice' => $request->totalprice,
                 'reorder_level' => $request->filled('reorder_level') ? $request->reorder_level : null,
+                'selling_price' => $request->filled('selling_price') ? $request->selling_price : null,
+                'unit' => $request->input('unit') ?: null,
+                'variant_of' => $request->input('variant_of') ?: null,
+                'variant_label' => $request->input('variant_label') ?: null,
+                'track_batches' => $request->boolean('track_batches'),
+                'tax_exempt' => $request->boolean('tax_exempt'),
                 'remarks' => $request->remarks,
                 'approval' => 'Accepted',
                 'status' => 'Closed',
@@ -137,6 +149,7 @@ class ProductController extends Controller
             // Step 3: Update barcode
             $product->barcode = $finalBarcode;
             $product->save();
+            app(\App\Services\Inventory\StockLedger::class)->recordOpening($product, auth()->id());
 
             DB::commit();
 
@@ -238,6 +251,12 @@ class ProductController extends Controller
             'unitprice' => 'required|numeric|min:0',
             'totalprice' => 'required|numeric|min:0',
             'reorder_level' => 'nullable|numeric|min:0',
+            'selling_price' => 'nullable|numeric|min:0',
+            'unit' => 'nullable|string|max:30',
+            'variant_of' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('product', 'id')->where('businessid', $this->businessId())],
+            'variant_label' => 'nullable|string|max:100',
+            'track_batches' => 'nullable|boolean',
+            'tax_exempt' => 'nullable|boolean',
             'remarks' => 'nullable|string|max:500',
         ]);
 
@@ -247,7 +266,7 @@ class ProductController extends Controller
             ->firstOrFail();
 
         // Update the product with the request data
-        $old = $product->only(['name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice', 'reorder_level']);
+        $old = $product->only(['name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice', 'reorder_level', 'selling_price', 'unit', 'variant_of', 'variant_label', 'track_batches', 'tax_exempt']);
 
         $product->update([
             'name' => $request->input('name'),
@@ -257,6 +276,12 @@ class ProductController extends Controller
             'unitprice' => $request->input('unitprice'),
             'totalprice' => $request->input('totalprice'),
             'reorder_level' => $request->filled('reorder_level') ? $request->input('reorder_level') : null,
+            'selling_price' => $request->filled('selling_price') ? $request->selling_price : null,
+            'unit' => $request->input('unit') ?: null,
+            'variant_of' => $request->input('variant_of') ?: null,
+            'variant_label' => $request->input('variant_label') ?: null,
+            'track_batches' => $request->boolean('track_batches'),
+            'tax_exempt' => $request->boolean('tax_exempt'),
             'remarks' => $request->input('remarks'),
             'userid' => Auth::id(), // Optionally update the user ID if it represents the last user to modify
         ]);

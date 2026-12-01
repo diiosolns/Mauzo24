@@ -90,7 +90,7 @@
                                                                 <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="service">
                                                             </div>
                                                             <div class="media-text">
-                                                                <a href="{{ route('asset.index') }}" class="title">{{ $asset->name }}</a>
+                                                                <a href="{{ route('ops.assets.show', $asset->id) }}" class="title">{{ $asset->name }}</a>
                                                                 <span class="small text">{{ $asset->condition }} | {{ $asset->working_status }}</span>
                                                             </div>
                                                         </div>

@@ -3,55 +3,44 @@
 namespace App\Services\Inventory;
 
 use App\Models\Product;
+use App\Services\Operations\BusinessSettings;
 use RuntimeException;
 
 /**
- * Product stock mutations. Must be called inside DB::transaction(); rows are
- * locked (SELECT ... FOR UPDATE) so two concurrent sales cannot both pass the
- * stock check and oversell. Lookups are restricted to the given business.
+ * Compatibility facade used by the original sales / purchase screens.
+ * Since Phase 5 every change goes through StockLedger, so these screens
+ * also write immutable stock movements, value issues at average cost and
+ * respect the business's negative-stock rule.
  */
 class StockService
 {
+    public function __construct(private StockLedger $ledger, private BusinessSettings $settings) {}
+
     public function lockProduct(string $businessid, int|string $productId): Product
     {
-        $product = Product::forBusiness($businessid)->whereKey($productId)->lockForUpdate()->first();
-
-        if (! $product) {
-            throw new RuntimeException('Product not found in this business.');
-        }
-
-        return $product;
+        return $this->ledger->lock($businessid, $productId);
     }
 
-    /** Current average unit cost (legacy formula totalprice / qnty). */
     public function averageCost(Product $product): float
     {
-        return (float) $product->qnty != 0.0 ? (float) $product->totalprice / (float) $product->qnty : 0.0;
+        return StockLedger::averageCost($product);
     }
 
-    /**
-     * Decrease stock for a sale using the legacy arithmetic
-     * (qnty -= n; totalprice -= n * unitprice; both floored at 0).
-     */
-    public function removeForSale(Product $product, float $qnty): void
+    public function removeForSale(Product $product, float $qnty, ?string $transid = null): void
     {
-        $product->qnty = max(0, (float) $product->qnty - $qnty);
-        $product->totalprice = max(0, (float) $product->totalprice - ($qnty * (float) $product->unitprice));
-        $product->save();
+        $this->ledger->issue($product, $qnty, 'sale', 'sale', $transid);
+        $product->refresh();
     }
 
-    /** Increase stock for a purchase: qnty += n; totalprice += line total. */
-    public function addForPurchase(Product $product, float $qnty, float $lineTotal): void
+    public function addForPurchase(Product $product, float $qnty, float $lineTotal, ?string $transid = null): void
     {
-        $product->qnty = (float) $product->qnty + $qnty;
-        $product->totalprice = (float) $product->totalprice + $lineTotal;
-        $product->save();
+        $this->ledger->receive($product, $qnty, $qnty > 0 ? $lineTotal / $qnty : 0, 'purchase', 'purchase', $transid);
+        $product->refresh();
     }
 
-    /** Scan-flow purchase: legacy adds qnty * unitprice to totalprice. */
-    public function addAtUnitPrice(Product $product, float $qnty): void
+    public function addAtUnitPrice(Product $product, float $qnty, ?string $transid = null): void
     {
-        $this->addForPurchase($product, $qnty, $qnty * (float) $product->unitprice);
+        $this->addForPurchase($product, $qnty, $qnty * (float) $product->unitprice, $transid);
     }
 
     public function assertAvailable(Product $product, float $qnty): void
@@ -59,7 +48,7 @@ class StockService
         if ($qnty <= 0) {
             throw new RuntimeException('Quantity can not be zero: '.$product->name);
         }
-        if ($qnty > (float) $product->qnty) {
+        if ($qnty > (float) $product->qnty && ! $this->settings->get($product->businessid, 'stock.allow_negative')) {
             throw new RuntimeException('Quantity exceeds available stock for product: '.$product->name);
         }
     }

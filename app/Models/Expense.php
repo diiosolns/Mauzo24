@@ -12,9 +12,8 @@ class Expense extends Model
 
     protected $fillable = [
         'businessid', 'category', 'orderno', 'userid', 'itemid',
-        'expensename', 'qnty', 'unit', 'amount', 'remarks', 
-        'approval', 'expdate', 'status'
-    ];
+        'expensename', 'qnty', 'unit', 'amount', 'remarks',
+        'approval', 'expdate', 'status', 'account_id', 'recurring_expense_id', 'reversed_by', 'reversed_at', 'reversal_reason', 'approved_by'];
 
     // Relationship: Expense belongs to a User
     public function user()
@@ -32,5 +31,11 @@ class Expense extends Model
     public function dropdown()
     {
         return $this->belongsTo(Dropdown::class, 'category', 'id');
+    }
+
+    /** Phase 5: expenses that count (reversed expenses stay in the table for audit). */
+    public function scopeCountable($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull($this->qualifyColumn('status'))->orWhere($this->qualifyColumn('status'), '!=', 'Reversed'));
     }
 }

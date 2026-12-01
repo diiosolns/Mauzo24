@@ -70,6 +70,42 @@
                                                             </div>
                                                         </div>
 
+                                                        <!-- Phase 5: selling price, unit, variants, batches, tax -->
+                                                        <div class="col-lg-6">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="selling_price">Selling price <span class="text-soft small">(used by the POS)</span></label>
+                                                                <input type="number" step="any" min="0" id="selling_price" name="selling_price" class="form-control" value="{{ old('selling_price', $Product->selling_price) }}">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="unit">Unit</label>
+                                                                <input type="text" id="unit" name="unit" class="form-control" maxlength="30" placeholder="pcs, kg, L…" value="{{ old('unit', $Product->unit) }}">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-3">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="variant_label">Variant</label>
+                                                                <input type="text" id="variant_label" name="variant_label" class="form-control" maxlength="100" placeholder="e.g. 500 ml, Red, XL" value="{{ old('variant_label', $Product->variant_label) }}">
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-6">
+                                                            <div class="form-group">
+                                                                <label class="form-label" for="variant_of">Variant of <span class="text-soft small">(optional parent product)</span></label>
+                                                                <select id="variant_of" name="variant_of" class="form-select">
+                                                                    <option value="">— none —</option>
+                                                                    @foreach (\App\Models\Product::where('businessid', app(\App\Services\Tenancy\BusinessContext::class)->id())->where('id', '!=', $Product->id)->whereNull('variant_of')->orderBy('name')->get(['id', 'name']) as $parent)
+                                                                        <option value="{{ $parent->id }}" @selected((string) old('variant_of', $Product->variant_of) === (string) $parent->id)>{{ $parent->name }}</option>
+                                                                    @endforeach
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-lg-6 d-flex flex-column justify-content-end gap-1">
+                                                            <input type="hidden" name="track_batches" value="0"><input type="hidden" name="tax_exempt" value="0">
+                                                            <div class="form-check"><input class="form-check-input" type="checkbox" id="track_batches" name="track_batches" value="1" @checked(old('track_batches', $Product->track_batches))><label class="form-check-label" for="track_batches">Track batches &amp; expiry dates</label></div>
+                                                            <div class="form-check"><input class="form-check-input" type="checkbox" id="tax_exempt" name="tax_exempt" value="1" @checked(old('tax_exempt', $Product->tax_exempt))><label class="form-check-label" for="tax_exempt">Tax exempt</label></div>
+                                                        </div>
+
                                                         <!-- Reorder level (Phase 4: low-stock alerts) -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">

@@ -23,6 +23,8 @@ class ExpenseRequest extends FormRequest
 
         if ($this->isMethod('post')) {
             $rules['date'] = ['required', 'date'];
+            // Phase 5: optionally paid from a cash / bank / mobile-money account of this business.
+            $rules['account_id'] = ['nullable', 'integer', \Illuminate\Validation\Rule::exists('bank_info', 'id')->where('businessid', app(\App\Services\Tenancy\BusinessContext::class)->idOrFail())];
         }
 
         return $rules;

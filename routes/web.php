@@ -194,6 +194,139 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
     Route::delete('/customer/{id}', [CustomerController::class, 'destroy'])->middleware('permission:customers.manage|suppliers.manage')->name('customer.destroy');
 
     // Exports
+    /*
+    |----------------------------------------------------------------------
+    | Phase 5 — business operations
+    |----------------------------------------------------------------------
+    */
+    Route::prefix('ops')->name('ops.')->group(function () {
+        $c = fn (string $n) => '\\App\\Http\\Controllers\\Operations\\'.$n;
+
+        // Settings
+        Route::get('settings', [$c('OperationsSettingsController'), 'edit'])->middleware('permission:settings.manage')->name('settings.edit');
+        Route::put('settings', [$c('OperationsSettingsController'), 'update'])->middleware('permission:settings.manage')->name('settings.update');
+
+        // Sales: POS, documents, approvals, returns, receivables
+        Route::middleware('plan.feature:module.sales')->group(function () use ($c) {
+            Route::get('pos', [$c('PosController'), 'index'])->middleware('permission:sales.create')->name('pos');
+            Route::get('pos/products', [$c('PosController'), 'products'])->middleware('permission:sales.create')->name('pos.products');
+            Route::post('pos', [$c('PosController'), 'store'])->middleware(['permission:sales.create', 'throttle:60,1'])->name('pos.store');
+            Route::get('sales/approvals', [$c('SaleDocumentController'), 'approvals'])->middleware('permission:sales.approve')->name('sales.approvals');
+            Route::get('sales/{transid}', [$c('SaleDocumentController'), 'show'])->middleware('permission:sales.view')->name('sales.show');
+            Route::get('sales/{transid}/receipt', [$c('SaleDocumentController'), 'receipt'])->middleware('permission:sales.view')->name('sales.receipt');
+            Route::post('sales/{transid}/approve', [$c('SaleDocumentController'), 'approve'])->middleware('permission:sales.approve')->name('sales.approve');
+            Route::post('sales/{transid}/reject', [$c('SaleDocumentController'), 'reject'])->middleware('permission:sales.approve')->name('sales.reject');
+            Route::post('sales/{transid}/cancel', [$c('SaleDocumentController'), 'cancel'])->middleware('permission:sales.delete')->name('sales.cancel');
+            Route::post('sales/{transid}/return', [$c('SaleDocumentController'), 'storeReturn'])->middleware('permission:sales.refund')->name('sales.return');
+            Route::post('sales/{transid}/exchange', [$c('SaleDocumentController'), 'exchange'])->middleware('permission:sales.refund')->name('sales.exchange');
+            Route::post('sales/{transid}/payment', [$c('SaleDocumentController'), 'payment'])->middleware('permission:receivables.manage')->name('sales.payment');
+            Route::post('payments/{payment}/reverse', [$c('SaleDocumentController'), 'reversePayment'])->middleware('permission:invoices.manage')->name('payments.reverse');
+
+            Route::get('receivables', [$c('CustomerAccountController'), 'index'])->middleware('permission:receivables.manage|sales.view')->name('receivables.index');
+            Route::get('customers/{customer}/statement', [$c('CustomerAccountController'), 'statement'])->middleware('permission:receivables.manage|sales.view')->name('customers.statement');
+            Route::post('customers/{customer}/payment', [$c('CustomerAccountController'), 'payment'])->middleware('permission:receivables.manage')->name('customers.payment');
+            Route::put('customers/{customer}/terms', [$c('CustomerAccountController'), 'terms'])->middleware('permission:customers.manage')->name('customers.terms');
+        });
+
+        // Purchases: suppliers, orders, receiving, invoices, payments, returns
+        Route::middleware('plan.feature:module.purchases')->group(function () use ($c) {
+            Route::get('suppliers', [$c('SupplierController'), 'index'])->middleware('permission:suppliers.manage|purchases.view')->name('suppliers.index');
+            Route::get('suppliers/{supplier}', [$c('SupplierController'), 'show'])->middleware('permission:suppliers.manage|purchases.view')->name('suppliers.show');
+            Route::put('suppliers/{supplier}', [$c('SupplierController'), 'update'])->middleware('permission:suppliers.manage')->name('suppliers.update');
+            Route::post('suppliers/{supplier}/payment', [$c('SupplierController'), 'payment'])->middleware('permission:purchases.pay')->name('suppliers.payment');
+
+            Route::get('purchase-orders', [$c('PurchaseOrderController'), 'index'])->middleware('permission:purchases.view')->name('po.index');
+            Route::get('purchase-orders/create', [$c('PurchaseOrderController'), 'create'])->middleware('permission:purchases.create')->name('po.create');
+            Route::post('purchase-orders', [$c('PurchaseOrderController'), 'store'])->middleware('permission:purchases.create')->name('po.store');
+            Route::get('purchase-orders/{po}', [$c('PurchaseOrderController'), 'show'])->middleware('permission:purchases.view')->name('po.show');
+            Route::post('purchase-orders/{po}/submit', [$c('PurchaseOrderController'), 'submit'])->middleware('permission:purchases.create')->name('po.submit');
+            Route::post('purchase-orders/{po}/cancel', [$c('PurchaseOrderController'), 'cancel'])->middleware('permission:purchases.update')->name('po.cancel');
+            Route::post('purchase-orders/{po}/close', [$c('PurchaseOrderController'), 'close'])->middleware('permission:purchases.update')->name('po.close');
+            Route::get('goods-receipts', [$c('GoodsReceiptController'), 'index'])->middleware('permission:purchases.view')->name('grn.index');
+            Route::get('goods-receipts/create', [$c('GoodsReceiptController'), 'create'])->middleware('permission:purchases.receive')->name('grn.create');
+            Route::post('goods-receipts', [$c('GoodsReceiptController'), 'store'])->middleware('permission:purchases.receive')->name('grn.store');
+            Route::get('goods-receipts/{grn}', [$c('GoodsReceiptController'), 'show'])->middleware('permission:purchases.view')->name('grn.show');
+
+            Route::get('bills/{transid}', [$c('BillController'), 'show'])->middleware('permission:purchases.view')->name('bills.show');
+            Route::post('bills/{transid}/payment', [$c('BillController'), 'payment'])->middleware('permission:purchases.pay')->name('bills.payment');
+            Route::post('bills/{transid}/return', [$c('BillController'), 'storeReturn'])->middleware('permission:purchases.update')->name('bills.return');
+            Route::post('bills/{transid}/cancel', [$c('BillController'), 'cancel'])->middleware('permission:purchases.delete')->name('bills.cancel');
+            Route::get('payables', [$c('SupplierController'), 'payables'])->middleware('permission:purchases.view')->name('payables.index');
+        });
+
+        // Inventory
+        Route::get('stock', [$c('StockController'), 'index'])->middleware('permission:inventory.view')->name('stock.index');
+        Route::get('stock/movements', [$c('StockController'), 'movements'])->middleware('permission:inventory.view')->name('stock.movements');
+        Route::get('stock/products/{product}', [$c('StockController'), 'card'])->middleware('permission:inventory.view')->name('stock.card');
+        Route::get('stock/valuation', [$c('StockController'), 'valuation'])->middleware('permission:inventory.view')->name('stock.valuation');
+        Route::get('stock/alerts', [$c('StockController'), 'alerts'])->middleware('permission:inventory.view')->name('stock.alerts');
+        Route::get('stock/batches', [$c('StockController'), 'batches'])->middleware('permission:inventory.view')->name('stock.batches');
+        Route::post('stock/adjustments', [$c('StockController'), 'adjust'])->middleware('permission:inventory.adjust')->name('stock.adjust');
+        Route::post('stock/transfers', [$c('StockController'), 'transfer'])->middleware('permission:inventory.transfer')->name('stock.transfer');
+        Route::get('stock/locations', [$c('StockLocationController'), 'index'])->middleware('permission:inventory.view')->name('locations.index');
+        Route::post('stock/locations', [$c('StockLocationController'), 'store'])->middleware('permission:settings.manage')->name('locations.store');
+        Route::put('stock/locations/{location}', [$c('StockLocationController'), 'update'])->middleware('permission:settings.manage')->name('locations.update');
+        Route::get('stock/counts', [$c('StockCountController'), 'index'])->middleware('permission:inventory.count')->name('counts.index');
+        Route::post('stock/counts', [$c('StockCountController'), 'store'])->middleware('permission:inventory.count')->name('counts.store');
+        Route::get('stock/counts/{count}', [$c('StockCountController'), 'show'])->middleware('permission:inventory.count')->name('counts.show');
+        Route::put('stock/counts/{count}', [$c('StockCountController'), 'update'])->middleware('permission:inventory.count')->name('counts.update');
+        Route::post('stock/counts/{count}/post', [$c('StockCountController'), 'post'])->middleware('permission:inventory.count')->name('counts.post');
+        Route::post('stock/counts/{count}/cancel', [$c('StockCountController'), 'cancel'])->middleware('permission:inventory.count')->name('counts.cancel');
+
+        // Production
+        Route::get('production', [$c('ProductionController'), 'index'])->middleware('permission:production.view')->name('production.index');
+        Route::get('production/create', [$c('ProductionController'), 'create'])->middleware('permission:production.manage')->name('production.create');
+        Route::post('production', [$c('ProductionController'), 'store'])->middleware('permission:production.manage')->name('production.store');
+        Route::get('production/recipes', [$c('ProductionController'), 'recipes'])->middleware('permission:production.view')->name('production.recipes');
+        Route::post('production/recipes', [$c('ProductionController'), 'saveRecipe'])->middleware('permission:production.manage')->name('production.recipes.save');
+        Route::delete('production/recipes/{ratio}', [$c('ProductionController'), 'deleteRecipe'])->middleware('permission:production.manage')->name('production.recipes.delete');
+        Route::get('production/{run}', [$c('ProductionController'), 'show'])->middleware('permission:production.view')->name('production.show');
+        Route::post('production/{run}/cancel', [$c('ProductionController'), 'cancel'])->middleware('permission:production.manage')->name('production.cancel');
+
+        // Expenses: reversal, recurring, electricity; other income; attachments
+        Route::middleware('plan.feature:module.expenses')->group(function () use ($c) {
+            Route::post('expenses/{expense}/reverse', [$c('ExpenseOpsController'), 'reverse'])->middleware('permission:expenses.delete')->name('expenses.reverse');
+            Route::get('expenses/recurring', [$c('ExpenseOpsController'), 'recurring'])->middleware('permission:expenses.view')->name('recurring.index');
+            Route::post('expenses/recurring', [$c('ExpenseOpsController'), 'storeRecurring'])->middleware('permission:expenses.create')->name('recurring.store');
+            Route::post('expenses/recurring/{template}/toggle', [$c('ExpenseOpsController'), 'toggleRecurring'])->middleware('permission:expenses.create')->name('recurring.toggle');
+            Route::post('expenses/recurring/run', [$c('ExpenseOpsController'), 'runRecurring'])->middleware('permission:expenses.create')->name('recurring.run');
+            Route::get('electricity', [$c('ElectricityController'), 'index'])->middleware('permission:expenses.view')->name('electricity.index');
+            Route::post('electricity/meters', [$c('ElectricityController'), 'storeMeter'])->middleware('permission:expenses.create')->name('electricity.meters.store');
+            Route::put('electricity/meters/{meter}', [$c('ElectricityController'), 'updateMeter'])->middleware('permission:expenses.create')->name('electricity.meters.update');
+            Route::post('electricity/tokens', [$c('ElectricityController'), 'storeToken'])->middleware('permission:expenses.create')->name('electricity.tokens.store');
+            Route::post('electricity/tokens/{purchase}/reverse', [$c('ElectricityController'), 'reverseToken'])->middleware('permission:expenses.delete')->name('electricity.tokens.reverse');
+        });
+        Route::get('income', [$c('IncomeController'), 'index'])->middleware('permission:income.view')->name('income.index');
+        Route::post('income', [$c('IncomeController'), 'store'])->middleware('permission:income.create')->name('income.store');
+        Route::post('income/categories', [$c('IncomeController'), 'storeCategory'])->middleware('permission:income.create')->name('income.categories.store');
+        Route::post('income/{entry}/reverse', [$c('IncomeController'), 'reverse'])->middleware('permission:income.reverse')->name('income.reverse');
+        Route::post('attachments', [$c('AttachmentController'), 'store'])->name('attachments.store');
+        Route::get('attachments/{attachment}', [$c('AttachmentController'), 'download'])->name('attachments.download');
+        Route::delete('attachments/{attachment}', [$c('AttachmentController'), 'destroy'])->name('attachments.destroy');
+
+        // Banking & cash
+        Route::middleware('plan.feature:module.banking')->group(function () use ($c) {
+            Route::get('accounts', [$c('AccountController'), 'index'])->middleware('permission:banking.view')->name('accounts.index');
+            Route::post('accounts', [$c('AccountController'), 'store'])->middleware('permission:banking.accounts.manage')->name('accounts.store');
+            Route::get('accounts/cash-flow', [$c('AccountController'), 'cashFlow'])->middleware('permission:banking.view')->name('accounts.cashflow');
+            Route::post('accounts/transfer', [$c('AccountController'), 'transfer'])->middleware('permission:banking.transfer')->name('accounts.transfer');
+            Route::get('accounts/{account}', [$c('AccountController'), 'show'])->middleware('permission:banking.view')->name('accounts.show');
+            Route::post('accounts/{account}/movement', [$c('AccountController'), 'movement'])->middleware('permission:banking.create')->name('accounts.movement');
+            Route::post('accounts/{account}/reconcile', [$c('AccountController'), 'reconcile'])->middleware('permission:banking.reconcile')->name('accounts.reconcile');
+            Route::post('accounts/entries/{entry}/reverse', [$c('AccountController'), 'reverse'])->middleware('permission:banking.delete')->name('accounts.reverse');
+        });
+
+        // Assets & Wakala
+        Route::middleware('plan.feature:module.assets')->group(function () use ($c) {
+            Route::get('assets/{asset}', [$c('AssetOpsController'), 'show'])->middleware('permission:assets.view')->name('assets.show');
+            Route::put('assets/{asset}', [$c('AssetOpsController'), 'update'])->middleware('permission:assets.update')->name('assets.update');
+            Route::post('assets/{asset}/depreciate', [$c('AssetOpsController'), 'depreciate'])->middleware('permission:assets.update')->name('assets.depreciate');
+            Route::post('assets/{asset}/revalue', [$c('AssetOpsController'), 'revalue'])->middleware('permission:assets.update')->name('assets.revalue');
+            Route::post('assets/{asset}/dispose', [$c('AssetOpsController'), 'dispose'])->middleware('permission:assets.update')->name('assets.dispose');
+        });
+        Route::get('wakala/summary', [$c('WakalaSummaryController'), 'index'])->middleware(['permission:wakala.view', 'plan.feature:module.wakala'])->name('wakala.summary');
+    });
+
     Route::get('/reports/exports', [\App\Http\Controllers\BusinessExportController::class, 'index'])->middleware('permission:reports.export')->name('exports.index');
     Route::get('/reports/exports/{type}', [\App\Http\Controllers\BusinessExportController::class, 'download'])->middleware(['permission:reports.export', 'throttle:20,1'])->name('exports.download');
 

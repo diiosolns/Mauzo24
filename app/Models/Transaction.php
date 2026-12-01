@@ -14,8 +14,7 @@ class Transaction extends Model
         'businessid', 'transid', 'transname', 'qnty', 'unit',
         'amounttotal', 'amountpaid', 'tax', 'itemid', 'productid',
         'userid', 'customerid', 'type', 'category', 'payment', 'payment_method',
-        'approval', 'delivery', 'remarks', 'status', 'transdate', 'duedate',
-    ];
+        'approval', 'delivery', 'remarks', 'status', 'transdate', 'duedate', 'discount', 'reference_transid', 'external_ref', 'source', 'location_id', 'approved_by', 'approved_at', 'cancelled_by', 'cancelled_at', 'cancel_reason'];
 
     // Relationship: Transaction belongs to a User
     public function user()
@@ -39,5 +38,15 @@ class Transaction extends Model
     public function transactionDetails()
     {
         return $this->hasMany(TransactionDetail::class, 'transid', 'transid');
+    }
+
+    /**
+     * Phase 5: documents that count in lists and totals — excludes sales/bills that are
+     * cancelled, rejected or still awaiting approval (they stay in the table for audit).
+     */
+    public function scopeCountable($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull($this->qualifyColumn('status'))
+            ->orWhereNotIn($this->qualifyColumn('status'), ['Cancelled', 'Rejected', 'Pending', 'Reversed', 'Void', 'Deleted']));
     }
 }

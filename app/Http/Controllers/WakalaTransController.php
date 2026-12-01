@@ -2,16 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\WakalaTrans;
-use App\Models\WakalaInfo;
 use App\Http\Requests\Finance\WakalaTransactionRequest;
+use App\Models\WakalaInfo;
+use App\Models\WakalaTrans;
 use App\Services\Audit\AuditLogger;
 use App\Services\Finance\BalanceService;
 use App\Services\Finance\InsufficientBalance;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Carbon\Carbon; // Import Carbon for date handling
+use Illuminate\Support\Facades\DB; // Import Carbon for date handling
 
 class WakalaTransController extends Controller
 {
@@ -22,12 +22,12 @@ class WakalaTransController extends Controller
      */
     public function index()
     {
-        $period = "Today";
+        $period = 'Today';
         // Get the logged-in user's businessid
         $businessId = $this->businessId();
 
         // Fetch transactions created today for the logged-in user's businessid
-        $transactions = WakalaTrans::where('businessid', $businessId)
+        $transactions = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereDate('created_at', Carbon::today())
             ->with('wakalainfo')  // Eager load the WakalaInfo relation
             ->get();
@@ -54,7 +54,6 @@ class WakalaTransController extends Controller
             'period' => $period,
         ]);
     }
-
 
     /**
      * Cash-In (customer deposits cash, agent float decreases) /
@@ -100,11 +99,6 @@ class WakalaTransController extends Controller
         return redirect()->route('wakala.transactions')->with('success', 'Transaction added successfully');
     }
 
-
-
-
-
-
     /**
      * Reverse and delete a wakala transaction (was unscoped: any business's
      * transaction could be deleted and its agent balance altered).
@@ -116,6 +110,9 @@ class WakalaTransController extends Controller
         try {
             $trans = DB::transaction(function () use ($id, $balances, $businessid) {
                 $wakalaTrans = WakalaTrans::forBusiness($businessid)->lockForUpdate()->findOrFail($id);
+                if ($wakalaTrans->status === 'Reversed') {
+                    throw new \RuntimeException('This transaction has already been reversed.');
+                }
                 $wakalaInfo = $balances->lockAgent($businessid, $wakalaTrans->agentid);
 
                 if ($wakalaTrans->type === 'Cash-In') {
@@ -124,32 +121,32 @@ class WakalaTransController extends Controller
                     $balances->debit($wakalaInfo, (float) $wakalaTrans->amount, 'Insufficient balance to undo the Cash-Out transaction.');
                 }
 
-                $wakalaTrans->delete();
+                // Phase 5: keep the row (status Reversed) instead of deleting it.
+                $wakalaTrans->forceFill(['status' => 'Reversed', 'reversed_by' => auth()->id(), 'reversed_at' => now()])->save();
 
                 return $wakalaTrans;
             });
-        } catch (InsufficientBalance $e) {
-            return redirect()->back()->with('error', $e->getMessage());
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            abort(404);
+            abort(404);   // must come first: it is also a RuntimeException
+        } catch (InsufficientBalance|\RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
             return $this->failed($e);
         }
 
-        $this->audit->log('wakala.transaction_deleted', $trans, $trans->toArray());
+        $this->audit->log('wakala.transaction_reversed', $trans, ['status' => 'Active'], ['status' => 'Reversed']);
 
-        return redirect()->route('wakala.transactions')->with('success', 'Transaction deleted successfully.');
+        return redirect()->route('wakala.transactions')->with('success', 'Transaction reversed; the float was restored and the entry kept for audit.');
     }
-
 
     /**
      * Filter a listing of the resource.
      */
     public function filter(Request $request)
     {
-         // Get the logged-in user's businessid
+        // Get the logged-in user's businessid
         $businessId = $this->businessId();
-        $period = "Today";
+        $period = 'Today';
 
         $wakalainfos = WakalaInfo::where('businessid', $businessId)
             ->get();
@@ -159,93 +156,93 @@ class WakalaTransController extends Controller
             //dd($key);
 
             $today = Carbon::today();
-            $query = WakalaTrans::where('businessid', $businessId)
-                        ->with('wakalainfo') ; // Eager load the WakalaInfo relation
+            $query = WakalaTrans::countable()->where('businessid', $businessId)
+                ->with('wakalainfo'); // Eager load the WakalaInfo relation
 
             switch ($key) {
                 case 'TD': // Today
                     $query->whereDate('created_at', $today);
-                    $period = "Today";
+                    $period = 'Today';
                     break;
                 case 'LD': // Yesterday
                     $query->whereDate('created_at', $today->copy()->subDay());
-                    $period = "Yesterday";
+                    $period = 'Yesterday';
                     break;
                 case 'CW': // Current Week
                     $query->whereBetween('created_at', [
                         $today->copy()->startOfWeek(),
-                        $today->copy()->endOfWeek()
+                        $today->copy()->endOfWeek(),
                     ]);
-                    $period = "Current Week";
+                    $period = 'Current Week';
                     break;
                 case 'LW': // Last Week
                     $query->whereBetween('created_at', [
                         $today->copy()->subWeek()->startOfWeek(),
-                        $today->copy()->subWeek()->endOfWeek()
+                        $today->copy()->subWeek()->endOfWeek(),
                     ]);
-                    $period = "Last Week";
+                    $period = 'Last Week';
                     break;
                 case 'CM': // Current Month
                     $query->whereBetween('created_at', [
                         $today->copy()->startOfMonth(),
-                        $today->copy()->endOfMonth()
+                        $today->copy()->endOfMonth(),
                     ]);
-                    $period = "Current Month";
+                    $period = 'Current Month';
                     break;
                 case 'LM': // Last Month
                     $query->whereBetween('created_at', [
                         $today->copy()->subMonth()->startOfMonth(),
-                        $today->copy()->subMonth()->endOfMonth()
+                        $today->copy()->subMonth()->endOfMonth(),
                     ]);
-                    $period = "Last Month";
+                    $period = 'Last Month';
                     break;
                 case 'CY': // Current Year
                     $query->whereBetween('created_at', [
                         $today->copy()->startOfYear(),
-                        $today->copy()->endOfYear()
+                        $today->copy()->endOfYear(),
                     ]);
-                    $period = "Current Year";
+                    $period = 'Current Year';
                     break;
                 case 'LY': // Last Year
                     $query->whereBetween('created_at', [
                         $today->copy()->subYear()->startOfYear(),
-                        $today->copy()->subYear()->endOfYear()
+                        $today->copy()->subYear()->endOfYear(),
                     ]);
-                    $period = "Last Year";
+                    $period = 'Last Year';
                     break;
                 case 'LT': // Life Time (all records)
                     // No date filter needed, returns all records
-                    $period = "Life Time (all records)";
+                    $period = 'Life Time (all records)';
                     break;
             }
 
             $transactions = $query->get();
 
-        } else if ($request->has('stdate') && $request->has('endate')) {
+        } elseif ($request->has('stdate') && $request->has('endate')) {
             $stdate = $request->input('stdate');
             $endate = $request->input('endate');
-            $period = "From ".$stdate." To ".$endate;
+            $period = 'From '.$stdate.' To '.$endate;
             $startDate = Carbon::parse($request->input('stdate'))->startOfDay();
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = WakalaTrans::where('businessid', $businessId)
+            $transactions = WakalaTrans::countable()->where('businessid', $businessId)
                 ->whereBetween('created_at', [$startDate, $endDate])
                 ->with('wakalainfo')  // Eager load the WakalaInfo relation
                 ->get();
-        } else if ($request->has('transdate')) {
+        } elseif ($request->has('transdate')) {
             $transdate = $request->input('transdate');
-            $period = "As of ".$transdate;
+            $period = 'As of '.$transdate;
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = WakalaTrans::where('businessid', $businessId)
+            $transactions = WakalaTrans::countable()->where('businessid', $businessId)
                 ->whereDate('created_at', $Date)
                 ->with('wakalainfo')  // Eager load the WakalaInfo relation
                 ->get();
         } else {
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = WakalaTrans::where('businessid', $businessId)
+            $transactions = WakalaTrans::countable()->where('businessid', $businessId)
                 ->whereDate('created_at', Carbon::today())
                 ->with('wakalainfo')  // Eager load the WakalaInfo relation
                 ->get();
@@ -267,5 +264,4 @@ class WakalaTransController extends Controller
             'period' => $period,
         ]);
     }
-
 }

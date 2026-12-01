@@ -12,8 +12,7 @@ class Product extends Model
 
     protected $fillable = [
         'barcode', 'businessid', 'name', 'type', 'qnty', 'unitprice',
-        'totalprice', 'remarks', 'userid', 'approval', 'status', 'cat', 'reorder_level',
-    ];
+        'totalprice', 'remarks', 'userid', 'approval', 'status', 'cat', 'reorder_level', 'selling_price', 'unit', 'variant_of', 'variant_label', 'track_batches', 'tax_exempt'];
 
     // Relationship: Product belongs to a Business
     public function business()

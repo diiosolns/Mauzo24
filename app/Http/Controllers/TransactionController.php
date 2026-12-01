@@ -34,7 +34,7 @@ class TransactionController extends Controller
         $period = 'Today';
 
         // Fetch transactions created today for the logged-in user's businessid
-        $transactions = Transaction::where('businessid', $businessId)
+        $transactions = Transaction::countable()->where('businessid', $businessId)
             ->whereIn('type', ['Sales', 'Income'])
             ->whereDate('transdate', Carbon::today())
             ->with('transactionDetails.product')  // Eager load the related details and products
@@ -69,7 +69,7 @@ class TransactionController extends Controller
         $period = 'Today';
 
         // Fetch transactions created today for the logged-in user's businessid
-        $transactions = Transaction::where('businessid', $businessId)
+        $transactions = Transaction::countable()->where('businessid', $businessId)
             ->whereIn('type', ['Sales', 'Income', 'Purchase'])
             ->whereDate('transdate', Carbon::today())
             ->with('transactionDetails.product')  // Eager load the related details and products
@@ -208,7 +208,7 @@ class TransactionController extends Controller
                         'transdate' => $transdate,
                     ]);
 
-                    $stock->removeForSale($product, $qnty);
+                    $stock->removeForSale($product, $qnty, $transaction->transid);
                 }
 
                 foreach ((array) $request->input('services', []) as $service) {
@@ -314,36 +314,12 @@ class TransactionController extends Controller
     /**
      * Display the specified resource.
      */
+    /** Phase 5: the sale page (lines, payments, returns, history and actions) replaces the single-row list. */
     public function show($id)
     {
-        // Get the logged-in user's businessid
-        $businessId = $this->businessId();
-        $period = $id;
+        $transaction = Transaction::where('businessid', $this->businessId())->where('transid', $id)->firstOrFail();
 
-        // Fetch the specific transaction by id for the logged-in user's businessid
-        $transactions = Transaction::where('businessid', $businessId)
-            ->where('transid', $id)
-            ->with('transactionDetails.product')  // Eager load transaction details and related products
-            ->firstOrFail();  // Retrieve the first record or fail if not found
-
-        // Calculate total amounts for the transaction
-        $totalSales = $transactions->type == 'Sales' ? $transactions->amounttotal : 0;
-        $totalIncome = $transactions->type == 'Income' ? $transactions->amounttotal : 0;
-        $totalSalesPaid = $transactions->type == 'Sales' ? $transactions->amountpaid : 0;
-        $totalIncomePaid = $transactions->type == 'Income' ? $transactions->amountpaid : 0;
-
-        // Get the related transaction details
-        $transactionDetails = $transactions->transactionDetails;
-
-        return view('backend.sales.index', [
-            'transactions' => $transactions,
-            'transactionDetails' => $transactionDetails,
-            'totalSales' => $totalSales,
-            'totalIncome' => $totalIncome,
-            'totalSalesPaid' => $totalSalesPaid,
-            'totalIncomePaid' => $totalIncomePaid,
-            'period' => $period,
-        ]);
+        return redirect()->route(TransactionTypes::normalise($transaction->type) === 'purchase' ? 'ops.bills.show' : 'ops.sales.show', $transaction->transid);
     }
 
     /**
@@ -356,7 +332,7 @@ class TransactionController extends Controller
         $period = $id;
 
         // Fetch the specific transaction by id for the logged-in user's businessid
-        $transaction = Transaction::where('businessid', $businessId)
+        $transaction = Transaction::countable()->where('businessid', $businessId)
             ->where('transid', $id)
             ->with('transactionDetails.product')  // Eager load transaction details and related products
             ->firstOrFail();  // Retrieve the first record or fail if not found
@@ -382,7 +358,7 @@ class TransactionController extends Controller
         $period = $id;
 
         // Fetch the specific transaction by id for the logged-in user's businessid
-        $transaction = Transaction::where('businessid', $businessId)
+        $transaction = Transaction::countable()->where('businessid', $businessId)
             ->where('transid', $id)
             ->with('transactionDetails.product')  // Eager load transaction details and related products
             ->firstOrFail();  // Retrieve the first record or fail if not found
@@ -439,27 +415,35 @@ class TransactionController extends Controller
      * NOTE: legacy behaviour retained - stock is NOT restored on delete.
      * Restoring stock is listed in docs/APPROVALS_REQUIRED.md.
      */
-    public function destroy($transid)
+    /**
+     * Phase 5: "Delete" no longer erases a document. A sale is cancelled (stock
+     * back, payments reversed), a pending sale is rejected and a supplier invoice
+     * is cancelled; the record stays for audit and drops out of lists and totals.
+     */
+    public function destroy(Request $request, $transid)
     {
         $businessid = $this->businessId();
-
         $transaction = Transaction::forBusiness($businessid)->where('transid', $transid)->firstOrFail();
-        // Phase 3: deleting a sale needs sales.delete, a purchase purchases.delete (whatever URL was used).
-        $this->requirePermission(TransactionTypes::normalise($transaction->type) === 'purchase' ? 'purchases.delete' : 'sales.delete');
-        $details = TransactionDetail::forBusiness($businessid)->where('transid', $transid)->get();
+        $isPurchase = TransactionTypes::normalise($transaction->type) === 'purchase';
+        $this->requirePermission($isPurchase ? 'purchases.delete' : 'sales.delete');
+        $reason = trim((string) $request->input('reason')) ?: 'Deleted from the transactions list';
 
-        DB::transaction(function () use ($businessid, $transid) {
-            TransactionDetail::forBusiness($businessid)->where('transid', $transid)->delete();
-            Transaction::forBusiness($businessid)->where('transid', $transid)->delete();
-        });
+        try {
+            if ($transaction->category === \App\Support\Operations\DocumentStatus::RETURN) {
+                throw new \RuntimeException('Returns cannot be deleted; record a new sale instead.');
+            }
+            if ($isPurchase) {
+                app(\App\Services\Purchases\PurchaseService::class)->cancelBill($transaction, $request->user(), $reason);
+            } elseif ($transaction->status === \App\Support\Operations\DocumentStatus::PENDING) {
+                app(\App\Services\Sales\SaleService::class)->reject($transaction, $request->user(), $reason);
+            } else {
+                app(\App\Services\Sales\SaleService::class)->cancel($transaction, $request->user(), $reason);
+            }
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
 
-        $this->audit->log('transaction.deleted', $transaction, $transaction->toArray() + [
-            'lines' => $details->map->only(['itemid', 'name', 'qnty', 'total_amount', 'type'])->all(),
-        ]);
-
-        return redirect()
-            ->route('transaction.index')
-            ->with('success', 'Transaction deleted successfully.');
+        return redirect()->route('transaction.index')->with('success', 'Transaction #'.$transid.' cancelled: stock and payments were reversed and the record kept for audit.');
     }
 
     /**
@@ -588,8 +572,8 @@ class TransactionController extends Controller
 
                     if ($isStockItem) {
                         $type === TransactionTypes::SALE
-                            ? $stock->removeForSale($product, $qnty)
-                            : $stock->addAtUnitPrice($product, $qnty);
+                            ? $stock->removeForSale($product, $qnty, $transaction->transid)
+                            : $stock->addAtUnitPrice($product, $qnty, $transaction->transid);
                     }
                 }
 
@@ -618,7 +602,7 @@ class TransactionController extends Controller
             //dd($key);
 
             $today = Carbon::today();
-            $query = Transaction::where('businessid', $businessId)
+            $query = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income'])
                 ->with('transactionDetails.product');  // Eager load related details and products
 
@@ -689,7 +673,7 @@ class TransactionController extends Controller
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income'])
                 ->whereBetween('transdate', [$startDate, $endDate])
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -701,7 +685,7 @@ class TransactionController extends Controller
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income'])
                 ->whereDate('transdate', $Date)
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -709,7 +693,7 @@ class TransactionController extends Controller
 
         } else {
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income'])
                 ->whereDate('transdate', Carbon::today())
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -752,7 +736,7 @@ class TransactionController extends Controller
             //dd($key);
 
             $today = Carbon::today();
-            $query = Transaction::where('businessid', $businessId)
+            $query = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income', 'Purchase'])
                 ->with('transactionDetails.product');  // Eager load related details and products
 
@@ -823,7 +807,7 @@ class TransactionController extends Controller
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income', 'Purchase'])
                 ->whereBetween('transdate', [$startDate, $endDate])
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -835,7 +819,7 @@ class TransactionController extends Controller
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income', 'Purchase'])
                 ->whereDate('transdate', $Date)
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -843,7 +827,7 @@ class TransactionController extends Controller
 
         } else {
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Sales', 'Income', 'Purchase'])
                 ->whereDate('transdate', Carbon::today())
                 ->with('transactionDetails.product')  // Eager load the related details and products

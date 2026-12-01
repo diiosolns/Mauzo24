@@ -39,12 +39,12 @@ class BusinessExportController extends Controller
         [$headers, $query, $map] = match ($type) {
             'expenses' => [
                 ['Order no', 'Date', 'Expense', 'Category', 'Quantity', 'Amount', 'Approval', 'Remarks'],
-                Expense::forBusiness($bid)->whereBetween('expdate', [$period->from, $period->to])->orderBy('expdate'),
+                Expense::forBusiness($bid)->countable()->whereBetween('expdate', [$period->from, $period->to])->orderBy('expdate'),
                 fn ($e) => [$e->orderno, optional($e->expdate)->format('Y-m-d') ?? (string) $e->expdate, $e->expensename, $e->category, $e->qnty, $e->amount, $e->approval, $e->remarks],
             ],
             default => [
                 ['Transaction', 'Date', 'Type', 'Customer/Supplier ID', 'Total', 'Paid', 'Payment', 'Delivery', 'Remarks'],
-                Transaction::forBusiness($bid)->whereBetween('transdate', [$period->from, $period->to])
+                Transaction::forBusiness($bid)->countable()->whereBetween('transdate', [$period->from, $period->to])
                     ->whereIn('type', $type === 'sales' ? TransactionTypes::SALE_ALIASES : TransactionTypes::PURCHASE_ALIASES)->orderBy('transdate'),
                 fn ($t) => [$t->transid, (string) $t->transdate, $t->type, $t->customerid, $t->amounttotal, $t->amountpaid, $t->payment, $t->delivery, $t->remarks],
             ],

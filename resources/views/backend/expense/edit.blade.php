@@ -123,6 +123,10 @@
                                                         </div>
                                                     </div>
                                                 </form>
+                                                <div class="mt-4">
+                                                    @include('operations.partials.attachments', ['type' => 'expense', 'id' => $expenses->id, 'canAttach' => auth()->user()->can('expenses.create')])
+                                                    <p class="small text-soft">Account: {{ $expenses->account_id ? (\App\Models\BankInfo::find($expenses->account_id)?->accname ?? '—') : 'not linked' }} · Approval: {{ $expenses->approval }}{{ $expenses->recurring_expense_id ? ' · posted by a recurring schedule' : '' }}</p>
+                                                </div>
                                             </div><!-- .col -->
                                             <div class="col-md-4">
                                         <div class="card h-100">

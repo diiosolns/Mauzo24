@@ -11,8 +11,7 @@ class BankTrans extends Model
     protected $table = 'bank_trans';
 
     protected $fillable = [
-        'businessid', 'userid', 'accid', 'amount', 'type', 'remarks', 'status', 'transdate', 'created_at', 'updated_at'
-    ];
+        'businessid', 'userid', 'accid', 'amount', 'type', 'remarks', 'status', 'transdate', 'created_at', 'updated_at', 'reference_type', 'reference_id', 'transfer_group', 'reconciliation_id', 'balance_after', 'reversed_by', 'reversed_at', 'category'];
 
     public function account()
     {
@@ -30,15 +29,24 @@ class BankTrans extends Model
     }
 
     // CRUD Functions
-    public function createBankTransaction($data) {
+    public function createBankTransaction($data)
+    {
         return $this->create($data);
     }
 
-    public function updateBankTransaction($id, $data) {
+    public function updateBankTransaction($id, $data)
+    {
         return $this->where('id', $id)->update($data);
     }
 
-    public function deleteBankTransaction($id) {
+    public function deleteBankTransaction($id)
+    {
         return $this->where('id', $id)->delete();
+    }
+
+    /** Phase 5: account entries that count (reversed entries stay for audit). */
+    public function scopeCountable($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull($this->qualifyColumn('status'))->orWhere($this->qualifyColumn('status'), '!=', 'Reversed'));
     }
 }

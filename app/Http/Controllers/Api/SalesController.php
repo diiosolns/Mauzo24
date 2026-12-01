@@ -13,7 +13,7 @@ class SalesController extends Controller
     public function index(Request $request)
     {
         $period = Period::fromRequest($request, 'today');
-        $sales = Transaction::forBusiness($this->businessId())->whereIn('type', TransactionTypes::SALE_ALIASES)
+        $sales = Transaction::forBusiness($this->businessId())->countable()->whereIn('type', TransactionTypes::SALE_ALIASES)
             ->whereBetween('transdate', [$period->from, $period->to])->orderByDesc('transdate')
             ->paginate(50, ['transid', 'transdate', 'amounttotal', 'amountpaid', 'payment', 'customerid']);
 

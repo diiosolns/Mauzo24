@@ -25,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(\App\Services\Rbac\BusinessAuthorizer::class);
         // Phase 4: one analytics instance per request so the dashboard's memoised scans are shared by cards, charts and insights.
         $this->app->scoped(\App\Services\Analytics\BusinessAnalytics::class);
+        // Phase 5: one settings cache per request so a saved setting is seen by every service immediately.
+        $this->app->scoped(\App\Services\Operations\BusinessSettings::class);
 
         // Phase 2 (platform)
         $this->app->scoped(\App\Services\Platform\PlatformAccess::class);

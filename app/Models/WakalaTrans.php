@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class WakalaTrans extends Model
 {
     use \App\Models\Concerns\BelongsToBusiness;
-
     use HasFactory;
 
     protected $table = 'wakala_trans';
@@ -23,8 +22,7 @@ class WakalaTrans extends Model
         'type',
         'remarks',
         'status',
-        'transdate',
-    ];
+        'transdate', 'commission', 'reference', 'reversed_by', 'reversed_at'];
 
     protected $casts = [
         'created_at' => 'datetime',
@@ -47,5 +45,11 @@ class WakalaTrans extends Model
     public function wakalainfo()
     {
         return $this->belongsTo(WakalaInfo::class, 'agentid', 'id');
+    }
+
+    /** Phase 5: wakala transactions that count (reversed ones stay for audit). */
+    public function scopeCountable($query)
+    {
+        return $query->where(fn ($q) => $q->whereNull($this->qualifyColumn('status'))->orWhere($this->qualifyColumn('status'), '!=', 'Reversed'));
     }
 }

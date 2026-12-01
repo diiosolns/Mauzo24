@@ -33,13 +33,14 @@ test('negative amounts are rejected', function () {
         ->assertSessionHasErrors('amount');
 });
 
-test('deleting a bank transaction reverses it (route used to crash)', function () {
+test('deleting a bank transaction reverses it and keeps the entry (route used to crash)', function () {
     $this->actingAs($this->owner)->post(route('banking.transaction.add'), ['transdate' => '2026-11-30', 'accid' => $this->account->id, 'amount' => 300, 'type' => 'Deposite']);
     $t = BankTrans::sole();
 
     $this->actingAs($this->owner)->delete(route('banking.transaction.destroy', $t->id))->assertRedirect(route('banking.index'));
 
-    expect((float) $this->account->fresh()->balance)->toBe(1000.0)->and(BankTrans::count())->toBe(0);
+    expect((float) $this->account->fresh()->balance)->toBe(1000.0)->and($t->fresh()->status)->toBe('Reversed')
+        ->and(BankTrans::countable()->count())->toBe(0);   // Phase 5: kept for audit, no longer counted
 });
 
 test('banking filter works (eager-loaded a non-existent relation before)', function () {
@@ -53,6 +54,8 @@ test('wakala cash-in / cash-out and reversal', function () {
 
     $t = WakalaTrans::sole();
     $this->actingAs($this->owner)->delete(route('wakala.transaction.destroy', $t->id))->assertRedirect();
+    expect((float) $this->agent->fresh()->balance)->toBe(1000.0)->and($t->fresh()->status)->toBe('Reversed');
+    $this->actingAs($this->owner)->delete(route('wakala.transaction.destroy', $t->id))->assertSessionHas('error');   // not twice
     expect((float) $this->agent->fresh()->balance)->toBe(1000.0);
 });
 

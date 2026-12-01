@@ -33,7 +33,7 @@ class PurchaseController extends Controller
         $businessId = $this->businessId();
 
         // Fetch transactions created today for the logged-in user's businessid
-        $transactions = Transaction::where('businessid', $businessId)
+        $transactions = Transaction::countable()->where('businessid', $businessId)
             ->whereIn('type', ['Purchase'])
             ->whereDate('transdate', Carbon::today())
             ->with('transactionDetails.product')  // Eager load the related details and products
@@ -158,7 +158,7 @@ class PurchaseController extends Controller
                         'transdate' => $transdate,
                     ]);
 
-                    $stock->addForPurchase($product, $qnty, (float) $item['total_amount']);
+                    $stock->addForPurchase($product, $qnty, (float) $item['total_amount'], $transaction->transid);
                 }
 
                 return $transaction;
@@ -244,24 +244,12 @@ class PurchaseController extends Controller
      * (fails on case-sensitive Linux file systems) and totals compared the type
      * with 'Purchases' (never stored), so they were always 0.
      */
+    /** Phase 5: the supplier-invoice page (payments, returns, cancellation) replaces the single-row list. */
     public function show($id)
     {
-        $businessId = $this->businessId();
+        $transaction = Transaction::where('businessid', $this->businessId())->where('transid', $id)->firstOrFail();
 
-        $transaction = Transaction::where('businessid', $businessId)
-            ->where('transid', $id)
-            ->with('transactionDetails.product')
-            ->firstOrFail();
-
-        $isPurchase = TransactionTypes::normalise($transaction->type) === 'purchase';
-
-        return view('backend.purchase.index', [
-            'transactions' => collect([$transaction]),
-            'transactionDetails' => $transaction->transactionDetails,
-            'totalpurchases' => $isPurchase ? $transaction->amounttotal : 0,
-            'totalpurchasesPaid' => $isPurchase ? $transaction->amountpaid : 0,
-            'period' => $id,
-        ]);
+        return redirect()->route('ops.bills.show', $transaction->transid);
     }
 
     /**
@@ -285,9 +273,9 @@ class PurchaseController extends Controller
     /**
      * Delegates to the shared, business-scoped transaction delete (was empty).
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        return app(TransactionController::class)->destroy($id);
+        return app(TransactionController::class)->destroy($request, $id);
     }
 
     /**
@@ -304,7 +292,7 @@ class PurchaseController extends Controller
             //dd($key);
 
             $today = Carbon::today();
-            $query = Transaction::where('businessid', $businessId)
+            $query = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Purchase'])
                 ->with('transactionDetails.product');  // Eager load related details and products
 
@@ -375,7 +363,7 @@ class PurchaseController extends Controller
             $endDate = Carbon::parse($request->input('endate'))->endOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Purchase'])
                 ->whereBetween('transdate', [$startDate, $endDate])
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -387,7 +375,7 @@ class PurchaseController extends Controller
             $Date = Carbon::parse($request->input('transdate'))->startOfDay();
 
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Purchase'])
                 ->whereDate('transdate', $Date)
                 ->with('transactionDetails.product')  // Eager load the related details and products
@@ -395,7 +383,7 @@ class PurchaseController extends Controller
 
         } else {
             // Fetch transactions created today for the logged-in user's businessid
-            $transactions = Transaction::where('businessid', $businessId)
+            $transactions = Transaction::countable()->where('businessid', $businessId)
                 ->whereIn('type', ['Purchase'])
                 ->whereDate('transdate', Carbon::today())
                 ->with('transactionDetails.product')  // Eager load the related details and products

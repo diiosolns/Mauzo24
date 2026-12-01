@@ -95,3 +95,16 @@ Original note:
 | AP-21 | Medium | Convert `transactions` (latin1) to utf8mb4 (part of AP-05) | Line↔header joins convert `transid` per row. With 60,000 sales a cold dashboard load takes 1–4 s, compared with ~0.2 s cached. Converting the table rewrites it, so it needs a maintenance window and a backup |
 | AP-22 | Low | Daily stock snapshots | The legacy schema keeps only current stock. An inventory-value trend needs a new snapshot table and a scheduled job (cron on cPanel) |
 | AP-23 | Low | Payment method for quick sales and older sales | Quick sales (store_easy) and pre-Phase 4 sales have no payment method ("Not recorded"). Options: default quick sales to cash, or leave them unknown |
+
+---
+
+## Phase 5 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-24 | High | "Delete" now cancels or reverses financial documents | Sales, bills, expenses, bank entries and wakala entries are kept with status `Cancelled`/`Reversed`, and their stock and money effects are reversed. They are no longer removed. This resolves AP-03 but changes what users see: cancelled records stay in history. Confirm before deploying |
+| AP-25 | Medium | Default business settings | Defaults: tax off, negative stock **not allowed**, cashier discount limit 100 %, credit-limit action "hold for approval". Businesses that today sell below zero stock will see "Not enough stock" until an owner enables negative stock. Confirm the defaults or switch to allowing negative stock |
+| AP-26 | Low | Scheduler cron on cPanel | Recurring expenses post through `php artisan schedule:run` (one cron line per minute). Without it, owners must press *Run now* |
+| AP-27 | Low | Loyalty programme | Optional in the brief and not built. It needs rules (points per amount, redemption value, expiry) from the business owners |
+
+AP-03 (stock on delete) is **implemented** by AP-24. AP-19 (production screens) is **implemented** in Phase 5.

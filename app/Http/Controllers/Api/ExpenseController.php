@@ -13,7 +13,7 @@ class ExpenseController extends Controller
     {
         $period = Period::fromRequest($request);
 
-        return response()->json(Expense::forBusiness($this->businessId())->whereBetween('expdate', [$period->from, $period->to])
+        return response()->json(Expense::forBusiness($this->businessId())->countable()->whereBetween('expdate', [$period->from, $period->to])
             ->orderByDesc('expdate')->paginate(50, ['id', 'orderno', 'expensename', 'amount', 'approval', 'expdate']));
     }
 }

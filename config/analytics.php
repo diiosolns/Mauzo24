@@ -13,7 +13,8 @@ return [
     'cache_minutes' => (int) env('MAUZO_ANALYTICS_CACHE_MINUTES', 10),
 
     // Header / line statuses that mean "cancelled or reversed": never counted.
-    'void_statuses' => ['Cancelled', 'Canceled', 'Reversed', 'Void', 'Voided', 'Deleted', 'Rejected'],
+    // Phase 5: 'Pending' = sale held for approval (not yet a sale; no stock issued).
+    'void_statuses' => ['Cancelled', 'Canceled', 'Reversed', 'Void', 'Voided', 'Deleted', 'Rejected', 'Pending'],
 
     // Expenses with these approval values are not counted as costs.
     'excluded_expense_approvals' => ['Rejected'],

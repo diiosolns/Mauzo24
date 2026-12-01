@@ -11,10 +11,9 @@ class TransactionDetail extends Model
     protected $table = 'trans_detail';
 
     protected $fillable = [
-        'businessid', 'userid', 'transid', 'itemid', 'name', 
-        'qnty', 'unit_cost', 'total_amount', 'material_cost', 
-        'profit_bex', 'type', 'status', 'transdate'
-    ];
+        'businessid', 'userid', 'transid', 'itemid', 'name',
+        'qnty', 'unit_cost', 'total_amount', 'material_cost',
+        'profit_bex', 'type', 'status', 'transdate', 'unit_price', 'discount_amount', 'tax_amount', 'returned_qty', 'reference_line_id'];
 
     // Relationship: TransactionDetail belongs to a Transaction
     public function transaction()
@@ -34,4 +33,3 @@ class TransactionDetail extends Model
         return $this->belongsTo(Business::class, 'businessid', 'businessid');
     }
 }
-

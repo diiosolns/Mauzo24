@@ -6,7 +6,83 @@
 | 2 — Platform administration | `phase-02-platform` (pushed, merged to `main`) | ✅ Complete | `PHASE_02_REPORT.md` |
 | 3 — Roles & permissions (RBAC) | `phase-03-access-control` (pushed, merged to `main`) | ✅ Complete | `PHASE_03_REPORT.md` |
 | 4 — Business dashboard & analytics | `phase-04-business-analytics` (pushed, merged to `main`) | ✅ Complete | `PHASE_04_REPORT.md` |
-| Fix — Layout overlap & system-wide theme | `fix-layout-and-global-theme` | ✅ Complete, tested, **committed locally — not pushed / not merged** | this file, section below |
+| Fix — Layout overlap & system-wide theme | `fix-layout-and-global-theme` (merged to `main` at 5090542) | ✅ Complete | this file, section below |
+| 5 — Business operations | `phase-05-business-operations` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_05_REPORT.md` |
+
+---
+
+## Phase 5 — Business operations
+
+Full report: `PHASE_05_REPORT.md`.
+
+### Completed features
+- **Sales:**
+  - POS with barcode/camera scan, product search and cart; cash, credit and partial sales; split payments across 5 methods into cash/bank/mobile-money accounts.
+  - Line and invoice discounts; configurable tax (inclusive/exclusive, per-product exemption).
+  - Credit-limit and discount approval (Pending → approve/reject).
+  - Cancellation with stock and payment reversal; partial or full returns (refund or customer credit, optional restock); exchanges.
+  - Printable receipts; sale page with history.
+- **Customers:** balances, credit limits, discount rate, payment terms, payment allocation to the oldest invoices, statements.
+- **Purchases:** supplier profiles and history; purchase orders (optional approval); goods receipts with partial deliveries, batches and expiry; supplier bills; bill and supplier payments; purchase returns; bill cancellation; payables.
+- **Inventory:**
+  - Immutable movement ledger with weighted-average cost; opening balances.
+  - Adjustments (damaged, expired, in/out); multiple locations and transfers.
+  - Optional batch/expiry with FEFO; stock counts (reconciliation).
+  - Valuation; low/out-of-stock/expiry alerts; barcodes; units and variants.
+- **Expenses:** payment account, receipt attachments, reversal (replaces delete), recurring expenses (daily scheduler plus a Run-now button).
+- **Other income:** categories, entries into accounts, reversal.
+- **Banking:** cash, bank and mobile-money accounts with opening balances; cash in/out; transfers; reconciliation; account statements; cash-flow report.
+- **Specialised modules:**
+  - Assets: depreciation, revaluation, disposal.
+  - Production: recipes, runs that consume materials at cost, cancellation.
+  - Electricity: meters, token purchases posted as expenses.
+  - Wakala: commission/reference, summary report, reversal.
+- **Integrity:**
+  - DB transactions with row locks; idempotency keys; immutable stock and account ledgers with idempotent reversals.
+  - `user_id` on every posting; audit log entries.
+  - Negative stock blocked unless enabled.
+  - Statuses: Closed, Pending, Cancelled, Rejected, Reversed, Return.
+  - The `countable()` scope keeps legacy lists, exports, API and dashboard consistent.
+- **Settings page** for tax, stock, approval and receipt options. 12 new permissions; role defaults updated.
+
+### Database migrations (additive, idempotent, reversible)
+- `2026_12_25_000001_create_business_operations_tables`:
+  - 18 new tables; nullable columns on 12 legacy tables; `m24_*` indexes.
+  - Seeds the default location, opening stock movements and the permission catalog.
+
+### Modified / added files
+- **New:**
+  - Services: `app/Services/{Inventory/StockLedger,InventoryOperations,InsufficientStock}`, `app/Services/Finance/{AccountLedger,DocumentPayments,ExpenseOperations,IncomeService,BankingOperations}`, `app/Services/Sales/{SalePricing,SaleService}`, `app/Services/Purchases/PurchaseService`, `app/Services/Specialized/{AssetService,ProductionService,ElectricityService}`, `app/Services/Operations/{BusinessSettings,DocumentNumbers,Idempotency}`.
+  - Support and models: `app/Support/Operations/DocumentStatus`, `app/Models/Operations/*` (15 models), `app/Models/{Production,ProductionDetail,Ratio}`.
+  - Controllers, commands and config: `app/Http/Controllers/Operations/*` (19 controllers plus the `Concerns` trait), `app/Console/Commands/PostRecurringExpenses`, `config/operations.php`.
+  - Views and tests: `resources/views/operations/**`, `tests/Feature/Operations5/*`, `docs/PHASE_05_REPORT.md`.
+- **Modified:**
+  - Routes and config: `routes/web.php` (95 `ops.*` routes), `routes/console.php`, `config/rbac.php`, `config/analytics.php`.
+  - `app/Providers/AppServiceProvider.php`, `app/Services/Analytics/BusinessAnalytics.php`, `app/Services/Inventory/StockService.php`, `app/Support/Money.php`.
+  - Legacy controllers (Transaction, Purchase, Expense, BankTrans, WakalaTrans, Product, Dashboard, BusinessExport, Api/Sales, Api/Expense) and `ExpenseRequest`.
+  - Legacy models (Transaction, TransactionDetail, Product, Customer, Expense, BankInfo, BankTrans, WakalaTrans, Asset, ElectricityExpense).
+  - Sidebar `backend/layout/header`; expense add/edit/index; product add/edit; asset index; transaction show.
+  - Three existing tests updated for delete → reversal.
+
+### Test results (2026-12-01)
+- SQLite: **397 passed, 1 skipped**. MariaDB: **398 passed**.
+- Phase 5 suite: 44 tests.
+- Production-schema migration proof: **PASS**.
+- Browser check: POS end-to-end; 30 pages return 200 with no overlap or horizontal scroll; dark mode and mobile verified.
+
+### Remaining issues
+- Loyalty points not implemented (optional).
+- Quick sales still have no payment method (AP-23).
+- Older sales have no per-payment rows (legacy `amountpaid` is still used).
+- Money column types unchanged (AP-04).
+- Approvals needed: AP-24 to AP-27.
+
+### Recommended next steps
+- Approve AP-24 to AP-27.
+- Add the scheduler cron on cPanel.
+- Run the migration proof on a fresh backup before deploying.
+- Brief staff that Delete now means Cancel/Reverse.
+- Next phase: reporting (VAT, ageing, stock ageing), loyalty, ESC/POS printing.
 
 ---
 

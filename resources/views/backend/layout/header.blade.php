@@ -157,13 +157,20 @@
                                 <li class="nk-menu-heading">
                                     <h6 class="overline-title">TRANSACTIONS</h6>
                                 </li>
-                                @canany(['sales.create', 'sales.view'])
+                                @canany(['sales.create', 'sales.view', 'sales.approve', 'receivables.manage'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
                                         <span class="nk-menu-text">Sales/ Income</span>
                                     </a>
                                     <ul class="nk-menu-sub">
+                                        @canany(['sales.create'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.pos') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Point of sale</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
                                         @canany(['sales.create'])
                                         <li class="nk-menu-item">
                                             <a href="{{ route('sales.add') }}" class="nk-menu-link">
@@ -175,6 +182,20 @@
                                         <li class="nk-menu-item">
                                             <a href="{{ route('sales.index') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Manage Income</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['sales.approve'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.sales.approvals') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Approvals</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['receivables.manage', 'sales.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.receivables.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Customer balances</span>
                                             </a>
                                         </li>
                                         @endcanany
@@ -202,10 +223,38 @@
                                             </a>
                                         </li>
                                         @endcanany
+                                        @canany(['purchases.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.po.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Purchase orders</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['purchases.receive'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.grn.create') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Receive goods</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['suppliers.manage', 'purchases.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.suppliers.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Suppliers</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['purchases.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.payables.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Payables</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
                                     </ul>
                                 </li>
                                 @endcanany
-                                @canany(['expenses.create', 'expenses.view'])
+                                @canany(['expenses.create', 'expenses.view', 'income.view'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
@@ -223,6 +272,27 @@
                                         <li class="nk-menu-item">
                                             <a href="{{ route('expense.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Manage Expenses</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['expenses.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.recurring.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Recurring expenses</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['expenses.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.electricity.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Electricity</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['income.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.income.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Other income</span>
                                             </a>
                                         </li>
                                         @endcanany
@@ -263,6 +333,13 @@
                                             </a>
                                         </li>
                                         @endcanany
+                                        @canany(['wakala.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.wakala.summary') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Summary</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
                                     </ul>
                                 </li>
                                 @endcanany
@@ -282,8 +359,22 @@
                                         @endcanany
                                         @canany(['banking.view'])
                                         <li class="nk-menu-item">
-                                            <a href="{{ route('banking.index', Auth::user()->id) }}" class="nk-menu-link">
+                                            <a href="{{ route('banking.info') }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Bank Info.</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['banking.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.accounts.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Cash &amp; bank accounts</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['banking.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.accounts.cashflow') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Cash flow</span>
                                             </a>
                                         </li>
                                         @endcanany
@@ -295,7 +386,7 @@
                                 <li class="nk-menu-heading">
                                     <h6 class="overline-title">My Data</h6>
                                 </li>
-                                @canany(['inventory.view', 'settings.view', 'settings.manage'])
+                                @canany(['inventory.view', 'settings.view', 'settings.manage', 'production.view', 'inventory.count'])
                                 <li class="nk-menu-item has-sub">
                                     <a href="#" class="nk-menu-link nk-menu-toggle">
                                         <span class="nk-menu-icon"><em class="icon ni ni-grid-alt"></em></span>
@@ -306,6 +397,27 @@
                                         <li class="nk-menu-item">
                                             <a href="{{ route('product.index', Auth::user()->id) }}" class="nk-menu-link">
                                                 <span class="nk-menu-text">Products</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['inventory.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.stock.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Inventory &amp; stock</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['inventory.count'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.counts.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Stock counts</span>
+                                            </a>
+                                        </li>
+                                        @endcanany
+                                        @canany(['production.view'])
+                                        <li class="nk-menu-item">
+                                            <a href="{{ route('ops.production.index') }}" class="nk-menu-link">
+                                                <span class="nk-menu-text">Production</span>
                                             </a>
                                         </li>
                                         @endcanany
@@ -376,6 +488,14 @@
                                     </a>
                                 </li>
                                 @endcanany
+                                @can('settings.manage')
+                                <li class="nk-menu-item">
+                                    <a href="{{ route('ops.settings.edit') }}" class="nk-menu-link">
+                                        <span class="nk-menu-icon"><em class="icon ni ni-setting"></em></span>
+                                        <span class="nk-menu-text">Operations settings</span>
+                                    </a>
+                                </li>
+                                @endcan
                                 @can('roles.manage')
                                 <li class="nk-menu-item">
                                     <a href="{{ route('roles.index') }}" class="nk-menu-link">

@@ -31,6 +31,8 @@ return [
             'invoices.manage' => 'Manage invoice details (payment status, due date, tax)',
             'receipts.manage' => 'Use scan-to-sell and issue scanned receipts',
             'customers.manage' => 'Create, edit and delete customers',
+            'sales.approve' => 'Approve or reject sales held for approval (credit over limit, large discounts)',
+            'receivables.manage' => 'Receive customer payments and view statements',
         ],
         'Purchases' => [
             'purchases.view' => 'View purchases',
@@ -38,11 +40,15 @@ return [
             'purchases.update' => 'Edit purchases and remove purchase lines',
             'purchases.delete' => 'Delete purchases',
             'suppliers.manage' => 'Create, edit and delete suppliers',
+            'purchases.receive' => 'Receive goods against purchase orders',
+            'purchases.pay' => 'Record supplier payments',
         ],
         'Inventory' => [
             'inventory.view' => 'View products, services and barcodes',
             'inventory.adjust' => 'Add products, edit stock quantities and prices',
             'inventory.delete' => 'Delete products and item categories',
+            'inventory.count' => 'Run stock counts and post reconciliations',
+            'inventory.transfer' => 'Transfer stock between locations',
         ],
         'Expenses' => [
             'expenses.view' => 'View expenses',
@@ -51,11 +57,18 @@ return [
             'expenses.delete' => 'Delete expenses',
             'expenses.approve' => 'Approve expenses recorded by others (own expenses are auto-approved)',
         ],
+        'Other income' => [
+            'income.view' => 'View other income (not sales)',
+            'income.create' => 'Record other income',
+            'income.reverse' => 'Reverse income entries',
+        ],
         'Banking' => [
             'banking.view' => 'View bank accounts and transactions',
             'banking.create' => 'Record deposits and withdrawals',
             'banking.delete' => 'Reverse / delete bank transactions',
             'banking.accounts.manage' => 'Add, edit and delete bank accounts (incl. balances)',
+            'banking.transfer' => 'Transfer money between cash, bank and mobile-money accounts',
+            'banking.reconcile' => 'Reconcile accounts against statements',
         ],
         'Wakala' => [
             'wakala.view' => 'View agents and wakala transactions',
@@ -67,6 +80,7 @@ return [
             'assets.view' => 'View the asset register',
             'assets.create' => 'Add assets',
             'assets.delete' => 'Delete assets',
+            'assets.update' => 'Edit, depreciate and dispose of assets',
         ],
         'Production' => [
             'production.view' => 'View production records (module data exists; screens planned)',
@@ -105,25 +119,25 @@ return [
         'manager' => [
             'name' => 'Manager', 'description' => 'Runs daily operations across all modules; cannot manage employees, roles or billing.',
             'permissions' => ['dashboard.*', 'analytics.*', 'reports.*', 'sales.*', 'invoices.*', 'receipts.*', 'customers.*',
-                'purchases.*', 'suppliers.*', 'inventory.*', 'expenses.*', 'banking.*', 'wakala.*', 'assets.*', 'production.*',
+                'purchases.*', 'suppliers.*', 'inventory.*', 'expenses.*', 'banking.*', 'wakala.*', 'assets.*', 'production.*', 'income.*', 'receivables.*',
                 'settings.view', 'subscriptions.view'],
         ],
         'cashier' => [
             'name' => 'Sales Officer / Cashier', 'description' => 'Records sales and receipts and manages customers.',
-            'permissions' => ['dashboard.view', 'sales.view', 'sales.create', 'receipts.manage', 'customers.manage', 'inventory.view'],
+            'permissions' => ['dashboard.view', 'sales.view', 'sales.create', 'receipts.manage', 'customers.manage', 'inventory.view', 'receivables.manage'],
         ],
         'inventory_officer' => [
             'name' => 'Inventory Officer', 'description' => 'Maintains products and stock levels.',
-            'permissions' => ['dashboard.view', 'inventory.view', 'inventory.adjust', 'purchases.view', 'suppliers.manage'],
+            'permissions' => ['dashboard.view', 'inventory.view', 'inventory.adjust', 'inventory.count', 'inventory.transfer', 'purchases.view', 'purchases.receive', 'suppliers.manage', 'production.view'],
         ],
         'accountant' => [
             'name' => 'Accountant', 'description' => 'Finance: expenses, banking, invoices and reports.',
             'permissions' => ['dashboard.view', 'analytics.view', 'reports.view', 'reports.export', 'sales.view', 'purchases.view',
-                'invoices.manage', 'expenses.*', 'banking.*', 'assets.view', 'subscriptions.view'],
+                'invoices.manage', 'expenses.*', 'banking.*', 'assets.view', 'subscriptions.view', 'income.*', 'receivables.manage', 'purchases.pay'],
         ],
         'purchasing_officer' => [
             'name' => 'Purchasing Officer', 'description' => 'Records purchases and manages suppliers.',
-            'permissions' => ['dashboard.view', 'purchases.view', 'purchases.create', 'purchases.update', 'suppliers.manage', 'inventory.view'],
+            'permissions' => ['dashboard.view', 'purchases.view', 'purchases.create', 'purchases.update', 'purchases.receive', 'suppliers.manage', 'inventory.view'],
         ],
         'read_only' => [
             'name' => 'Read Only User', 'description' => 'Can view everything operational; cannot change anything.',
@@ -187,15 +201,15 @@ return [
     */
     'legacy_map' => [
         'dashboard' => [1 => ['dashboard.view', 'analytics.view', 'reports.view'], 2 => ['reports.export']],
-        'sales' => [1 => ['sales.view'], 2 => ['sales.create', 'receipts.manage', 'customers.manage'],
-            3 => ['sales.update', 'sales.delete', 'sales.refund', 'invoices.manage']],
-        'income' => [1 => ['sales.view']],
-        'store' => [1 => ['inventory.view', 'purchases.view'], 2 => ['inventory.adjust', 'purchases.create', 'suppliers.manage'],
-            3 => ['inventory.delete', 'purchases.update', 'purchases.delete']],
+        'sales' => [1 => ['sales.view'], 2 => ['sales.create', 'receipts.manage', 'customers.manage', 'receivables.manage'],
+            3 => ['sales.update', 'sales.delete', 'sales.refund', 'invoices.manage', 'sales.approve']],
+        'income' => [1 => ['sales.view', 'income.view'], 2 => ['income.create'], 3 => ['income.reverse']],
+        'store' => [1 => ['inventory.view', 'purchases.view'], 2 => ['inventory.adjust', 'purchases.create', 'suppliers.manage', 'purchases.receive'],
+            3 => ['inventory.delete', 'purchases.update', 'purchases.delete', 'inventory.count', 'inventory.transfer', 'purchases.pay']],
         'expenses' => [1 => ['expenses.view'], 2 => ['expenses.create'], 3 => ['expenses.update', 'expenses.delete', 'expenses.approve']],
-        'banking' => [1 => ['banking.view'], 2 => ['banking.create'], 3 => ['banking.delete', 'banking.accounts.manage']],
+        'banking' => [1 => ['banking.view'], 2 => ['banking.create', 'banking.transfer'], 3 => ['banking.delete', 'banking.accounts.manage', 'banking.reconcile']],
         'wakala' => [1 => ['wakala.view'], 2 => ['wakala.create'], 3 => ['wakala.delete', 'wakala.agents.manage']],
-        'assets' => [1 => ['assets.view'], 2 => ['assets.create'], 3 => ['assets.delete']],
+        'assets' => [1 => ['assets.view'], 2 => ['assets.create'], 3 => ['assets.delete', 'assets.update']],
         'production' => [1 => ['production.view'], 2 => ['production.manage']],
         'settings' => [1 => ['settings.view'], 3 => ['settings.manage']],
     ],

@@ -41,28 +41,28 @@ class DashboardController extends Controller
         //dd($business);
 
         /// WAKALA
-        $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountCurrentMonth = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereMonth('created_at', Carbon::now()->month)
             ->whereYear('created_at', Carbon::now()->year)
             ->sum('amount');
-        $wakalaAmount = WakalaTrans::where('businessid', $businessId)
+        $wakalaAmount = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereMonth('created_at', Carbon::now()->month)
             ->whereYear('created_at', Carbon::now()->year)
             ->selectRaw('DATE(created_at) as date, SUM(amount) as amount')
             ->groupBy('date')
             ->get();
         $totalWakalaAmount = $wakalaAmount->sum('amount');
-        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountToday = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereDate('created_at', Carbon::today())
             ->sum('amount');
 
         /// TRANSACTIONS (SALES &INCOME)
-        $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+        $totalSalesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
             ->sum('amounttotal');
-        $salesAmount = Transaction::where('businessid', $businessId)
+        $salesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
@@ -70,18 +70,18 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->get();
         $totalSalesAmount = $salesAmount->sum('amounttotal');
-        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+        $totalSalesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// PURCHASES
-        $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
             ->sum('amounttotal');
-        $purchasesAmount = Transaction::where('businessid', $businessId)
+        $purchasesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
@@ -89,24 +89,24 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->get();
         $totalPurchasesAmount = $purchasesAmount->sum('amounttotal');
-        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// EXPENSES
-        $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+        $totalExpensesAmountCurrentMonth = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', Carbon::now()->month)
             ->whereYear('expdate', Carbon::now()->year)
             ->sum('amount');
-        $expensesAmount = Expense::where('businessid', $businessId)
+        $expensesAmount = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', Carbon::now()->month)
             ->whereYear('expdate', Carbon::now()->year)
             ->selectRaw('DATE(expdate) as date, SUM(amount) as amount')
             ->groupBy('date')
             ->get();
         $totalExpensesAmount = $expensesAmount->sum('amount');
-        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+        $totalExpensesAmountToday = Expense::countable()->where('businessid', $businessId)
             ->whereDate('expdate', Carbon::today())
             ->sum('amount');
 
@@ -253,13 +253,13 @@ class DashboardController extends Controller
         $year = $year ?? Carbon::now()->year;
 
         //Transaction Years
-        $TransYears = Transaction::where('businessid', $businessId)
+        $TransYears = Transaction::countable()->where('businessid', $businessId)
             ->selectRaw('DISTINCT YEAR(transdate) as year')
             ->orderBy('year', 'desc')
             ->get();
 
         //Monthly Amounts
-        $salesAmount = Transaction::where('businessid', $businessId)
+        $salesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereYear('transdate', $year)
             ->selectRaw("DATE_FORMAT(transdate, '%Y-%m') as month, SUM(amounttotal) as amounttotal")
@@ -267,7 +267,7 @@ class DashboardController extends Controller
             ->orderBy('month')
             ->get();
 
-        $PurchasesAmount = Transaction::where('businessid', $businessId)
+        $PurchasesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereYear('transdate', $year)
             ->selectRaw("DATE_FORMAT(transdate, '%Y-%m') as month, SUM(amounttotal) as amounttotal")
@@ -275,7 +275,7 @@ class DashboardController extends Controller
             ->orderBy('month')
             ->get();
 
-        $expensesAmount = Expense::where('businessid', $businessId)
+        $expensesAmount = Expense::countable()->where('businessid', $businessId)
             ->whereYear('expdate', $year)
             ->selectRaw("DATE_FORMAT(expdate, '%Y-%m') as month, SUM(amount) as amounttotal")
             ->groupBy('month')
@@ -310,28 +310,28 @@ class DashboardController extends Controller
         //dd($business);
 
         /// WAKALA
-        $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountCurrentMonth = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereMonth('created_at', Carbon::now()->month)
             ->whereYear('created_at', Carbon::now()->year)
             ->sum('amount');
-        $wakalaAmount = WakalaTrans::where('businessid', $businessId)
+        $wakalaAmount = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereMonth('created_at', Carbon::now()->month)
             ->whereYear('created_at', Carbon::now()->year)
             ->selectRaw('DATE(created_at) as date, SUM(amount) as amount')
             ->groupBy('date')
             ->get();
         $totalWakalaAmount = $wakalaAmount->sum('amount');
-        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountToday = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereDate('created_at', Carbon::today())
             ->sum('amount');
 
         /// TRANSACTIONS (SALES &INCOME)
-        $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+        $totalSalesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
             ->sum('amounttotal');
-        $salesAmount = Transaction::where('businessid', $businessId)
+        $salesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
@@ -339,18 +339,18 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->get();
         $totalSalesAmount = $salesAmount->sum('amounttotal');
-        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+        $totalSalesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// PURCHASES
-        $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
             ->sum('amounttotal');
-        $purchasesAmount = Transaction::where('businessid', $businessId)
+        $purchasesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereMonth('transdate', Carbon::now()->month)
             ->whereYear('transdate', Carbon::now()->year)
@@ -358,24 +358,24 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->get();
         $totalPurchasesAmount = $purchasesAmount->sum('amounttotal');
-        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// EXPENSES
-        $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+        $totalExpensesAmountCurrentMonth = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', Carbon::now()->month)
             ->whereYear('expdate', Carbon::now()->year)
             ->sum('amount');
-        $expensesAmount = Expense::where('businessid', $businessId)
+        $expensesAmount = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', Carbon::now()->month)
             ->whereYear('expdate', Carbon::now()->year)
             ->selectRaw('DATE(expdate) as date, SUM(amount) as amount')
             ->groupBy('date')
             ->get();
         $totalExpensesAmount = $expensesAmount->sum('amount');
-        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+        $totalExpensesAmountToday = Expense::countable()->where('businessid', $businessId)
             ->whereDate('expdate', Carbon::today())
             ->sum('amount');
 
@@ -477,30 +477,30 @@ class DashboardController extends Controller
         $period = 'Today';
 
         /// WAKALA
-        $totalWakalaAmountCurrentMonth_query = WakalaTrans::where('businessid', $businessId);
-        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountCurrentMonth_query = WakalaTrans::countable()->where('businessid', $businessId);
+        $totalWakalaAmountToday = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereDate('created_at', Carbon::today())
             ->sum('amount');
 
         /// TRANSACTIONS (SALES &INCOME)
-        $totalSalesAmountCurrentMonth_query = Transaction::where('businessid', $businessId)
+        $totalSalesAmountCurrentMonth_query = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income');
-        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+        $totalSalesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// PURCHASES
-        $totalPurchasesAmountCurrentMonth_query = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountCurrentMonth_query = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase');
-        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// EXPENSES
-        $totalExpensesAmountCurrentMonth_query = Expense::where('businessid', $businessId);
-        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+        $totalExpensesAmountCurrentMonth_query = Expense::countable()->where('businessid', $businessId);
+        $totalExpensesAmountToday = Expense::countable()->where('businessid', $businessId)
             ->whereDate('expdate', Carbon::today())
             ->sum('amount');
 
@@ -662,24 +662,24 @@ class DashboardController extends Controller
 
             // Fetch data for the logged-in user's businessid
             /// WAKALA
-            $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+            $totalWakalaAmountCurrentMonth = WakalaTrans::countable()->where('businessid', $businessId)
                 ->whereBetween('created_at', [$startDate, $endDate])
                 ->sum('amount');
 
             /// TRANSACTIONS (SALES &INCOME)
-            $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            $totalSalesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
                 ->where('type', 'Income')
                 ->whereBetween('transdate', [$startDate, $endDate])
                 ->sum('amounttotal');
 
             /// PURCHASES
-            $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            $totalPurchasesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
                 ->where('type', 'Purchase')
                 ->whereBetween('transdate', [$startDate, $endDate])
                 ->sum('amounttotal');
 
             /// EXPENSES
-            $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+            $totalExpensesAmountCurrentMonth = Expense::countable()->where('businessid', $businessId)
                 ->whereBetween('expdate', [$startDate, $endDate])
                 ->sum('amount');
 
@@ -690,48 +690,48 @@ class DashboardController extends Controller
 
             // Fetch data for the logged-in user's businessid
             /// WAKALA
-            $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+            $totalWakalaAmountCurrentMonth = WakalaTrans::countable()->where('businessid', $businessId)
                 ->whereDate('created_at', $Date)
                 ->sum('amount');
 
             /// TRANSACTIONS (SALES &INCOME)
-            $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            $totalSalesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
                 ->where('type', 'Income')
                 ->whereDate('transdate', $Date)
                 ->sum('amounttotal');
 
             /// PURCHASES
-            $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            $totalPurchasesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
                 ->where('type', 'Purchase')
                 ->whereDate('transdate', $Date)
                 ->sum('amounttotal');
 
             /// EXPENSES
-            $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+            $totalExpensesAmountCurrentMonth = Expense::countable()->where('businessid', $businessId)
                 ->whereDate('expdate', $Date)
                 ->sum('amount');
 
         } else {
             // Fetch data for the logged-in user's businessid
             /// WAKALA
-            $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+            $totalWakalaAmountCurrentMonth = WakalaTrans::countable()->where('businessid', $businessId)
                 ->whereDate('created_at', Carbon::today())
                 ->sum('amount');
 
             /// TRANSACTIONS (SALES &INCOME)
-            $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            $totalSalesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
                 ->where('type', 'Income')
                 ->whereDate('transdate', Carbon::today())
                 ->sum('amounttotal');
 
             /// PURCHASES
-            $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+            $totalPurchasesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
                 ->where('type', 'Purchase')
                 ->whereDate('transdate', Carbon::today())
                 ->sum('amounttotal');
 
             /// EXPENSES
-            $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+            $totalExpensesAmountCurrentMonth = Expense::countable()->where('businessid', $businessId)
                 ->whereDate('expdate', Carbon::today())
                 ->sum('amount');
         }
@@ -856,28 +856,28 @@ class DashboardController extends Controller
         }
 
         /// WAKALA
-        $totalWakalaAmountCurrentMonth = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountCurrentMonth = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereMonth('created_at', $month)
             ->whereYear('created_at', $year)
             ->sum('amount');
-        $wakalaAmount = WakalaTrans::where('businessid', $businessId)
+        $wakalaAmount = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereMonth('created_at', $month)
             ->whereYear('created_at', $year)
             ->selectRaw('DATE(created_at) as date, SUM(amount) as amount')
             ->groupBy('date')
             ->get();
         $totalWakalaAmount = $wakalaAmount->sum('amount');
-        $totalWakalaAmountToday = WakalaTrans::where('businessid', $businessId)
+        $totalWakalaAmountToday = WakalaTrans::countable()->where('businessid', $businessId)
             ->whereDate('created_at', Carbon::today())
             ->sum('amount');
 
         /// TRANSACTIONS (SALES &INCOME)
-        $totalSalesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+        $totalSalesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereMonth('transdate', $month)
             ->whereYear('transdate', $year)
             ->sum('amounttotal');
-        $salesAmount = Transaction::where('businessid', $businessId)
+        $salesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereMonth('transdate', $month)
             ->whereYear('transdate', $year)
@@ -885,18 +885,18 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->get();
         $totalSalesAmount = $salesAmount->sum('amounttotal');
-        $totalSalesAmountToday = Transaction::where('businessid', $businessId)
+        $totalSalesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Income')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// PURCHASES
-        $totalPurchasesAmountCurrentMonth = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountCurrentMonth = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereMonth('transdate', $month)
             ->whereYear('transdate', $year)
             ->sum('amounttotal');
-        $purchasesAmount = Transaction::where('businessid', $businessId)
+        $purchasesAmount = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereMonth('transdate', $month)
             ->whereYear('transdate', $year)
@@ -904,24 +904,24 @@ class DashboardController extends Controller
             ->groupBy('date')
             ->get();
         $totalPurchasesAmount = $purchasesAmount->sum('amounttotal');
-        $totalPurchasesAmountToday = Transaction::where('businessid', $businessId)
+        $totalPurchasesAmountToday = Transaction::countable()->where('businessid', $businessId)
             ->where('type', 'Purchase')
             ->whereDate('transdate', Carbon::today())
             ->sum('amounttotal');
 
         /// EXPENSES
-        $totalExpensesAmountCurrentMonth = Expense::where('businessid', $businessId)
+        $totalExpensesAmountCurrentMonth = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', $month)
             ->whereYear('expdate', $year)
             ->sum('amount');
-        $expensesAmount = Expense::where('businessid', $businessId)
+        $expensesAmount = Expense::countable()->where('businessid', $businessId)
             ->whereMonth('expdate', $month)
             ->whereYear('expdate', $year)
             ->selectRaw('DATE(expdate) as date, SUM(amount) as amount')
             ->groupBy('date')
             ->get();
         $totalExpensesAmount = $expensesAmount->sum('amount');
-        $totalExpensesAmountToday = Expense::where('businessid', $businessId)
+        $totalExpensesAmountToday = Expense::countable()->where('businessid', $businessId)
             ->whereDate('expdate', Carbon::today())
             ->sum('amount');
 

@@ -121,7 +121,7 @@
                                                                         @endcan
                                                                         @can('expenses.delete')
                                                                         <li>
-                                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this expense?')) { document.getElementById('delete-form-{{ $expense->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
+                                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Reverse this expense? It stays on record but is no longer counted, and any account payment is returned.')) { document.getElementById('delete-form-{{ $expense->id }}').submit(); }"><em class="icon ni ni-undo"></em><span>Reverse</span></a>
                                                                             <!-- Hidden Delete Form -->
                                                                             <form id="delete-form-{{ $expense->id }}" action="{{ route('expense.destroy', $expense->id) }}" method="POST" style="display: none;">
                                                                                 @csrf

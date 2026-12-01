@@ -1,0 +1,30 @@
+@extends('layouts.business')
+@php use App\Support\Money; @endphp
+@section('title', 'Customer balances')
+@section('subtitle', 'What customers owe, overdue amounts and statements.')
+@section('content')
+<div class="row g-3 mb-3">
+    <div class="col-sm-6"><div class="card"><div class="card-body"><div class="small text-soft text-uppercase">Total owed by customers</div><div class="h4 mb-0">{{ Money::biz($total) }}</div></div></div></div>
+    <div class="col-sm-6"><div class="card"><div class="card-body"><div class="small text-soft text-uppercase">Overdue</div><div class="h4 mb-0 text-danger">{{ Money::biz($overdue) }}</div></div></div></div>
+</div>
+<div class="card"><div class="card-body">
+    <form class="d-flex gap-2 mb-3 flex-wrap" method="GET">
+        <input name="q" value="{{ request('q') }}" class="form-control" style="max-width:260px" placeholder="Search customer" aria-label="Search">
+        <select name="filter" class="form-select" style="max-width:200px" aria-label="Filter"><option value="">All customers</option><option value="owing" @selected(request('filter') === 'owing')>Owing only</option></select>
+        <button class="btn btn-light">Filter</button>
+    </form>
+    <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Customer</th><th class="text-end">Credit limit</th><th class="text-end">Open invoices</th><th class="text-end">Overdue</th><th class="text-end">Balance</th><th></th></tr></thead>
+        <tbody>
+        @forelse ($rows as $r)
+            <tr><td>{{ $r['customer']->name }}<div class="small text-soft">{{ $r['customer']->phone }}</div></td>
+                <td class="text-end">{{ $r['customer']->credit_limit !== null ? Money::biz($r['customer']->credit_limit) : '—' }}</td>
+                <td class="text-end">{{ $r['open'] }}</td><td class="text-end {{ $r['overdue'] > 0 ? 'text-danger' : 'text-soft' }}">{{ Money::biz($r['overdue']) }}</td>
+                <td class="text-end fw-medium {{ $r['balance'] < 0 ? 'text-success' : '' }}">{{ Money::biz($r['balance']) }}{{ $r['balance'] < 0 ? ' credit' : '' }}</td>
+                <td class="text-end"><a href="{{ route('ops.customers.statement', $r['customer']->id) }}" class="btn btn-sm btn-light">Statement</a></td></tr>
+        @empty
+            <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-users', 'title' => 'No customers found'])</td></tr>
+        @endforelse
+        </tbody></table></div>
+</div></div>
+@endsection

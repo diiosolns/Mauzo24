@@ -9,6 +9,7 @@
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
                                             <h2 class="nk-block-title">ID: {{ $trans->transid }}</h1>
+                                            <a href="{{ \App\Support\Legacy\TransactionTypes::normalise($trans->type) === 'purchase' ? route('ops.bills.show', $trans->transid) : route('ops.sales.show', $trans->transid) }}" class="btn btn-sm btn-light mt-1">Payments, returns &amp; history →</a>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
                                                         <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
