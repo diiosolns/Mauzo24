@@ -131,3 +131,14 @@ AP-03 (stock on delete) is **implemented** by AP-24. AP-19 (production screens) 
 | AP-34 | Low | Export retention and PDF limit | Export files are deleted after 7 days (`MAUZO_REPORTS_KEEP_DAYS`). PDFs show at most 500 rows (`MAUZO_REPORTS_PDF_MAX_ROWS`; dompdf needs about 0.2 MB per row). Confirm the values, or raise them on hosts with more memory |
 
 AP-21 (convert `transactions` to utf8mb4) now also speeds up full-year reports on very large businesses (for example, sales profitability over 60,000 invoices takes about 7 s).
+
+---
+
+## Phase 8 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-35 | Medium | Swahili as the default language for everyone | The phase requires Swahili by default (`APP_LOCALE=sw`). Existing users who have never chosen a language will see Swahili after deployment until they switch (one click in the top bar; the choice is saved). Set `APP_LOCALE=en` in `.env` to keep English as the default instead. Tests always run in English |
+| AP-36 | Low | Time zone of locally typed times | Timestamps recorded by the system (`created_at`, `paid_at`, …) are stored in UTC and shown in each user's time zone (default Africa/Dar_es_Salaam). Sale and expense dates typed by users (`transdate`, `expdate`) were stored as typed and are shown unchanged. Converting them would change how historic records display, so it was not done. Decide whether to keep storage in UTC (`APP_TIMEZONE=UTC`) or move the app to Africa/Dar_es_Salaam. Changing the setting needs a one-off data review |
+| AP-37 | Medium | Review of the Swahili translations | `lang/sw.json` (about 3,000 strings) was written by the developer. Accounting and stock terms should be checked by a native-speaking user or accountant before go-live. Corrections only need edits to `lang/sw.json` (no code change) |
+| AP-38 | Low | Self-hosted jQuery and Select2 | jQuery 3.6.0 and Select2 4.0.13 (MIT) are now served from `public/backend/vendor` instead of `code.jquery.com` / `cdnjs`. The versions are the same; this removes the runtime dependency on third-party CDNs |

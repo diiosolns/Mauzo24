@@ -10,6 +10,71 @@
 | 5 — Business operations | `phase-05-business-operations` (pushed, merged to `main`) | ✅ Complete | `PHASE_05_REPORT.md` |
 | 6 — Business documents | `phase-06-documents` (pushed, merged to `main`) | ✅ Complete | `PHASE_06_REPORT.md` |
 | 7 — Reporting and exports | `phase-07-reporting` (pushed, merged to `main`) | ✅ Complete | `PHASE_07_REPORT.md` |
+| 8 — UI, languages and themes | `phase-08-ui-localization` (committed; not pushed or merged) | ✅ Complete | `PHASE_08_REPORT.md` |
+
+---
+
+## Phase 8 — UI, languages and themes
+
+Full report: `PHASE_08_REPORT.md`.
+
+### Completed features
+- **Swahili (default) and English** through Laravel translation files.
+  - `lang/sw.json` has 3,074 entries; `lang/sw/{validation,auth,passwords,pagination}.php` include a Swahili field-name map.
+  - Covered: menus, dashboards, KPIs, forms, buttons, tables, filters, validation, flash and service messages, notifications, error pages, reports (screen, XLSX, PDF, CSV and e-mail, including queued exports), subscription and payment messages, and document names on screens.
+  - Printed documents keep their own language.
+- **Language switcher** in every top bar and a SW | EN pill on guest pages.
+  - Saved per user (all devices); guests use the session.
+  - Every `__()` key is covered by a test.
+- **User preferences** (`/preferences`): language, theme (system / light / dark), time zone (default Africa/Dar_es_Salaam), date format and number format, plus a link to the notification preferences.
+  - Timestamps are shown in the user's time zone. Screen numbers follow the chosen separators; form values, PDFs and exports stay machine-readable.
+  - Currency remains the business currency (TZS by default).
+- **Themes:** the choice is saved on the account and applied before first paint (no flicker). Charts, tables, dropdowns, modals, toasts and Select2 adapt.
+- **Navigation:**
+  - global search (products, customers and suppliers, sales, documents) — active business only and permission-filtered, with a `/` shortcut, keyboard support and a results page;
+  - business switcher for every multi-business user;
+  - Preferences in the profile menu; breadcrumbs and consistent page headers;
+  - toasts, loading states on submit, empty-state partial, opt-in searchable selects (Select2);
+  - skip link and focus outlines; translated confirmation dialogs;
+  - 404 page in the user's language;
+  - dummy footer links replaced with working ones.
+- **Self-hosted jQuery 3.6.0 and Select2 4.0.13** (same versions, previously loaded from CDNs).
+
+### Database migrations (additive, idempotent, reversible)
+- `2027_02_01_000001_create_user_preferences_table`: new `user_preferences` table (one row per user). No existing table or column is changed.
+
+### Modified / added files
+- **New:**
+  - `app/Support/{Prefs,TranslatedConfig,DocLabels}.php`, `app/Models/UserPreference.php`, `app/Http/Middleware/ApplyUserPreferences.php`.
+  - `app/Http/Controllers/{PreferenceController,SearchController}.php`, `app/Services/Search/GlobalSearch.php`, `config/preferences.php`.
+  - `lang/sw.json`, `lang/sw/*.php`.
+  - `resources/views/{preferences/edit,search/index,partials/language-switcher,partials/ui-kit,partials/empty-state}.blade.php`.
+  - `public/backend/vendor/{jquery,select2}/*`, `scripts/i18n/wrap-php-messages.php`.
+  - `tests/Feature/Ui/{LocalizationTest,PreferencesAndNavigationTest}.php`, `docs/PHASE_08_REPORT.md`.
+- **Modified:**
+  - 164 Blade views (strings wrapped for translation; dates and numbers through the preferences; layouts gain the switchers, search, breadcrumbs and UI kit).
+  - About 110 PHP files (messages wrapped in `__()`), `app/Support/Money.php` (user separators), `app/Models/Rbac/Role.php` (`label()`).
+  - Report classes: P&L rows keyed internally, translated labels, translated "walk-in" label in SQL.
+  - `app/Services/Analytics/AnalyticsFilter.php` (translated period label), `app/Http/Middleware/*` and controllers (translated `abort()` messages).
+  - `routes/web.php` (preferences, theme, language, search, fallback), `bootstrap/app.php` (middleware), `config/app.php` (default locale `sw`), `.env.example`, `phpunit*.xml` (tests run in English).
+  - `tests/Feature/Operations5/OperationsServicesTest.php` (clock pinned in a time-of-day-dependent test).
+
+### Test results (2026-12-01)
+- SQLite: **469 passed, 1 skipped**. MariaDB: **469 passed**.
+- Phase 8 suite: `tests/Feature/Ui`, 49 tests. Migration proof: PASS.
+- Browser sweep: 36 pages × 3 devices × (sw-dark, en-light, sw-system). No HTTP or JS errors, no horizontal overflow, no header overlap; interactive checks pass.
+- Pint is clean on the new files; config, route and view caches build.
+
+### Remaining issues
+- A native-speaker review of the Swahili business terms is recommended (AP-37).
+- English stored data and older audit texts are shown as stored.
+- Unused DashLite demo pages were not translated.
+- Locally typed times (`transdate`) are not time-zone converted (AP-36).
+
+### Recommended next steps
+- Review the translations, and confirm the Swahili default for existing users (AP-35).
+- Mark more selects as searchable after checking each legacy page's script.
+- Next phase as planned.
 
 ---
 

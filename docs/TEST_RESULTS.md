@@ -1,6 +1,8 @@
 # Mauzo24 — Automated Tests & Verification Results
 
-> **Latest (Phase 7, 2026-12-01):** SQLite 425 passed, 1 skipped; MariaDB 426 passed. Reporting suite `tests/Feature/Reports7`: 14 passed on both databases (every one of the 50 reports exercised through screen, totals, KPIs, charts, streaming and every sort). Production-schema migration proof PASS. Browser check PASS. XLSX and CSV of 60,000 rows each peaked at 30 MB of memory. See `PHASE_07_REPORT.md` §8.
+> **Latest (Phase 8, 2026-12-01):** SQLite 469 passed, 1 skipped; MariaDB 469 passed. UI and localization suites `tests/Feature/Ui`: 49 passed (305 assertions) on both databases — translation coverage (every `__()` key, placeholders, config label lists, validation files), Swahili and English rendering of all main screens and every report, preference persistence, theme before first paint, time zone / date / number formatting, global search isolation and permissions, business switcher. Production-schema migration proof PASS. Browser sweep (36 pages × phone / tablet / desktop × sw-dark / en-light / sw-system) PASS: no HTTP or JS errors, no horizontal overflow, no header overlap. See `PHASE_08_REPORT.md` §5 and §7.
+>
+> Phase 7 (2026-12-01): SQLite 425 passed, 1 skipped; MariaDB 426 passed. Reporting suite `tests/Feature/Reports7`: 14 passed on both databases (every one of the 50 reports exercised through screen, totals, KPIs, charts, streaming and every sort). Production-schema migration proof PASS. Browser check PASS. XLSX and CSV of 60,000 rows each peaked at 30 MB of memory. See `PHASE_07_REPORT.md` §8.
 >
 > Phase 6 (2026-12-01): SQLite 411 passed, 1 skipped; MariaDB 412 passed. Documents suite `tests/Feature/Documents6`: 14 passed (246 assertions) on both databases. Production-schema migration proof PASS. Browser check (quotation → invoice → payment → receipt, PDF, QR verification, mobile and dark) PASS. See `PHASE_06_REPORT.md` §6.
 >
