@@ -1,6 +1,6 @@
 # Phase 8 — UI, Languages and Themes
 
-Branch: `phase-08-ui-localization` (from `main` at 240946d). Not pushed or merged.
+Branch: `phase-08-ui-localization` (from `main` at 240946d). Pushed and merged to `main`.
 
 Mauzo24 now runs in **Swahili (default) and English**, remembers each user's language, theme, time zone,
 date format and number format, and gains a modernised top navigation (language switcher, global search,
