@@ -165,7 +165,7 @@
                                                                                     <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                                                 </div>
                                                                                 <div class="media-text">
-                                                                                    <a href="{{ route('expense.index') }}" class="title">{{ $cat->keyword }}</a>
+                                                                                    <a href="{{ route('expense.index') }}" class="title">{{ __((string) $cat->keyword) }}</a>
                                                                                     <span class="text smaller">{{ __((string) $cat->cat) }}</span>
                                                                                 </div>
                                                                             </div>
