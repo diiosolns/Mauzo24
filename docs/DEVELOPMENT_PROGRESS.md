@@ -9,7 +9,7 @@
 | Fix — Layout overlap & system-wide theme | `fix-layout-and-global-theme` (merged to `main` at 5090542) | ✅ Complete | this file, section below |
 | 5 — Business operations | `phase-05-business-operations` (pushed, merged to `main`) | ✅ Complete | `PHASE_05_REPORT.md` |
 | 6 — Business documents | `phase-06-documents` (pushed, merged to `main`) | ✅ Complete | `PHASE_06_REPORT.md` |
-| 7 — Reporting and exports | `phase-07-reporting` | ✅ Complete, tested, **committed locally — not pushed / not merged** | `PHASE_07_REPORT.md` |
+| 7 — Reporting and exports | `phase-07-reporting` (pushed, merged to `main`) | ✅ Complete | `PHASE_07_REPORT.md` |
 
 ---
 

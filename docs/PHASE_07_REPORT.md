@@ -1,6 +1,6 @@
 # Phase 7 — Reporting and Exports
 
-Branch: `phase-07-reporting` (from `main` at 639c551) — committed locally, **not pushed, not merged**.
+Branch: `phase-07-reporting` (from `main` at 639c551) — pushed and merged to `main`.
 
 Phase 7 adds a central reporting module with **41 business reports** and **9 platform reports**. They are built on one shared query framework, with on-screen filters, KPI cards, charts, sortable and paginated tables, XLSX / PDF / CSV exports (immediate or through the database queue), a protected export history, automatic clean-up and scheduled e-mailed reports.
 
