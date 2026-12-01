@@ -15,7 +15,7 @@
                 <dt class="col-5">{{ __('Payer') }}</dt><dd class="col-7">{{ $payment->payer_name ?: '—' }} {{ $payment->payer_phone }}</dd>
                 <dt class="col-5">{{ __('Paid at') }}</dt><dd class="col-7">{{ $payment->paid_at?->format('d M Y H:i') }}</dd>
                 <dt class="col-5">{{ __('Recorded') }}</dt><dd class="col-7">{{ $payment->created_at?->format('d M Y H:i') }} {{ __('by') }} {{ $payment->recorder?->name ?? ($payment->source === 'owner' ? 'business owner' : 'system') }}</dd>
-                @if ($payment->verified_at)<dt class="col-5">{{ $payment->status === 'rejected' ? 'Rejected' : 'Verified' }}</dt><dd class="col-7">{{ $payment->verified_at->format('d M Y H:i') }} {{ __('by') }} {{ $payment->verifier?->name ?? 'gateway' }}</dd>@endif
+                @if ($payment->verified_at)<dt class="col-5">{{ $payment->status === 'rejected' ? __('Rejected') : __('Verified') }}</dt><dd class="col-7">{{ $payment->verified_at->format('d M Y H:i') }} {{ __('by') }} {{ $payment->verifier?->name ?? 'gateway' }}</dd>@endif
                 @if ($payment->receipt_number)<dt class="col-5">{{ __('Receipt') }}</dt><dd class="col-7 fw-bold">{{ $payment->receipt_number }}</dd>@endif
                 @if ($payment->rejection_reason)<dt class="col-5">{{ __('Reason') }}</dt><dd class="col-7">{{ $payment->rejection_reason }}</dd>@endif
                 <dt class="col-5">{{ __('Invoice') }}</dt><dd class="col-7">@if($payment->invoice)<a href="{{ route('platform.invoices.show', $payment->invoice) }}">{{ $payment->invoice->invoice_number }}</a>@else <span class="text-warning">{{ __('Not allocated') }}</span>@endif</dd>

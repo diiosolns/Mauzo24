@@ -9,7 +9,7 @@
 @endphp
 @section('title', $labels[$type].' '.$doc->displayNumber())
 @section('subtitle')
-    {{ $doc->party->name ?? ($type === 'sales_receipt' ? 'Walk-in customer' : '') }}{{ $doc->party ? ' · ' : '' }}{{ $doc->issue_date?->format('d M Y') }}
+    {{ $doc->party->name ?? ($type === 'sales_receipt' ? __('Walk-in customer') : '') }}{{ $doc->party ? ' · ' : '' }}{{ $doc->issue_date?->format('d M Y') }}
     · @include('documents.partials.badge', ['doc' => $doc, 'state' => $state])
     @if ($doc->transid) · <a href="{{ route('ops.sales.show', $doc->transid) }}">{{ __('Sale #') }}{{ $doc->transid }}</a>@endif
 @endsection
@@ -18,7 +18,7 @@
     @if ($doc->isDraft())
         @can('documents.create')@if (in_array($type, $canIssueTypes, true))<a href="{{ route('documents.edit', $doc->id) }}" class="btn btn-light"><em class="icon ni ni-edit"></em><span>{{ __('Edit') }}</span></a>@endif @endcan
         @can('documents.issue')@if (in_array($type, $canIssueTypes, true))
-            <form method="POST" action="{{ route('documents.issue', $doc->id) }}" data-confirm="{{ $type === 'invoice' ? 'Issue this invoice? The sale is recorded (stock goes out, the customer owes the total) and the invoice can no longer be edited.' : ($type === 'credit_note' ? 'Issue this credit note? The credit is posted to the customer\'s account and cannot be edited.' : 'Issue this document? It gets its number and can no longer be edited.') }}">@csrf
+            <form method="POST" action="{{ route('documents.issue', $doc->id) }}" data-confirm="{{ $type === 'invoice' ? __('Issue this invoice? The sale is recorded (stock goes out, the customer owes the total) and the invoice can no longer be edited.') : ($type === 'credit_note' ? __('Issue this credit note? The credit is posted to the customer\'s account and cannot be edited.') : __('Issue this document? It gets its number and can no longer be edited.')) }}">@csrf
                 <button class="btn btn-primary"><em class="icon ni ni-check-circle"></em><span>{{ __('Issue') }} {{ strtolower($labels[$type]) }}</span></button></form>
         @endif @endcan
     @endif
@@ -60,7 +60,7 @@
             @if ($doc->isDraft())
                 @can('documents.create')<li><form method="POST" action="{{ route('documents.void', $doc->id) }}" data-confirm="{{ __('Cancel this draft?') }}" data-confirm-reason="{{ __('Reason') }}">@csrf<button class="dropdown-item text-danger"><em class="icon ni ni-trash"></em><span>{{ __('Cancel draft') }}</span></button></form></li>@endcan
             @elseif (! $doc->isVoid())
-                @can('documents.void')<li><form method="POST" action="{{ route('documents.void', $doc->id) }}" data-confirm="{{ in_array($type, ['invoice', 'sales_receipt'], true) ? 'Void this document? The sale is cancelled: stock comes back and payments are reversed. The document stays on record as VOID.' : ($type === 'payment_receipt' ? 'Void this receipt? The payment is reversed and the invoice balance goes back up.' : ($type === 'credit_note' ? 'Void this credit note? The credit is withdrawn from the customer\'s account.' : 'Void this document? It stays on record marked VOID.')) }}" data-confirm-reason="{{ __('Reason for voiding') }}">@csrf<button class="dropdown-item text-danger"><em class="icon ni ni-na"></em><span>{{ __('Void') }}</span></button></form></li>@endcan
+                @can('documents.void')<li><form method="POST" action="{{ route('documents.void', $doc->id) }}" data-confirm="{{ in_array($type, ['invoice', 'sales_receipt'], true) ? __('Void this document? The sale is cancelled: stock comes back and payments are reversed. The document stays on record as VOID.') : ($type === 'payment_receipt' ? __('Void this receipt? The payment is reversed and the invoice balance goes back up.') : ($type === 'credit_note' ? __('Void this credit note? The credit is withdrawn from the customer\'s account.') : __('Void this document? It stays on record marked VOID.'))) }}" data-confirm-reason="{{ __('Reason for voiding') }}">@csrf<button class="dropdown-item text-danger"><em class="icon ni ni-na"></em><span>{{ __('Void') }}</span></button></form></li>@endcan
             @endif
         </ul></div>
     </div>
@@ -145,7 +145,7 @@
             <h6 class="card-title">{{ __('Related documents') }}</h6>
             @foreach ($relations as $r)
                 <div class="d-flex justify-content-between small py-1 border-bottom">
-                    <span>{{ $r['dir'] === 'from' ? ($r['relation'] === 'converted' ? 'Converted from' : ($r['relation'] === 'duplicated' ? 'Copy of' : 'For')) : ($relLabel[$r['relation']] ?? $r['relation']) }}:
+                    <span>{{ $r['dir'] === 'from' ? ($r['relation'] === 'converted' ? __('Converted from') : ($r['relation'] === 'duplicated' ? __('Copy of') : __('For'))) : ($relLabel[$r['relation']] ?? $r['relation']) }}:
                         <a href="{{ route('documents.show', $r['doc']->id) }}">{{ $labels[$r['doc']->doc_type] }} {{ $r['doc']->displayNumber() }}</a></span>
                     @include('documents.partials.badge', ['doc' => $r['doc'], 'state' => null])
                 </div>
@@ -158,7 +158,7 @@
             <ul class="list-unstyled small mb-0">
                 @foreach ($events as $e)
                     <li class="py-1 border-bottom"><strong>{{ ucfirst(str_replace('_', ' ', $e->event)) }}</strong>@if ($e->from_status !== $e->to_status && $e->to_status) <span class="text-soft">({{ $e->from_status ?? 'new' }} → {{ $e->to_status }})</span>@endif
-                        <div class="text-soft">{{ $e->created_at?->format('d M Y H:i') }} · {{ $e->user->name ?? 'System' }}@if (! empty($e->meta['reason'])) · {{ $e->meta['reason'] }}@endif @if (! empty($e->meta['to']) && is_string($e->meta['to'])) · {{ $e->meta['to'] }}@endif</div></li>
+                        <div class="text-soft">{{ $e->created_at?->format('d M Y H:i') }} · {{ $e->user->name ?? __('System') }}@if (! empty($e->meta['reason'])) · {{ $e->meta['reason'] }}@endif @if (! empty($e->meta['to']) && is_string($e->meta['to'])) · {{ $e->meta['to'] }}@endif</div></li>
                 @endforeach
             </ul>
             @if ($deliveries->isNotEmpty())
@@ -166,7 +166,7 @@
                 <ul class="list-unstyled small mb-0">
                     @foreach ($deliveries as $dl)
                         <li class="py-1 border-bottom">{{ ucfirst($dl->channel) }}@if ($dl->recipient) · {{ $dl->recipient }}@endif @if ($dl->status !== 'sent')<span class="badge text-bg-danger-soft">{{ $dl->status }}</span>@endif
-                            <div class="text-soft">{{ $dl->created_at?->format('d M Y H:i') }} · {{ $dl->user->name ?? 'Public link' }}@if ($dl->link_expires_at) {{ __('· link valid until') }} {{ $dl->link_expires_at->format('d M Y') }}@endif</div></li>
+                            <div class="text-soft">{{ $dl->created_at?->format('d M Y H:i') }} · {{ $dl->user->name ?? __('Public link') }}@if ($dl->link_expires_at) {{ __('· link valid until') }} {{ $dl->link_expires_at->format('d M Y') }}@endif</div></li>
                     @endforeach
                 </ul>
             @endif

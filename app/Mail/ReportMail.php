@@ -18,7 +18,7 @@ class ReportMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->organisation.' — '.$this->export->report_title.' ('.($this->filters['Period'] ?? $this->filters['As of'] ?? '').')');
+        return new Envelope(subject: $this->organisation.' — '.__($this->export->report_title).' ('.($this->filters['Period'] ?? $this->filters['As of'] ?? '').')');
     }
 
     public function content(): Content

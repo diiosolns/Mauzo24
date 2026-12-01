@@ -85,7 +85,7 @@
                         @if ($def['type'] === 'module')
                             @if (!$f || $f->enabled)<li><em class="icon ni ni-check text-success"></em> {{ $def['label'] }}</li>@endif
                         @else
-                            <li><em class="icon ni ni-dot"></em> {{ $def['label'] }}: {{ $f && $f->limit_value !== null ? $f->limit_value : 'Unlimited' }}</li>
+                            <li><em class="icon ni ni-dot"></em> {{ $def['label'] }}: {{ $f && $f->limit_value !== null ? $f->limit_value : __('Unlimited') }}</li>
                         @endif
                     @endforeach
                 </ul>
@@ -94,7 +94,7 @@
                           data-confirm="Choose {{ $plan->name }} ({{ $price->billing_cycle }}) for {{ $tzs($price->price) }}? An invoice will be created." data-confirm-tone="primary" data-confirm-button="{{ __('Continue') }}">
                         @csrf <input type="hidden" name="plan_price_id" value="{{ $price->id }}">
                         <span><strong>{{ $tzs($price->price) }}</strong> <span class="small text-soft">/ {{ $price->billing_cycle }}</span></span>
-                        <button class="btn btn-sm btn-outline-primary" type="submit">{{ $current && $current->plan_price_id === $price->id ? 'Renew' : 'Choose' }}</button>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">{{ $current && $current->plan_price_id === $price->id ? __('Renew') : __('Choose') }}</button>
                     </form>
                 @empty <div class="small text-soft">{{ __('Not currently on sale.') }}</div> @endforelse
             </div></div>

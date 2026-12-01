@@ -1,7 +1,7 @@
 @extends('platform.layouts.app')
 @section('title', $business->name)
 @section('subtitle')
-    {{ $business->businessid }} · {{ $typeName ?? 'Type #'.$business->type }} {{ __('· registered') }} {{ $business->created_at?->format('d M Y') ?? 'before tracking' }}
+    {{ $business->businessid }} · {{ $typeName ?? __('Type #').$business->type }} {{ __('· registered') }} {{ $business->created_at?->format('d M Y') ?? 'before tracking' }}
 @endsection
 @php $tzs = fn ($v) => 'TZS '.number_format((float) $v, 2); @endphp
 @section('actions')
@@ -45,7 +45,7 @@
             @if ($current)
                 <div class="d-flex align-items-center gap-2 mb-2"><span class="fs-5 fw-bold">{{ $current->plan->name }}</span> @include('platform.partials.status', ['status' => $current->status])</div>
                 <dl class="row small mb-2">
-                    <dt class="col-5">{{ __('Cycle') }}</dt><dd class="col-7">{{ $current->billing_cycle ? ucfirst($current->billing_cycle) : ($current->status === 'trial' ? 'Free trial' : '—') }}</dd>
+                    <dt class="col-5">{{ __('Cycle') }}</dt><dd class="col-7">{{ $current->billing_cycle ? ucfirst($current->billing_cycle) : ($current->status === 'trial' ? __('Free trial') : '—') }}</dd>
                     <dt class="col-5">{{ __('Price') }}</dt><dd class="col-7">{{ $tzs($current->amount) }}</dd>
                     <dt class="col-5">{{ __('Period') }}</dt><dd class="col-7">{{ $current->starts_at?->format('d M Y') }} → {{ $current->ends_at?->format('d M Y') ?? 'no expiry' }}</dd>
                     @if ($current->grace_ends_at)<dt class="col-5">{{ __('Grace until') }}</dt><dd class="col-7">{{ $current->grace_ends_at->format('d M Y') }}</dd>@endif

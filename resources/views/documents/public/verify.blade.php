@@ -32,10 +32,10 @@
         <hr>
         <dl>
             <dt>{{ __('Date issued') }}</dt><dd>{{ \Carbon\Carbon::parse($p['issue_date'])->format('d M Y') }}</dd>
-            @if ($p['party']['name'])<dt>{{ $p['type'] === 'purchase_order' ? 'Supplier' : 'Customer' }}</dt><dd>{{ $p['party']['name'] }}</dd>@endif
+            @if ($p['party']['name'])<dt>{{ $p['type'] === 'purchase_order' ? __('Supplier') : __('Customer') }}</dt><dd>{{ $p['party']['name'] }}</dd>@endif
             @if (config('documents.types.'.$p['type'].'.priced'))<dt>{{ __('Total') }}</dt><dd>{{ $p['currency'] }} {{ number_format((float) $p['totals']['total'], 2) }}</dd>@endif
             @if ($state && in_array($p['type'], ['invoice', 'sales_receipt'], true) && ! $doc->isVoid())<dt>{{ __('Payment status') }}</dt><dd>{{ ucfirst($state['state']) }}</dd>@endif
-            <dt>{{ __('Fiscal status') }}</dt><dd>{{ ($p['fiscal']['status'] ?? '') === 'fiscalized' ? 'Fiscalized · '.$p['fiscal']['reference'] : 'Not a TRA fiscal receipt' }}</dd>
+            <dt>{{ __('Fiscal status') }}</dt><dd>{{ ($p['fiscal']['status'] ?? '') === 'fiscalized' ? __('Fiscalized · ').$p['fiscal']['reference'] : __('Not a TRA fiscal receipt') }}</dd>
         </dl>
         <hr>
         <p class="soft">{{ __('This page confirms that the document exists in the issuer\'s records. Line items are shown only on the document itself.') }}@if ($doc->content_hash) {{ __('Fingerprint') }} {{ substr($doc->content_hash, 0, 12) }}.@endif</p>

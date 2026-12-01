@@ -6,7 +6,7 @@
 <div class="row g-gs">
     <div class="col-lg-8">
         @forelse ($recipes as $productId => $lines)
-            <div class="card mb-3"><div class="card-body"><h6 class="card-title">{{ $names[$productId] ?? 'Product #'.$productId }}
+            <div class="card mb-3"><div class="card-body"><h6 class="card-title">{{ $names[$productId] ?? __('Product #').$productId }}
                 @can('production.manage')<a href="{{ route('ops.production.create', ['product' => $productId]) }}" class="btn btn-sm btn-light ms-auto">{{ __('Produce') }}</a>@endcan</h6>
                 @foreach ($lines as $r)
                     <div class="d-flex justify-content-between align-items-center border-bottom py-1 small"><span>{{ $r->material?->name }}: {{ Money::qty($r->item1_value) }} {{ __('per') }} {{ Money::qty($r->item2_value) }} {{ __('unit(s) (') }}{{ Money::qty($r->perUnit()) }} {{ __('each)') }}</span>

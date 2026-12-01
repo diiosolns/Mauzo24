@@ -2,7 +2,7 @@
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); $balance = (float) $bill->amounttotal - (float) $bill->amountpaid; @endphp
 @section('title', ($isReturn ? 'Debit note' : 'Supplier invoice').' #'.$bill->transid)
 @section('subtitle')
-    {{ $supplier?->name ?? 'Unknown supplier' }} · {{ \Carbon\Carbon::parse($bill->transdate)->format('d M Y') }}{{ $bill->external_ref ? ' · supplier ref. '.$bill->external_ref : '' }} · @include('operations.partials.status', ['status' => $bill->status, 'category' => $bill->category])
+    {{ $supplier?->name ?? __('Unknown supplier') }} · {{ \Carbon\Carbon::parse($bill->transdate)->format('d M Y') }}{{ $bill->external_ref ? ' · supplier ref. '.$bill->external_ref : '' }} · @include('operations.partials.status', ['status' => $bill->status, 'category' => $bill->category])
 @endsection
 @section('actions')
 <div class="d-flex gap-2 flex-wrap">
@@ -20,7 +20,7 @@
             <tbody>@foreach ($lines as $l)<tr><td>{{ $l->name }}</td><td class="text-end">{{ Money::qty($l->qnty) }}</td><td class="text-end">{{ $m($l->unit_cost) }}</td><td class="text-end">{{ $m($l->total_amount) }}</td>@unless($isReturn)<td class="text-end">{{ $l->returned_qty ? Money::qty($l->returned_qty) : '—' }}</td>@endunless</tr>@endforeach</tbody>
             <tfoot><tr><th colspan="3" class="text-end">{{ __('Total') }}</th><th class="text-end">{{ $m($bill->amounttotal) }}</th></tr>
                 <tr><td colspan="3" class="text-end text-soft">{{ __('Paid') }}</td><td class="text-end">{{ $m($bill->amountpaid) }}</td></tr>
-                <tr><th colspan="3" class="text-end">{{ $isReturn ? 'Credit with supplier' : 'Balance due' }}</th><th class="text-end {{ abs($balance) > 0.009 ? 'text-danger' : '' }}">{{ $m(abs($balance)) }}</th></tr></tfoot>
+                <tr><th colspan="3" class="text-end">{{ $isReturn ? __('Credit with supplier') : __('Balance due') }}</th><th class="text-end {{ abs($balance) > 0.009 ? 'text-danger' : '' }}">{{ $m(abs($balance)) }}</th></tr></tfoot>
         </table></div>@if ($bill->cancel_reason)<div class="alert alert-danger small mt-2 mb-0">{{ __('Cancelled:') }} {{ $bill->cancel_reason }}</div>@endif</div></div>
         <div class="card mb-4"><div class="card-body">
             <h6 class="card-title">{{ __('Payments') }}</h6>
@@ -31,7 +31,7 @@
             @empty <p class="small text-soft mb-0">{{ __('No payments recorded.') }}</p> @endforelse
         </div></div>
         @if ($related->isNotEmpty())<div class="card"><div class="card-body"><h6 class="card-title">{{ __('Related') }}</h6>
-            @foreach ($related as $r)<a href="{{ route('ops.bills.show', $r->transid) }}" class="d-flex justify-content-between border-bottom py-1 small text-reset"><span>#{{ $r->transid }} · {{ $r->category === 'Return' ? 'Debit note' : 'Invoice' }}</span><span>{{ $m($r->amounttotal) }}</span></a>@endforeach
+            @foreach ($related as $r)<a href="{{ route('ops.bills.show', $r->transid) }}" class="d-flex justify-content-between border-bottom py-1 small text-reset"><span>#{{ $r->transid }} · {{ $r->category === 'Return' ? __('Debit note') : __('Invoice') }}</span><span>{{ $m($r->amounttotal) }}</span></a>@endforeach
         </div></div>@endif
     </div>
     <div class="col-xl-4">

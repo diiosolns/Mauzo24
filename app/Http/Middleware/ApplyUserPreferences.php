@@ -24,6 +24,7 @@ class ApplyUserPreferences
         $prefs = Prefs::get($request->user());
         app()->setLocale($prefs['locale']);
         \Carbon\Carbon::setLocale($prefs['locale']);
+        \App\Support\TranslatedConfig::apply();
         view()->share('m24Prefs', $prefs);
 
         return $next($request);

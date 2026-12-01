@@ -185,7 +185,7 @@
                                             <li class="list-group-item">
                                                 {{ __('Status:') }}
                                                 <strong>
-                                                    {{ $employee->online ? 'Online' : 'Offline' }}
+                                                    {{ $employee->online ? __('Online') : __('Offline') }}
                                                 </strong>
                                             </li>
 

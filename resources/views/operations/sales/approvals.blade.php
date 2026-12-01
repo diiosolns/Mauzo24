@@ -12,7 +12,7 @@
         <tbody>
         @foreach ($pending as $s)
             <tr><td><a href="{{ route('ops.sales.show', $s->transid) }}">#{{ $s->transid }}</a></td><td>{{ \Carbon\Carbon::parse($s->transdate)->format('d M Y H:i') }}</td>
-                <td>{{ $customers[$s->customerid] ?? 'Walk-in' }}</td><td class="text-end">{{ Money::biz($s->amounttotal) }}</td>
+                <td>{{ $customers[$s->customerid] ?? __('Walk-in') }}</td><td class="text-end">{{ Money::biz($s->amounttotal) }}</td>
                 <td class="small text-soft">{{ \Illuminate\Support\Str::after($s->remarks, '[Held for approval: ') ? rtrim(\Illuminate\Support\Str::after($s->remarks, '[Held for approval: '), ']') : '' }}</td>
                 <td class="text-nowrap">
                     <form method="POST" action="{{ route('ops.sales.approve', $s->transid) }}" class="d-inline" data-confirm="Approve sale #{{ $s->transid }}?" data-confirm-tone="primary" data-confirm-button="{{ __('Approve') }}">@csrf<button class="btn btn-sm btn-primary">{{ __('Approve') }}</button></form>

@@ -2,7 +2,7 @@
 @php use App\Support\Money; @endphp
 @section('title', __('Batches & expiry'))
 @section('subtitle', __('Batch-tracked stock is sold first-expiry-first-out.'))
-@section('actions')<a href="{{ route('ops.stock.batches', request()->boolean('all') ? [] : ['all' => 1]) }}" class="btn btn-light btn-sm">{{ request()->boolean('all') ? 'Hide used-up batches' : 'Show all batches' }}</a>@endsection
+@section('actions')<a href="{{ route('ops.stock.batches', request()->boolean('all') ? [] : ['all' => 1]) }}" class="btn btn-light btn-sm">{{ request()->boolean('all') ? __('Hide used-up batches') : __('Show all batches') }}</a>@endsection
 @section('content')
 @include('operations.stock._nav')
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm mb-0">

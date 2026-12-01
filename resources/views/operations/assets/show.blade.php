@@ -2,13 +2,13 @@
 @php use App\Support\Money; @endphp
 @section('title', $asset->name)
 @section('subtitle')
-    {{ $asset->category ?? 'Asset' }}{{ $asset->serial_no ? ' · S/N '.$asset->serial_no : '' }} {{ __('· acquired') }} {{ $asset->acquired_date }} · @include('operations.partials.status', ['status' => $asset->status])
+    {{ $asset->category ?? __('Asset') }}{{ $asset->serial_no ? ' · S/N '.$asset->serial_no : '' }} {{ __('· acquired') }} {{ $asset->acquired_date }} · @include('operations.partials.status', ['status' => $asset->status])
 @endsection
 @section('content')
 <div class="row g-3 mb-3">
     <div class="col-sm-4"><div class="card"><div class="card-body"><div class="small text-soft text-uppercase">{{ __('Cost') }}</div><div class="h5 mb-0">{{ Money::biz($cost) }}</div></div></div></div>
     <div class="col-sm-4"><div class="card"><div class="card-body"><div class="small text-soft text-uppercase">{{ __('Book value') }}</div><div class="h5 mb-0">{{ Money::biz($book) }}</div></div></div></div>
-    <div class="col-sm-4"><div class="card"><div class="card-body"><div class="small text-soft text-uppercase">{{ __('Straight-line value today') }}</div><div class="h5 mb-0">{{ $straightLine !== null ? Money::biz($straightLine) : 'Set useful life' }}</div></div></div></div>
+    <div class="col-sm-4"><div class="card"><div class="card-body"><div class="small text-soft text-uppercase">{{ __('Straight-line value today') }}</div><div class="h5 mb-0">{{ $straightLine !== null ? Money::biz($straightLine) : __('Set useful life') }}</div></div></div></div>
 </div>
 <div class="row g-gs">
     <div class="col-xl-8">

@@ -53,7 +53,7 @@
                 <tr>
                     <td><a href="{{ route('documents.show', $d->id) }}" class="fw-bold">{{ $d->displayNumber() }}</a>@if ($d->reference)<div class="small text-soft">{{ __('Ref') }} {{ $d->reference }}</div>@endif</td>
                     <td class="text-nowrap">{{ $labels[$d->doc_type] ?? $d->doc_type }}</td>
-                    <td>{{ $d->party->name ?? ($d->doc_type === 'sales_receipt' ? 'Walk-in customer' : '—') }}</td>
+                    <td>{{ $d->party->name ?? ($d->doc_type === 'sales_receipt' ? __('Walk-in customer') : '—') }}</td>
                     <td class="text-nowrap">{{ $d->issue_date?->format('d M Y') }}@if ($d->due_date && $d->doc_type === 'invoice')<div class="small text-soft">{{ __('Due') }} {{ $d->due_date->format('d M Y') }}</div>@endif</td>
                     <td class="text-end text-nowrap">{{ config('documents.types.'.$d->doc_type.'.priced') ? $d->currency.' '.number_format($d->total, 2) : '—' }}</td>
                     <td class="text-end text-nowrap">{{ $st && $d->doc_type !== 'credit_note' && ! $d->isVoid() ? number_format($st['balance'], 2) : '' }}</td>

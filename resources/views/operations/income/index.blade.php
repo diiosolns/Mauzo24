@@ -12,7 +12,7 @@
                 <button class="btn btn-light">{{ __('Show') }}</button></form>
             <div class="ms-auto text-end"><div class="small text-soft text-uppercase">{{ __('Total') }}</div><div class="h4 mb-0">{{ Money::biz($total) }}</div></div>
         </div></div>
-        @if ($byCategory->isNotEmpty())<div class="d-flex flex-wrap gap-2 mb-3">@foreach ($byCategory as $cat => $sum)<span class="badge text-bg-light">{{ $catNames[$cat] ?? 'Uncategorised' }} · {{ Money::biz($sum) }}</span>@endforeach</div>@endif
+        @if ($byCategory->isNotEmpty())<div class="d-flex flex-wrap gap-2 mb-3">@foreach ($byCategory as $cat => $sum)<span class="badge text-bg-light">{{ $catNames[$cat] ?? __('Uncategorised') }} · {{ Money::biz($sum) }}</span>@endforeach</div>@endif
         <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
             <thead><tr><th>{{ __('No.') }}</th><th>{{ __('Date') }}</th><th>{{ __('Description') }}</th><th>{{ __('Category') }}</th><th>{{ __('Account') }}</th><th class="text-end">{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th></tr></thead>
             <tbody>@forelse ($entries as $e)

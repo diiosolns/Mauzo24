@@ -7,8 +7,8 @@
         <a href="{{ $r('index') }}" class="btn btn-light">{{ __('All roles') }}</a>
         @if ($canEdit)
             <a href="{{ $r('edit', $role) }}" class="btn btn-outline-primary"><em class="icon ni ni-edit"></em><span>{{ __('Edit') }}</span></a>
-            <form method="POST" action="{{ $r('toggle', $role) }}" data-confirm="{{ $role->is_active ? 'Disable' : 'Enable' }} the role {{ $role->name }}? {{ $role->is_active ? 'Everyone holding it loses these permissions immediately.' : '' }}" data-confirm-tone="{{ $role->is_active ? 'danger' : 'success' }}" data-confirm-button="{{ $role->is_active ? 'Disable' : 'Enable' }}">
-                @csrf <button type="submit" class="btn {{ $role->is_active ? 'btn-outline-warning' : 'btn-outline-success' }}">{{ $role->is_active ? 'Disable' : 'Enable' }}</button>
+            <form method="POST" action="{{ $r('toggle', $role) }}" data-confirm="{{ $role->is_active ? __('Disable') : __('Enable') }} the role {{ $role->name }}? {{ $role->is_active ? __('Everyone holding it loses these permissions immediately.') : '' }}" data-confirm-tone="{{ $role->is_active ? 'danger' : 'success' }}" data-confirm-button="{{ $role->is_active ? __('Disable') : __('Enable') }}">
+                @csrf <button type="submit" class="btn {{ $role->is_active ? 'btn-outline-warning' : 'btn-outline-success' }}">{{ $role->is_active ? __('Disable') : __('Enable') }}</button>
             </form>
         @endif
         <form method="POST" action="{{ $r('copy', $role) }}" class="d-flex gap-2" data-confirm="Create an editable copy of {{ $role->name }}?" data-confirm-tone="primary" data-confirm-button="{{ __('Copy') }}">
@@ -34,11 +34,11 @@
             @foreach ($modules as $module => $perms)
                 @php $on = $perms->filter(fn ($p) => in_array($p->key, $held, true)); @endphp
                 <div class="border rounded p-2 mb-2">
-                    <div class="d-flex justify-content-between"><span class="fw-bold small">{{ $module }}</span><span class="small text-soft">{{ $on->count() }}/{{ $perms->count() }}</span></div>
+                    <div class="d-flex justify-content-between"><span class="fw-bold small">{{ __($module) }}</span><span class="small text-soft">{{ $on->count() }}/{{ $perms->count() }}</span></div>
                     <div class="row small mt-1">
                         @foreach ($perms as $p)
                             <div class="col-md-6"><em class="icon ni {{ in_array($p->key, $held, true) ? 'ni-check-circle-fill text-success' : 'ni-cross-circle text-soft' }}"></em>
-                                <span class="{{ in_array($p->key, $held, true) ? '' : 'text-soft' }}">{{ $p->label }}</span> <code class="small">{{ $p->key }}</code></div>
+                                <span class="{{ in_array($p->key, $held, true) ? '' : 'text-soft' }}">{{ __($p->label) }}</span> <code class="small">{{ $p->key }}</code></div>
                         @endforeach
                     </div>
                 </div>

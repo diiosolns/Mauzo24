@@ -17,7 +17,7 @@
                 <thead><tr><th>{{ __('Document') }}</th><th>{{ __('Date') }}</th><th>{{ __('Supplier ref.') }}</th><th class="text-end">{{ __('Total') }}</th><th class="text-end">{{ __('Paid') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>
                 @forelse ($docs as $d)
-                    <tr><td><a href="{{ route('ops.bills.show', $d->transid) }}">#{{ $d->transid }}</a> <span class="small text-soft">{{ $d->category === 'Return' ? 'Debit note' : 'Invoice' }}</span></td>
+                    <tr><td><a href="{{ route('ops.bills.show', $d->transid) }}">#{{ $d->transid }}</a> <span class="small text-soft">{{ $d->category === 'Return' ? __('Debit note') : __('Invoice') }}</span></td>
                         <td>{{ \Carbon\Carbon::parse($d->transdate)->format('d M Y') }}</td><td>{{ $d->external_ref ?? '—' }}</td>
                         <td class="text-end">{{ $m($d->amounttotal) }}</td><td class="text-end">{{ $m($d->amountpaid) }}</td><td>@include('operations.partials.status', ['status' => $d->status, 'category' => $d->category])</td></tr>
                 @empty

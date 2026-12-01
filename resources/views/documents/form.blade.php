@@ -11,7 +11,7 @@
 @endphp
 @section('title', ($editing ? 'Edit ' : 'New ').strtolower($label).($editing ? ' '.$doc->displayNumber() : ''))
 @section('subtitle')
-    @if ($sale) {{ __('For sale #') }}{{ $sale->transid }}{{ $saleDoc ? ' ('.$saleDoc->number.')' : '' }} · {{ $sale->customerid ? ($customers->firstWhere('id', $sale->customerid)->name ?? '') : 'Walk-in customer' }}
+    @if ($sale) {{ __('For sale #') }}{{ $sale->transid }}{{ $saleDoc ? ' ('.$saleDoc->number.')' : '' }} · {{ $sale->customerid ? ($customers->firstWhere('id', $sale->customerid)->name ?? '') : __('Walk-in customer') }}
     @else {{ __('Saved as a draft first: you can preview, edit and then issue it.') }} @endif
 @endsection
 @section('actions')<a href="{{ $editing ? route('documents.show', $doc->id) : route('documents.index') }}" class="btn btn-light">{{ __('Cancel') }}</a>@endsection
@@ -40,7 +40,7 @@
                     @elseif ($type === 'quotation')
                         <div class="col-6 col-md-3"><label class="form-label" for="valid_until">{{ __('Valid until') }}</label><input id="valid_until" type="date" name="valid_until" class="form-control" value="{{ old('valid_until', optional($doc->valid_until)->toDateString()) }}"><div class="form-note">{{ __('Blank =') }} {{ $settings['documents.quote_validity_days'] }} {{ __('days') }}</div></div>
                     @endif
-                    <div class="col-md-6"><label class="form-label" for="reference">{{ $type === 'credit_note' ? 'Customer reference' : 'Reference / customer PO' }} <span class="text-soft small">{{ __('(optional)') }}</span></label><input id="reference" name="reference" maxlength="100" class="form-control" value="{{ old('reference', $doc->reference) }}"></div>
+                    <div class="col-md-6"><label class="form-label" for="reference">{{ $type === 'credit_note' ? __('Customer reference') : __('Reference / customer PO') }} <span class="text-soft small">{{ __('(optional)') }}</span></label><input id="reference" name="reference" maxlength="100" class="form-control" value="{{ old('reference', $doc->reference) }}"></div>
                 </div>
             </div></div>
 
@@ -118,7 +118,7 @@
 
             <div class="card card-bordered mt-3"><div class="card-body">
                 <div class="row g-3">
-                    <div class="col-md-6"><label class="form-label" for="notes">{{ $type === 'credit_note' ? 'Reason for the credit' : 'Notes' }}@if ($type !== 'credit_note') <span class="text-soft small">{{ __('(optional)') }}</span>@endif</label>
+                    <div class="col-md-6"><label class="form-label" for="notes">{{ $type === 'credit_note' ? __('Reason for the credit') : __('Notes') }}@if ($type !== 'credit_note') <span class="text-soft small">{{ __('(optional)') }}</span>@endif</label>
                         <textarea id="notes" name="notes" rows="3" maxlength="2000" class="form-control @error('notes') is-invalid @enderror" @required($type === 'credit_note')>{{ old('notes', $doc->notes) }}</textarea>@error('notes')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                     @if ($type !== 'delivery_note')
                     <div class="col-md-6"><label class="form-label" for="terms">{{ __('Terms & conditions') }}</label><textarea id="terms" name="terms" rows="3" maxlength="3000" class="form-control">{{ old('terms', $doc->terms) }}</textarea></div>

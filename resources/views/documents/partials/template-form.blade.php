@@ -10,5 +10,5 @@
         @endforeach
     </div>
     <div class="col-md-9"><label class="form-label small" for="th_{{ $sfx }}">{{ __('Extra note printed on documents') }} <span class="text-soft">{{ __('(optional)') }}</span></label><input id="th_{{ $sfx }}" name="header_note" maxlength="500" class="form-control form-control-sm" value="{{ $tp->header_note ?? '' }}"></div>
-    <div class="col-md-3"><button class="btn btn-sm btn-primary w-100">{{ $tp ? 'Save template' : 'Add template' }}</button></div>
+    <div class="col-md-3"><button class="btn btn-sm btn-primary w-100">{{ $tp ? __('Save template') : __('Add template') }}</button></div>
 </form>

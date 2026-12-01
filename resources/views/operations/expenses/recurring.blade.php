@@ -10,9 +10,9 @@
             <thead><tr><th>{{ __('Expense') }}</th><th>{{ __('Category') }}</th><th>{{ __('Every') }}</th><th class="text-end">{{ __('Amount') }}</th><th>{{ __('Next') }}</th><th>{{ __('Account') }}</th><th></th></tr></thead>
             <tbody>@forelse ($templates as $t)
                 <tr class="{{ $t->is_active ? '' : 'text-soft' }}"><td>{{ $t->expensename }}</td><td>{{ $t->categoryRow?->keyword }}</td><td>{{ $frequencies[$t->frequency] ?? $t->frequency }}</td>
-                    <td class="text-end">{{ Money::biz($t->amount) }}</td><td>{{ $t->is_active ? $t->next_run_date->format('d M Y') : 'Paused' }}{{ $t->end_date ? ' (until '.$t->end_date->format('d M Y').')' : '' }}</td>
+                    <td class="text-end">{{ Money::biz($t->amount) }}</td><td>{{ $t->is_active ? $t->next_run_date->format('d M Y') : __('Paused') }}{{ $t->end_date ? ' (until '.$t->end_date->format('d M Y').')' : '' }}</td>
                     <td class="small">{{ $t->account?->accname ?? '—' }}</td>
-                    <td>@can('expenses.create')<form method="POST" action="{{ route('ops.recurring.toggle', $t->id) }}">@csrf<button class="btn btn-sm btn-light">{{ $t->is_active ? 'Pause' : 'Resume' }}</button></form>@endcan</td></tr>
+                    <td>@can('expenses.create')<form method="POST" action="{{ route('ops.recurring.toggle', $t->id) }}">@csrf<button class="btn btn-sm btn-light">{{ $t->is_active ? __('Pause') : __('Resume') }}</button></form>@endcan</td></tr>
             @empty <tr><td colspan="7">@include('platform.partials.empty', ['icon' => 'ni-repeat', 'title' => 'No recurring expenses'])</td></tr> @endforelse</tbody>
         </table></div></div></div>
         <div class="card"><div class="card-body"><h6 class="card-title">{{ __('Recently posted') }}</h6>

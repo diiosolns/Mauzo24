@@ -22,7 +22,7 @@
         @include('platform.partials.empty', ['icon' => 'ni-shield', 'title' => 'No roles match', 'text' => 'Create a role or clear the filters.'])
     @else
     <div class="table-responsive"><table class="table table-hover mb-0">
-        <thead class="table-light"><tr><th>{{ __('Role') }}</th><th>{{ __('Type') }}</th><th>{{ __('Permissions') }}</th><th>{{ $scope === 'platform' ? 'Staff' : 'Employees' }}</th><th>{{ __('Status') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
+        <thead class="table-light"><tr><th>{{ __('Role') }}</th><th>{{ __('Type') }}</th><th>{{ __('Permissions') }}</th><th>{{ $scope === 'platform' ? __('Staff') : __('Employees') }}</th><th>{{ __('Status') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
         <tbody>
         @foreach ($roles as $role)
             <tr>

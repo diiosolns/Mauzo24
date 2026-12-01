@@ -13,7 +13,7 @@
                 @forelse ($schedules as $s)
                     @php $r = app(\App\Reports\ReportRegistry::class)->find($s->report_key); @endphp
                     <tr class="{{ $s->is_active ? '' : 'text-soft' }}">
-                        <td>{{ $r?->title ?? $s->report_key }}<div class="small text-soft">{{ config('reports.schedules.periods.'.($s->filters['period'] ?? ''), $s->filters['period'] ?? '') }} · {{ strtoupper($s->format) }} {{ __('· by') }} {{ $s->user->name ?? '—' }}</div></td>
+                        <td>{{ $r ? __($r->title) : $s->report_key }}<div class="small text-soft">{{ config('reports.schedules.periods.'.($s->filters['period'] ?? ''), $s->filters['period'] ?? '') }} · {{ strtoupper($s->format) }} {{ __('· by') }} {{ $s->user->name ?? '—' }}</div></td>
                         <td class="small">{{ $s->describeTiming() }}@if ($s->is_active && $s->next_run_at)<div class="text-soft">{{ __('Next') }} {{ $s->next_run_at->format('d M H:i') }}</div>@else<div><span class="badge text-bg-secondary-soft">{{ __('Paused') }}</span></div>@endif</td>
                         <td class="small text-break">{{ $s->recipients }}</td>
                         <td class="small">{{ $s->last_run_at?->format('d M H:i') ?? '—' }}@if ($s->last_status)<div><span class="badge text-bg-{{ in_array($s->last_status, ['sent', 'queued'], true) ? 'success' : 'danger' }}-soft">{{ $s->last_status }}</span></div>@endif
@@ -21,7 +21,7 @@
                         <td class="text-end text-nowrap">
                             @if ($s->user_id === auth()->id() || $canManage)
                                 <form method="POST" action="{{ route('reports.schedules.run', $s->id) }}" class="d-inline">@csrf<button class="btn btn-sm btn-light" title="{{ __('Send now') }}">{{ __('Send now') }}</button></form>
-                                <form method="POST" action="{{ route('reports.schedules.toggle', $s->id) }}" class="d-inline">@csrf<button class="btn btn-sm btn-light">{{ $s->is_active ? 'Pause' : 'Resume' }}</button></form>
+                                <form method="POST" action="{{ route('reports.schedules.toggle', $s->id) }}" class="d-inline">@csrf<button class="btn btn-sm btn-light">{{ $s->is_active ? __('Pause') : __('Resume') }}</button></form>
                                 <form method="POST" action="{{ route('reports.schedules.destroy', $s->id) }}" class="d-inline" data-confirm="{{ __('Delete this scheduled report?') }}">@csrf @method('DELETE')<button class="btn btn-sm btn-light text-danger">{{ __('Delete') }}</button></form>
                             @endif
                         </td>
@@ -42,7 +42,7 @@
                 <select id="s_report" name="report_key" class="form-select mb-2 @error('report_key') is-invalid @enderror" required>
                     <option value="">{{ __('Choose…') }}</option>
                     @foreach (collect($reports)->groupBy(fn ($r) => $r->group) as $g => $list)
-                        <optgroup label="{{ config('reports.groups.'.$g.'.label') }}">@foreach ($list as $r)<option value="{{ $r->key }}" @selected(old('report_key', $prefill['report']) === $r->key)>{{ $r->title }}</option>@endforeach</optgroup>
+                        <optgroup label="{{ config('reports.groups.'.$g.'.label') }}">@foreach ($list as $r)<option value="{{ $r->key }}" @selected(old('report_key', $prefill['report']) === $r->key)>{{ __($r->title) }}</option>@endforeach</optgroup>
                     @endforeach
                 </select>
                 @foreach ($prefill['filters'] as $k => $v)@if ($v !== null && $v !== '')<input type="hidden" name="filters[{{ $k }}]" value="{{ $v }}">@endif @endforeach

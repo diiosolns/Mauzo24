@@ -16,8 +16,8 @@
     };
     $exportParams = $ctx->query() + (request('business') ? ['business' => request('business')] : []);
 @endphp
-@section('title', $report->title)
-@section('subtitle'){{ $report->description }}@endsection
+@section('title', __($report->title))
+@section('subtitle'){{ __($report->description) }}@endsection
 @section('actions')
 <div class="d-flex flex-wrap gap-2">
     <a href="{{ route($routes['index']) }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>{{ __('All reports') }}</span></a>
@@ -27,7 +27,7 @@
                 <form method="POST" action="{{ route($routes['export'], $report->key) }}" class="d-inline">@csrf
                     @foreach ($exportParams as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
                     <input type="hidden" name="format" value="{{ $fmt }}">
-                    <button class="btn {{ $fmt === 'xlsx' ? 'btn-primary' : 'btn-light' }} {{ $loop->first ? '' : 'ms-1' }}" data-export="{{ $fmt }}"><em class="icon ni {{ $fmt === 'pdf' ? 'ni-file-pdf' : ($fmt === 'xlsx' ? 'ni-file-xls' : 'ni-file-text') }}"></em><span>{{ $fmt === 'xlsx' ? 'Excel' : strtoupper($fmt) }}</span></button>
+                    <button class="btn {{ $fmt === 'xlsx' ? 'btn-primary' : 'btn-light' }} {{ $loop->first ? '' : 'ms-1' }}" data-export="{{ $fmt }}"><em class="icon ni {{ $fmt === 'pdf' ? 'ni-file-pdf' : ($fmt === 'xlsx' ? 'ni-file-xls' : 'ni-file-text') }}"></em><span>{{ $fmt === 'xlsx' ? __('Excel') : strtoupper($fmt) }}</span></button>
                 </form>
             @endforeach
         </div>
@@ -47,20 +47,20 @@
         @endif
         @if (in_array('period', $report->filters, true))
             <div class="col-6 col-md-2"><label class="form-label small" for="f_period">{{ __('Period') }}</label>
-                <select id="f_period" name="period" class="form-select form-select-sm">@foreach (\App\Reports\ReportContext::PERIODS as $k => $l)<option value="{{ $k }}" @selected($ctx->period === $k)>{{ $l }}</option>@endforeach</select></div>
+                <select id="f_period" name="period" class="form-select form-select-sm">@foreach (\App\Reports\ReportContext::PERIODS as $k => $l)<option value="{{ $k }}" @selected($ctx->period === $k)>{{ __($l) }}</option>@endforeach</select></div>
             <div class="col-6 col-md-2 {{ $ctx->period === 'custom' ? '' : 'd-none' }}" data-custom><label class="form-label small" for="f_from">{{ __('From') }}</label><input id="f_from" type="date" name="from" value="{{ $ctx->from->toDateString() }}" class="form-control form-control-sm"></div>
             <div class="col-6 col-md-2 {{ $ctx->period === 'custom' ? '' : 'd-none' }}" data-custom><label class="form-label small" for="f_to">{{ __('To') }}</label><input id="f_to" type="date" name="to" value="{{ $ctx->to->toDateString() }}" class="form-control form-control-sm"></div>
         @endif
         @if (in_array('granularity', $report->filters, true))
             <div class="col-6 col-md-2"><label class="form-label small" for="f_gran">{{ __('Group by') }}</label>
-                <select id="f_gran" name="granularity" class="form-select form-select-sm">@foreach (\App\Reports\ReportContext::GRANULARITIES as $k => $l)<option value="{{ $k }}" @selected($ctx->granularity === $k)>{{ $l }}</option>@endforeach</select></div>
+                <select id="f_gran" name="granularity" class="form-select form-select-sm">@foreach (\App\Reports\ReportContext::GRANULARITIES as $k => $l)<option value="{{ $k }}" @selected($ctx->granularity === $k)>{{ __($l) }}</option>@endforeach</select></div>
         @endif
         @foreach ($report->filters as $f)
             @continue(in_array($f, ['period', 'granularity', 'search'], true))
-            <div class="col-6 col-md-2"><label class="form-label small" for="f_{{ $f }}">{{ $filterLabels[$f] ?? ucfirst($f) }}</label>
+            <div class="col-6 col-md-2"><label class="form-label small" for="f_{{ $f }}">{{ __($filterLabels[$f] ?? ucfirst($f)) }}</label>
                 @if (isset($options[$f]))
-                    <select id="f_{{ $f }}" name="{{ $f }}" class="form-select form-select-sm"><option value="">{{ $report->requires === $f ? 'Choose…' : 'All' }}</option>
-                        @foreach ($options[$f] as $v => $l)<option value="{{ $v }}" @selected((string) $ctx->filter($f) === (string) $v)>{{ $l }}</option>@endforeach</select>
+                    <select id="f_{{ $f }}" name="{{ $f }}" class="form-select form-select-sm"><option value="">{{ $report->requires === $f ? __('Choose…') : __('All') }}</option>
+                        @foreach ($options[$f] as $v => $l)<option value="{{ $v }}" @selected((string) $ctx->filter($f) === (string) $v)>{{ __($l) }}</option>@endforeach</select>
                 @else
                     <input id="f_{{ $f }}" name="{{ $f }}" value="{{ $ctx->filter($f) }}" class="form-control form-control-sm">
                 @endif
@@ -74,8 +74,8 @@
     </div>
 </div></form>
 
-<p class="small text-soft mb-2">@foreach ($description as $k => $v)<span class="me-3"><strong>{{ $k }}:</strong> {{ $v }}</span>@endforeach</p>
-@if ($report->note)<div class="alert alert-light border small py-2"><em class="icon ni ni-info"></em> {{ $report->note }}</div>@endif
+<p class="small text-soft mb-2">@foreach ($description as $k => $v)<span class="me-3"><strong>{{ __($k) }}:</strong> {{ __($v) }}</span>@endforeach</p>
+@if ($report->note)<div class="alert alert-light border small py-2"><em class="icon ni ni-info"></em> {{ __($report->note) }}</div>@endif
 
 @if ($missing)
     <div class="alert alert-info">{{ __('Choose a') }} {{ strtolower($filterLabels[$report->requires] ?? $report->requires) }} {{ __('above to run this report.') }}</div>
@@ -84,16 +84,16 @@
     <div class="row g-3 mb-3">
         @foreach ($kpis as $k)
             <div class="col-6 col-lg-3"><div class="card card-bordered h-100"><div class="card-body py-3">
-                <div class="small text-soft">{{ $k['label'] }}</div>
+                <div class="small text-soft">{{ __($k['label']) }}</div>
                 <div class="fs-5 fw-bold text-break" data-kpi>{!! $kfmt($k) !!}</div>
-                @if (! empty($k['hint']))<div class="small text-soft">{{ $k['hint'] }}</div>@endif
+                @if (! empty($k['hint']))<div class="small text-soft">{{ __($k['hint']) }}</div>@endif
             </div></div></div>
         @endforeach
     </div>
     @endif
 
     @if ($chart && collect($chart['datasets'])->flatMap(fn ($d) => $d['data'])->filter(fn ($v) => (float) $v != 0)->isNotEmpty())
-    <div class="card card-bordered mb-3"><div class="card-body"><div style="position: relative; height: 280px;"><canvas id="reportChart" aria-label="{{ $report->title }} chart" role="img"></canvas></div></div></div>
+    <div class="card card-bordered mb-3"><div class="card-body"><div style="position: relative; height: 280px;"><canvas id="reportChart" aria-label="{{ __($report->title) }}" role="img"></canvas></div></div></div>
     @endif
 
     <div class="card card-bordered">
@@ -102,7 +102,7 @@
                 <thead class="table-light"><tr>
                     @foreach ($columns as $col)
                         <th class="{{ $col->isNumeric() ? 'text-end' : '' }} text-nowrap" @if ($ctx->sort === $col->key) aria-sort="{{ $ctx->dir === 'asc' ? 'ascending' : 'descending' }}" @endif>
-                            @if ($col->sortable)<a href="{{ $sortLink($col) }}" class="text-reset">{{ $col->label }}@if ($ctx->sort === $col->key) <em class="icon ni ni-arrow-{{ $ctx->dir === 'asc' ? 'up' : 'down' }}"></em>@endif</a>@else{{ $col->label }}@endif
+                            @if ($col->sortable)<a href="{{ $sortLink($col) }}" class="text-reset">{{ __($col->label) }}@if ($ctx->sort === $col->key) <em class="icon ni ni-arrow-{{ $ctx->dir === 'asc' ? 'up' : 'down' }}"></em>@endif</a>@else{{ __($col->label) }}@endif
                         </th>
                     @endforeach
                 </tr></thead>
@@ -118,7 +118,7 @@
                 </tbody>
                 @if ($totals && $page->total() > 0)
                 <tfoot><tr class="fw-bold table-light">
-                    @foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'text-end text-nowrap' : '' }}">{{ $i === 0 ? 'Total' : (array_key_exists($col->key, $totals) ? $col->format($totals[$col->key]) : '') }}</td>@endforeach
+                    @foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'text-end text-nowrap' : '' }}">{{ $i === 0 ? __('Total') : (array_key_exists($col->key, $totals) ? $col->format($totals[$col->key]) : '') }}</td>@endforeach
                 </tr></tfoot>
                 @endif
             </table>
@@ -142,7 +142,7 @@
     var p = document.getElementById('f_period');
     p && p.addEventListener('change', function () { document.querySelectorAll('[data-custom]').forEach(function (el) { el.classList.toggle('d-none', p.value !== 'custom'); }); });
     document.querySelectorAll('[data-export]').forEach(function (b) { b.closest('form').addEventListener('submit', function () { b.disabled = true; b.querySelector('span').textContent = 'Preparing…'; }); });
-    var spec = @json($chart), el = document.getElementById('reportChart');
+    var spec = @json($chart ? array_merge($chart, ['datasets' => array_map(fn ($d) => ['label' => __($d['label'])] + $d, $chart['datasets'])]) : null), el = document.getElementById('reportChart');
     if (!spec || !el) return;
     function draw() {
         var dark = document.documentElement.getAttribute('data-m24-theme') === 'dark';

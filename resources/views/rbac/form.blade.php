@@ -13,7 +13,7 @@
                 <div class="mb-3"><label class="form-label" for="name">{{ __('Role name *') }}</label><input id="name" name="name" class="form-control" required maxlength="100" value="{{ old('name', $role->name) }}"></div>
                 <div class="mb-3"><label class="form-label" for="description">{{ __('Description') }}</label><textarea id="description" name="description" rows="3" class="form-control" maxlength="500">{{ old('description', $role->description) }}</textarea></div>
                 <div class="small text-soft mb-3"><span id="selCount">0</span> {{ __('permission(s) selected') }}</div>
-                <button class="btn btn-primary w-100" type="submit">{{ $creating ? 'Create role' : 'Save changes' }}</button>
+                <button class="btn btn-primary w-100" type="submit">{{ $creating ? __('Create role') : __('Save changes') }}</button>
             </div></div>
         </div>
         <div class="col-lg-8">
@@ -27,7 +27,7 @@
                 @foreach ($modules as $module => $perms)
                     <fieldset class="border rounded p-2 mb-2 perm-module" data-module="{{ \Illuminate\Support\Str::slug($module) }}">
                         <legend class="float-none w-auto px-2 mb-0 small fw-bold d-flex align-items-center gap-2">
-                            <input type="checkbox" class="form-check-input module-toggle" aria-label="Select all {{ $module }}"> {{ $module }}
+                            <input type="checkbox" class="form-check-input module-toggle" aria-label="Select all {{ __($module) }}"> {{ __($module) }}
                         </legend>
                         <div class="row">
                             @foreach ($perms as $p)
@@ -36,7 +36,7 @@
                                     <div class="form-check">
                                         <input class="form-check-input perm-box" type="checkbox" name="permissions[]" value="{{ $p->key }}" id="p_{{ $p->id }}" @checked($checked) @disabled(! $allowed)>
                                         <label class="form-check-label small {{ $allowed ? '' : 'text-soft' }}" for="p_{{ $p->id }}">
-                                            {{ $p->label }} <code class="small">{{ $p->key }}</code>
+                                            {{ __($p->label) }} <code class="small">{{ $p->key }}</code>
                                             @unless ($allowed)<span class="badge text-bg-light" title="{{ __('You do not hold this permission') }}">{{ __('locked') }}</span>@endunless
                                         </label>
                                     </div>

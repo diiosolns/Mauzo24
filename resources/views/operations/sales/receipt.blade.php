@@ -15,7 +15,7 @@
     <div class="c s">{{ trim(($business?->street ? $business->street.', ' : '').($business?->city ?? '')) }}{{ $business?->phone ? ' · '.$business->phone : '' }}</div>
     <div class="line"></div>
     <div>{{ $sale->category === 'Return' ? 'CREDIT NOTE' : (($sale->status === 'Pending') ? 'SALE (AWAITING APPROVAL)' : 'SALES RECEIPT') }} #{{ $sale->transid }}</div>
-    <div class="s">{{ \Carbon\Carbon::parse($sale->transdate)->format('d M Y H:i') }} · {{ $customer?->name ?? 'Walk-in customer' }}</div>
+    <div class="s">{{ \Carbon\Carbon::parse($sale->transdate)->format('d M Y H:i') }} · {{ $customer?->name ?? __('Walk-in customer') }}</div>
     <table>
         @foreach ($lines as $l)
             <tr><td>{{ $l->name }}<div class="s">{{ Money::qty($l->qnty) }} × {{ number_format((float) ($l->unit_price ?? $l->unit_cost)) }}{{ $l->discount_amount ? ' − '.number_format((float) $l->discount_amount) : '' }}</div></td>
@@ -29,7 +29,7 @@
         <tr class="tot"><td>{{ __('Total') }}</td><td class="n">{{ $m($sale->amounttotal) }}</td></tr>
         @foreach ($payments as $p)<tr><td>{{ config('operations.payment_methods')[$p->method] ?? ucfirst(str_replace('_', ' ', $p->method)) }}{{ $p->reference ? ' ('.$p->reference.')' : '' }}</td><td class="n">{{ $m($p->amount) }}</td></tr>@endforeach
         @php $bal = (float) $sale->amounttotal - (float) $sale->amountpaid; @endphp
-        @if (abs($bal) > 0.009)<tr><td>{{ $bal > 0 ? 'Balance due' : 'Credit' }}</td><td class="n">{{ $m(abs($bal)) }}</td></tr>@endif
+        @if (abs($bal) > 0.009)<tr><td>{{ $bal > 0 ? __('Balance due') : __('Credit') }}</td><td class="n">{{ $m(abs($bal)) }}</td></tr>@endif
     </table>
     <div class="line"></div>
     <div class="c s">{{ $settings['sales.receipt_footer'] }}</div>

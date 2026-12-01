@@ -22,7 +22,7 @@
                 <td class="text-end {{ $r->quantity < 0 ? 'text-danger' : 'text-success' }}">{{ $r->quantity > 0 ? '+' : '' }}{{ Money::qty($r->quantity) }}</td>
                 <td class="text-end">{{ Money::biz($r->unit_cost, 2) }}</td><td class="text-end">{{ Money::biz($r->total_cost) }}</td><td class="text-end">{{ Money::qty($r->qty_after) }}</td>
                 <td class="small">{{ $r->reference_id ? str_replace('_', ' ', $r->reference_type).' '.$r->reference_id : '—' }}<div class="text-soft">{{ \Illuminate\Support\Str::limit($r->note, 60) }}</div></td>
-                <td class="small">{{ $r->location?->name ?? '—' }}</td><td class="small">{{ $r->user?->name ?? 'System' }}</td></tr>
+                <td class="small">{{ $r->location?->name ?? '—' }}</td><td class="small">{{ $r->user?->name ?? __('System') }}</td></tr>
         @empty
             <tr><td colspan="10">@include('platform.partials.empty', ['icon' => 'ni-list', 'title' => 'No movements match'])</td></tr>
         @endforelse

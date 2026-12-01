@@ -2,7 +2,7 @@
 @php use App\Support\Money; $m = fn ($v) => Money::biz($v); $balance = (float) $sale->amounttotal - (float) $sale->amountpaid; @endphp
 @section('title', ($isReturn ? 'Return' : 'Sale').' #'.$sale->transid)
 @section('subtitle')
-    {{ \Carbon\Carbon::parse($sale->transdate)->format('d M Y H:i') }} · {{ $customer?->name ?? 'Walk-in customer' }} · @include('operations.partials.status', ['status' => $sale->status, 'category' => $sale->category])
+    {{ \Carbon\Carbon::parse($sale->transdate)->format('d M Y H:i') }} · {{ $customer?->name ?? __('Walk-in customer') }} · @include('operations.partials.status', ['status' => $sale->status, 'category' => $sale->category])
 @endsection
 @section('actions')
 <div class="d-flex flex-wrap gap-2">
@@ -68,8 +68,8 @@
                     @if ((float) $sale->discount)<tr><td colspan="5" class="text-end text-soft">{{ __('Discount given') }}</td><td class="text-end">{{ $m($sale->discount) }}</td></tr>@endif
                     @if ((float) $sale->tax)<tr><td colspan="5" class="text-end text-soft">{{ __('Tax') }}</td><td class="text-end">{{ $m($sale->tax) }}</td></tr>@endif
                     <tr><th colspan="5" class="text-end">{{ __('Total') }}</th><th class="text-end">{{ $m($sale->amounttotal) }}</th></tr>
-                    <tr><td colspan="5" class="text-end text-soft">{{ $isReturn ? 'Refunded / applied' : 'Paid' }}</td><td class="text-end">{{ $m(abs((float) $sale->amountpaid)) }}</td></tr>
-                    <tr><th colspan="5" class="text-end">{{ $isReturn ? 'Customer credit remaining' : 'Balance due' }}</th><th class="text-end {{ abs($balance) > 0.009 ? 'text-danger' : '' }}">{{ $m(abs($balance)) }}</th></tr>
+                    <tr><td colspan="5" class="text-end text-soft">{{ $isReturn ? __('Refunded / applied') : __('Paid') }}</td><td class="text-end">{{ $m(abs((float) $sale->amountpaid)) }}</td></tr>
+                    <tr><th colspan="5" class="text-end">{{ $isReturn ? __('Customer credit remaining') : __('Balance due') }}</th><th class="text-end {{ abs($balance) > 0.009 ? 'text-danger' : '' }}">{{ $m(abs($balance)) }}</th></tr>
                 </tfoot>
             </table></div>
             @if ($sale->remarks)<p class="small text-soft mt-2 mb-0">{{ $sale->remarks }}</p>@endif
@@ -96,7 +96,7 @@
                     </span>
                 </div>
             @empty
-                <p class="small text-soft mb-0">{{ (float) $sale->amountpaid ? 'Paid at the time of sale (recorded before payment tracking).' : 'No payments recorded.' }}</p>
+                <p class="small text-soft mb-0">{{ (float) $sale->amountpaid ? __('Paid at the time of sale (recorded before payment tracking).') : __('No payments recorded.') }}</p>
             @endforelse
         </div></div>
 
@@ -105,7 +105,7 @@
             <h6 class="card-title">{{ __('Related documents') }}</h6>
             @foreach ($related as $r)
                 <a href="{{ route('ops.sales.show', $r->transid) }}" class="d-flex justify-content-between border-bottom py-2 small text-reset">
-                    <span>#{{ $r->transid }} · {{ $r->category === 'Return' ? 'Return' : ($r->source === 'exchange' ? 'Exchange sale' : 'Sale') }} · {{ \Carbon\Carbon::parse($r->transdate)->format('d M Y') }}</span>
+                    <span>#{{ $r->transid }} · {{ $r->category === 'Return' ? __('Return') : ($r->source === 'exchange' ? __('Exchange sale') : __('Sale')) }} · {{ \Carbon\Carbon::parse($r->transdate)->format('d M Y') }}</span>
                     <span>{{ $m($r->amounttotal) }} @include('operations.partials.status', ['status' => $r->status])</span>
                 </a>
             @endforeach

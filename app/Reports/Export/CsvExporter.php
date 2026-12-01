@@ -18,7 +18,7 @@ class CsvExporter
     {
         $columns = $r->columns($c);
         fwrite($out, "\xEF\xBB\xBF");
-        fputcsv($out, array_map(fn (Column $col) => $col->label, $columns));
+        fputcsv($out, array_map(fn (Column $col) => __($col->label), $columns));
         $n = 0;
         foreach ($this->runner->each($r, $c) as $row) {
             fputcsv($out, array_map(fn (Column $col) => self::cell($col, $row[$col->key] ?? null), $columns));
@@ -26,7 +26,7 @@ class CsvExporter
         }
         $totals = $this->runner->totals($r, $c);
         if ($totals) {
-            fputcsv($out, array_map(fn (Column $col, $i) => $i === 0 ? 'Total' : (array_key_exists($col->key, $totals) ? $totals[$col->key] : ''), $columns, array_keys($columns)));
+            fputcsv($out, array_map(fn (Column $col, $i) => $i === 0 ? __('Total') : (array_key_exists($col->key, $totals) ? $totals[$col->key] : ''), $columns, array_keys($columns)));
         }
 
         return $n;

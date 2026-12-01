@@ -8,7 +8,7 @@
     $group = null; $sums = [];
 @endphp
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>{{ $h->title }}</title>
+<html><head><meta charset="utf-8"><title>{{ __($h->title) }}</title>
 <style>
     @page { margin: 16mm 11mm 16mm 11mm; }
     body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 7.6pt; color: #1e2530; }
@@ -41,11 +41,11 @@
         @if ($h->logo)<img src="{{ $h->logo }}" alt="" style="max-height: 38px; max-width: 150px;"><br>@endif
         <div class="org">{{ $h->organisation }}</div>
         @if ($h->address)<div class="muted">{{ $h->address }}</div>@endif
-        <div class="title">{{ $h->title }}</div>
+        <div class="title">{{ __($h->title) }}</div>
     </td>
     <td style="width: 40%;">
         <table class="filters">
-            @foreach ($h->filters as $k => $v)<tr><td class="k">{{ $k }}</td><td>{{ $v }}</td></tr>@endforeach
+            @foreach ($h->filters as $k => $v)<tr><td class="k">{{ __($k) }}</td><td>{{ __($v) }}</td></tr>@endforeach
             <tr><td class="k">{{ __('Currency') }}</td><td>{{ $h->currency }}</td></tr>
         </table>
     </td>
@@ -53,22 +53,22 @@
 
 @if ($kpis)
 <table class="kpis" style="margin-top: 8px;"><tr>
-    @foreach (array_slice($kpis, 0, 4) as $k)<td><div class="muted">{{ $k['label'] }}</div><div class="v">{{ $kfmt($k) }}</div>@if (! empty($k['hint']))<div class="muted">{{ $k['hint'] }}</div>@endif</td>@endforeach
+    @foreach (array_slice($kpis, 0, 4) as $k)<td><div class="muted">{{ __($k['label']) }}</div><div class="v">{{ $kfmt($k) }}</div>@if (! empty($k['hint']))<div class="muted">{{ __($k['hint']) }}</div>@endif</td>@endforeach
 </tr></table>
 @endif
-@if ($h->note)<div class="note">{{ $h->note }}</div>@endif
+@if ($h->note)<div class="note">{{ __($h->note) }}</div>@endif
 @if ($truncated)<div class="warn">{{ __('This PDF shows the first') }} {{ number_format($max) }} {{ __('of') }} {{ number_format($total) }} {{ __('rows. Totals cover all rows. Export to Excel or CSV for the complete list.') }}</div>@endif
 
 <table class="grid">
-    <thead><tr>@foreach ($columns as $col)<th class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $col->label }}</th>@endforeach</tr></thead>
+    <thead><tr>@foreach ($columns as $col)<th class="{{ $col->isNumeric() ? 'num' : '' }}">{{ __($col->label) }}</th>@endforeach</tr></thead>
     <tbody>
     @forelse ($rows as $row)
         @if ($loop->index > 0 && $loop->index % 100 === 0)
             {{-- dompdf lays out each table in memory: smaller tables use far less (header repeated) --}}
-            </tbody></table><table class="grid"><thead><tr>@foreach ($columns as $col)<th class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $col->label }}</th>@endforeach</tr></thead><tbody>
+            </tbody></table><table class="grid"><thead><tr>@foreach ($columns as $col)<th class="{{ $col->isNumeric() ? 'num' : '' }}">{{ __($col->label) }}</th>@endforeach</tr></thead><tbody>
         @endif
         @if ($sub && $group !== null && ($row[$sub] ?? null) !== $group)
-            <tr class="sub">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? 'Subtotal: '.$group : ($col->total ? number_format($sums[$col->key] ?? 0, 2) : '') }}</td>@endforeach</tr>
+            <tr class="sub">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? __('Subtotal: ').$group : ($col->total ? number_format($sums[$col->key] ?? 0, 2) : '') }}</td>@endforeach</tr>
             @php $sums = []; @endphp
         @endif
         @php
@@ -83,10 +83,10 @@
         <tr><td colspan="{{ count($columns) }}" class="muted" style="text-align: center; padding: 14px;">{{ __('No data for these filters.') }}</td></tr>
     @endforelse
     @if ($sub && $group !== null)
-        <tr class="sub">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? 'Subtotal: '.$group : ($col->total ? number_format($sums[$col->key] ?? 0, 2) : '') }}</td>@endforeach</tr>
+        <tr class="sub">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? __('Subtotal: ').$group : ($col->total ? number_format($sums[$col->key] ?? 0, 2) : '') }}</td>@endforeach</tr>
     @endif
     @if ($totals)
-        <tr class="tot">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? 'Total ('.number_format($total).' rows)' : (array_key_exists($col->key, $totals) ? $col->format($totals[$col->key]) : '') }}</td>@endforeach</tr>
+        <tr class="tot">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? __('Total (').number_format($total).' rows)' : (array_key_exists($col->key, $totals) ? $col->format($totals[$col->key]) : '') }}</td>@endforeach</tr>
     @endif
     </tbody>
 </table>

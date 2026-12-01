@@ -57,6 +57,6 @@
             </div></div>
         </div>
     </div>
-    <div class="text-end mt-3"><button class="btn btn-primary" type="submit">{{ $creating ? 'Create plan' : 'Save plan' }}</button></div>
+    <div class="text-end mt-3"><button class="btn btn-primary" type="submit">{{ $creating ? __('Create plan') : __('Save plan') }}</button></div>
 </form>
 @endsection

@@ -70,7 +70,7 @@
         <div class="card mt-3"><div class="card-header"><h6 class="mb-0">{{ __('Legacy access rights (kept for reference)') }}</h6></div>
             <ul class="list-group list-group-flush small">
                 @foreach (array_keys(config('rbac.legacy_map')) as $module)
-                    <li class="list-group-item d-flex justify-content-between py-1"><span class="text-capitalize">{{ $module }}</span>
+                    <li class="list-group-item d-flex justify-content-between py-1"><span class="text-capitalize">{{ __($module) }}</span>
                         <span>{{ ['No access', 'View only', 'View & add', 'Full access'][max(0, min(3, (int) ($legacy->{$module} ?? 0)))] }}</span></li>
                 @endforeach
             </ul>
@@ -87,11 +87,11 @@
             </div>
             @foreach ($modules as $module => $perms)
                 <div class="border rounded p-2 mb-2">
-                    <div class="fw-bold small mb-1">{{ $module }}</div>
+                    <div class="fw-bold small mb-1">{{ __($module) }}</div>
                     @foreach ($perms as $p)
                         @php $has = $effective->has($p->key); @endphp
                         <div class="d-flex justify-content-between small eff-row py-1 border-bottom" data-s="{{ strtolower($p->key.' '.$p->label) }}">
-                            <span><em class="icon ni {{ $has ? 'ni-check-circle-fill text-success' : 'ni-cross-circle text-soft' }}"></em> {{ $p->label }} <code>{{ $p->key }}</code></span>
+                            <span><em class="icon ni {{ $has ? 'ni-check-circle-fill text-success' : 'ni-cross-circle text-soft' }}"></em> {{ __($p->label) }} <code>{{ $p->key }}</code></span>
                             <span class="text-soft">
                                 @if ($has)
                                     @if ($effective->source === 'owner') {{ __('owner') }}

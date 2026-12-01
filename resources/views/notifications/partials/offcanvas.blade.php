@@ -17,7 +17,7 @@
                             <div class="nk-schedule-symbol {{ $n->read_at ? '' : 'active' }}"></div>
                             <div class="nk-schedule-content">
                                 <span class="smaller">{{ $n->created_at?->diffForHumans() }}</span>
-                                <div class="h6"><a href="{{ route('notifications.open', $n->id) }}" class="text-reset">{{ $n->data['title'] ?? 'Notification' }}</a></div>
+                                <div class="h6"><a href="{{ route('notifications.open', $n->id) }}" class="text-reset">{{ $n->data['title'] ?? __('Notification') }}</a></div>
                                 <div class="small">{{ $n->data['message'] ?? '' }}</div>
                             </div>
                         </div>

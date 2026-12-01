@@ -32,7 +32,7 @@
                         @if ($def['type'] === 'module')
                             <li><em class="icon ni {{ !$f || $f->enabled ? 'ni-check text-success' : 'ni-cross text-danger' }}"></em> {{ $def['label'] }}</li>
                         @else
-                            <li><em class="icon ni ni-users text-soft"></em> {{ $def['label'] }}: <strong>{{ $f && $f->limit_value !== null ? number_format($f->limit_value) : 'Unlimited' }}</strong></li>
+                            <li><em class="icon ni ni-users text-soft"></em> {{ $def['label'] }}: <strong>{{ $f && $f->limit_value !== null ? number_format($f->limit_value) : __('Unlimited') }}</strong></li>
                         @endif
                     @endforeach
                 </ul>

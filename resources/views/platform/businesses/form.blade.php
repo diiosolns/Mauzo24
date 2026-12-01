@@ -61,7 +61,7 @@
         </div>
         @endif
     </div>
-    <div class="card-footer text-end"><button class="btn btn-primary" type="submit">{{ $creating ? 'Register business' : 'Save changes' }}</button></div>
+    <div class="card-footer text-end"><button class="btn btn-primary" type="submit">{{ $creating ? __('Register business') : __('Save changes') }}</button></div>
 </form>
 @endsection
 

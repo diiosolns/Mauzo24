@@ -14,11 +14,11 @@
                 <dt class="col-5">{{ __('Billing cycle') }}</dt><dd class="col-7">{{ $sub->billing_cycle ? ucfirst($sub->billing_cycle) : '—' }}</dd>
                 <dt class="col-5">{{ __('Price') }}</dt><dd class="col-7">{{ __('TZS') }} {{ number_format((float) $sub->amount, 2) }}</dd>
                 <dt class="col-5">{{ __('Starts') }}</dt><dd class="col-7">{{ $sub->starts_at?->format('d M Y H:i') ?? '—' }}</dd>
-                <dt class="col-5">{{ __('Ends') }}</dt><dd class="col-7">{{ $sub->ends_at?->format('d M Y H:i') ?? ($sub->status === 'pending' ? 'after activation' : 'No expiry') }}</dd>
+                <dt class="col-5">{{ __('Ends') }}</dt><dd class="col-7">{{ $sub->ends_at?->format('d M Y H:i') ?? ($sub->status === 'pending' ? 'after activation' : __('No expiry')) }}</dd>
                 @if ($sub->trial_ends_at)<dt class="col-5">{{ __('Trial ends') }}</dt><dd class="col-7">{{ $sub->trial_ends_at->format('d M Y') }}</dd>@endif
                 @if ($sub->grace_ends_at)<dt class="col-5">{{ __('Grace ends') }}</dt><dd class="col-7">{{ $sub->grace_ends_at->format('d M Y') }}</dd>@endif
                 <dt class="col-5">{{ __('Days left') }}</dt><dd class="col-7">{{ $sub->daysRemaining() ?? '—' }}</dd>
-                <dt class="col-5">{{ __('Auto-renew') }}</dt><dd class="col-7">{{ $sub->auto_renew ? 'Yes' : 'No' }}</dd>
+                <dt class="col-5">{{ __('Auto-renew') }}</dt><dd class="col-7">{{ $sub->auto_renew ? __('Yes') : __('No') }}</dd>
                 @if ($sub->scheduledPrice)<dt class="col-5">{{ __('Scheduled change') }}</dt><dd class="col-7">{{ $sub->scheduledPrice->label() }} {{ __('at renewal') }}</dd>@endif
                 @if ($sub->approved_at)<dt class="col-5">{{ __('Approved') }}</dt><dd class="col-7">{{ $sub->approved_at->format('d M Y H:i') }}</dd>@endif
                 @if ($sub->notes)<dt class="col-5">{{ __('Notes') }}</dt><dd class="col-7">{{ $sub->notes }}</dd>@endif
@@ -45,7 +45,7 @@
             @endif
             @if (in_array($sub->status, ['active', 'grace', 'expired']) && (float) $sub->amount > 0)
                 <form method="POST" action="{{ route('platform.subscriptions.renewal-invoice', $sub) }}">@csrf <button class="btn btn-outline-primary w-100" type="submit">{{ __('Issue renewal invoice') }}</button></form>
-                <form method="POST" action="{{ route('platform.subscriptions.auto-renew', $sub) }}">@csrf <button class="btn btn-outline-secondary w-100" type="submit">{{ $sub->auto_renew ? 'Turn off auto-renew' : 'Turn on auto-renew' }}</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.auto-renew', $sub) }}">@csrf <button class="btn btn-outline-secondary w-100" type="submit">{{ $sub->auto_renew ? __('Turn off auto-renew') : __('Turn on auto-renew') }}</button></form>
             @endif
             @if ($sub->status !== 'cancelled')
                 <form method="POST" action="{{ route('platform.subscriptions.cancel', $sub) }}" data-confirm="{{ __('Cancel this subscription? Unpaid invoices are voided.') }}" data-confirm-reason="{{ __('Reason for cancellation') }}" data-confirm-button="{{ __('Cancel subscription') }}">

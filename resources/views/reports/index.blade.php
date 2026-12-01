@@ -22,11 +22,11 @@
         <h6 class="overline-title text-soft mb-2"><em class="icon ni {{ config('reports.groups.'.$group.'.icon') }}"></em> {{ config('reports.groups.'.$group.'.label', ucfirst($group)) }}</h6>
         <div class="row g-3">
             @foreach ($reports as $r)
-                <div class="col-sm-6 col-xl-4" data-report-card data-text="{{ strtolower($r->title.' '.$r->description) }}">
+                <div class="col-sm-6 col-xl-4" data-report-card data-text="{{ mb_strtolower(__($r->title).' '.__($r->description).' '.$r->title) }}">
                     <a href="{{ ($platform ?? false) ? route('platform.reports.show', $r->key) : route('reports.show', $r->key) }}" class="card card-bordered h-100 text-reset text-decoration-none m24-report-card">
                         <div class="card-body">
-                            <h6 class="mb-1">{{ $r->title }}</h6>
-                            <p class="small text-soft mb-0">{{ $r->description }}</p>
+                            <h6 class="mb-1">{{ __($r->title) }}</h6>
+                            <p class="small text-soft mb-0">{{ __($r->description) }}</p>
                             @if ($r->note && str_contains($r->note, 'Simplified'))<span class="badge text-bg-warning-soft mt-2">{{ __('Management report') }}</span>@endif
                         </div>
                     </a>
@@ -43,7 +43,7 @@
 <div class="card card-bordered mt-2"><div class="card-body">
     <h6 class="card-title">{{ __('Your recent exports') }}</h6>
     @foreach ($recent as $e)
-        <div class="d-flex justify-content-between small border-bottom py-1"><span>{{ $e->report_title }} · {{ strtoupper($e->format) }} · {{ $e->created_at->format('d M Y H:i') }}</span>
+        <div class="d-flex justify-content-between small border-bottom py-1"><span>{{ __($e->report_title) }} · {{ strtoupper($e->format) }} · {{ $e->created_at->format('d M Y H:i') }}</span>
             @include('reports.partials.export-status', ['e' => $e, 'downloadRoute' => ($platform ?? false) ? 'platform.reports.download' : 'reports.download'])</div>
     @endforeach
 </div></div>

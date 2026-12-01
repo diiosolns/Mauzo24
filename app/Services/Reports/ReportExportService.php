@@ -82,6 +82,8 @@ class ReportExportService
         $export->update(['status' => 'running', 'started_at' => now(), 'error' => null]);
         try {
             $user = User::findOrFail($export->user_id);
+            app()->setLocale(\App\Support\Prefs::get($user)['locale']);   // queued exports: the requester's language
+            \App\Support\TranslatedConfig::apply();
             $report = $this->registry->find($export->report_key, $export->scope) ?? throw new RuntimeException(__('Report no longer exists.'));
             if (! $this->canExport($report, $user, $export->businessid)) {
                 throw new RuntimeException(__('The user is no longer allowed to export this report.'));

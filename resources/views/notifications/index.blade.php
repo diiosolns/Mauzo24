@@ -24,13 +24,13 @@
                 <span class="badge rounded-pill text-bg-{{ $tone }} mt-1" style="width:10px;height:10px;padding:0" aria-hidden="true"></span>
                 <div class="flex-grow-1">
                     <div class="d-flex justify-content-between flex-wrap gap-2">
-                        <a href="{{ route('notifications.open', $n->id) }}" class="fw-bold text-reset">{{ $d['title'] ?? 'Notification' }}</a>
+                        <a href="{{ route('notifications.open', $n->id) }}" class="fw-bold text-reset">{{ $d['title'] ?? __('Notification') }}</a>
                         <span class="small text-soft" title="{{ $n->created_at }}">{{ $n->created_at?->diffForHumans() }}</span>
                     </div>
                     <div class="small" style="white-space:pre-line">{{ $d['message'] ?? '' }}</div>
                 </div>
                 <form method="POST" action="{{ $n->read_at ? route('notifications.unread', $n->id) : route('notifications.read', $n->id) }}">
-                    @csrf <button class="btn btn-sm btn-link p-0" type="submit">{{ $n->read_at ? 'Mark unread' : 'Mark read' }}</button>
+                    @csrf <button class="btn btn-sm btn-link p-0" type="submit">{{ $n->read_at ? __('Mark unread') : __('Mark read') }}</button>
                 </form>
             </li>
         @endforeach
