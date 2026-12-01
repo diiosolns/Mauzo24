@@ -20,7 +20,7 @@
 @section('subtitle'){{ $report->description }}@endsection
 @section('actions')
 <div class="d-flex flex-wrap gap-2">
-    <a href="{{ route($routes['index']) }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>All reports</span></a>
+    <a href="{{ route($routes['index']) }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>{{ __('All reports') }}</span></a>
     @if ($canExport && ! $missing)
         <div class="btn-group">
             @foreach (config('reports.exports.formats') as $fmt => $label)
@@ -32,7 +32,7 @@
             @endforeach
         </div>
         @if (! $isPlatform && $routes['schedule'])
-            @can('reports.schedule')<a href="{{ route($routes['schedule'], ['report' => $report->key] + $exportParams) }}" class="btn btn-light"><em class="icon ni ni-clock"></em><span>Schedule</span></a>@endcan
+            @can('reports.schedule')<a href="{{ route($routes['schedule'], ['report' => $report->key] + $exportParams) }}" class="btn btn-light"><em class="icon ni ni-clock"></em><span>{{ __('Schedule') }}</span></a>@endcan
         @endif
     @endif
 </div>
@@ -42,17 +42,17 @@
 <form method="GET" class="card card-bordered mb-3" id="reportFilters"><div class="card-body py-3">
     <div class="row g-2 align-items-end">
         @if (! $isPlatform && isset($businesses) && $businesses->count() > 1)
-            <div class="col-md-3"><label class="form-label small" for="f_business">Business</label>
+            <div class="col-md-3"><label class="form-label small" for="f_business">{{ __('Business') }}</label>
                 <select id="f_business" name="business" class="form-select form-select-sm">@foreach ($businesses as $b)<option value="{{ $b->businessid }}" @selected($b->businessid === $activeBusiness)>{{ $b->name }}</option>@endforeach</select></div>
         @endif
         @if (in_array('period', $report->filters, true))
-            <div class="col-6 col-md-2"><label class="form-label small" for="f_period">Period</label>
+            <div class="col-6 col-md-2"><label class="form-label small" for="f_period">{{ __('Period') }}</label>
                 <select id="f_period" name="period" class="form-select form-select-sm">@foreach (\App\Reports\ReportContext::PERIODS as $k => $l)<option value="{{ $k }}" @selected($ctx->period === $k)>{{ $l }}</option>@endforeach</select></div>
-            <div class="col-6 col-md-2 {{ $ctx->period === 'custom' ? '' : 'd-none' }}" data-custom><label class="form-label small" for="f_from">From</label><input id="f_from" type="date" name="from" value="{{ $ctx->from->toDateString() }}" class="form-control form-control-sm"></div>
-            <div class="col-6 col-md-2 {{ $ctx->period === 'custom' ? '' : 'd-none' }}" data-custom><label class="form-label small" for="f_to">To</label><input id="f_to" type="date" name="to" value="{{ $ctx->to->toDateString() }}" class="form-control form-control-sm"></div>
+            <div class="col-6 col-md-2 {{ $ctx->period === 'custom' ? '' : 'd-none' }}" data-custom><label class="form-label small" for="f_from">{{ __('From') }}</label><input id="f_from" type="date" name="from" value="{{ $ctx->from->toDateString() }}" class="form-control form-control-sm"></div>
+            <div class="col-6 col-md-2 {{ $ctx->period === 'custom' ? '' : 'd-none' }}" data-custom><label class="form-label small" for="f_to">{{ __('To') }}</label><input id="f_to" type="date" name="to" value="{{ $ctx->to->toDateString() }}" class="form-control form-control-sm"></div>
         @endif
         @if (in_array('granularity', $report->filters, true))
-            <div class="col-6 col-md-2"><label class="form-label small" for="f_gran">Group by</label>
+            <div class="col-6 col-md-2"><label class="form-label small" for="f_gran">{{ __('Group by') }}</label>
                 <select id="f_gran" name="granularity" class="form-select form-select-sm">@foreach (\App\Reports\ReportContext::GRANULARITIES as $k => $l)<option value="{{ $k }}" @selected($ctx->granularity === $k)>{{ $l }}</option>@endforeach</select></div>
         @endif
         @foreach ($report->filters as $f)
@@ -67,10 +67,10 @@
             </div>
         @endforeach
         @if (in_array('search', $report->filters, true))
-            <div class="col-md-2"><label class="form-label small" for="f_q">Search</label><input id="f_q" type="search" name="q" value="{{ $ctx->search }}" class="form-control form-control-sm" placeholder="Search…"></div>
+            <div class="col-md-2"><label class="form-label small" for="f_q">{{ __('Search') }}</label><input id="f_q" type="search" name="q" value="{{ $ctx->search }}" class="form-control form-control-sm" placeholder="{{ __('Search…') }}"></div>
         @endif
         @if ($ctx->sort)<input type="hidden" name="sort" value="{{ $ctx->sort }}"><input type="hidden" name="dir" value="{{ $ctx->dir }}">@endif
-        <div class="col-auto d-flex gap-1"><button class="btn btn-primary btn-sm">Apply</button><a href="{{ route($routes['show'], $report->key) }}" class="btn btn-light btn-sm">Reset</a></div>
+        <div class="col-auto d-flex gap-1"><button class="btn btn-primary btn-sm">{{ __('Apply') }}</button><a href="{{ route($routes['show'], $report->key) }}" class="btn btn-light btn-sm">{{ __('Reset') }}</a></div>
     </div>
 </div></form>
 
@@ -78,7 +78,7 @@
 @if ($report->note)<div class="alert alert-light border small py-2"><em class="icon ni ni-info"></em> {{ $report->note }}</div>@endif
 
 @if ($missing)
-    <div class="alert alert-info">Choose a {{ strtolower($filterLabels[$report->requires] ?? $report->requires) }} above to run this report.</div>
+    <div class="alert alert-info">{{ __('Choose a') }} {{ strtolower($filterLabels[$report->requires] ?? $report->requires) }} {{ __('above to run this report.') }}</div>
 @else
     @if ($kpis)
     <div class="row g-3 mb-3">
@@ -113,7 +113,7 @@
                         @foreach ($columns as $col)<td class="{{ $col->isNumeric() ? 'text-end text-nowrap' : '' }}">{{ $col->format($row[$col->key] ?? null) }}</td>@endforeach
                     </tr>
                 @empty
-                    <tr><td colspan="{{ count($columns) }}" class="text-center text-soft py-5">No data for these filters.</td></tr>
+                    <tr><td colspan="{{ count($columns) }}" class="text-center text-soft py-5">{{ __('No data for these filters.') }}</td></tr>
                 @endforelse
                 </tbody>
                 @if ($totals && $page->total() > 0)
@@ -125,10 +125,10 @@
         </div>
         @if ($page->total() > 0)
         <div class="card-inner d-flex flex-wrap justify-content-between align-items-center gap-2 py-2 px-3">
-            <span class="small text-soft">{{ number_format($page->firstItem() ?? 0) }}–{{ number_format($page->lastItem() ?? 0) }} of {{ number_format($page->total()) }} rows · totals cover all rows</span>
+            <span class="small text-soft">{{ number_format($page->firstItem() ?? 0) }}–{{ number_format($page->lastItem() ?? 0) }} {{ __('of') }} {{ number_format($page->total()) }} {{ __('rows · totals cover all rows') }}</span>
             <div class="d-flex align-items-center gap-2">
                 <form method="GET" class="d-flex align-items-center gap-1">@foreach ($ctx->query() + (request('business') ? ['business' => request('business')] : []) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
-                    <label for="perPage" class="small text-soft">Rows</label><select id="perPage" name="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">@foreach ([25, 50, 100] as $n)<option @selected((int) request('per_page', 25) === $n)>{{ $n }}</option>@endforeach</select></form>
+                    <label for="perPage" class="small text-soft">{{ __('Rows') }}</label><select id="perPage" name="per_page" class="form-select form-select-sm w-auto" onchange="this.form.submit()">@foreach ([25, 50, 100] as $n)<option @selected((int) request('per_page', 25) === $n)>{{ $n }}</option>@endforeach</select></form>
                 {{ $page->onEachSide(1)->links() }}
             </div>
         </div>

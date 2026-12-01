@@ -37,7 +37,7 @@
                                                                     <em class="icon ni ni-arrow-down"></em>
                                                                 </span>
                                                             </div>
-                                                            <div class="smaller">Followers</div>
+                                                            <div class="smaller">{{ __('Followers') }}</div>
                                                         </div>
                                                     </div>
                                                     <div class="gap-col">
@@ -48,7 +48,7 @@
                                                                     <em class="icon ni ni-arrow-up"></em>
                                                                 </span>
                                                             </div>
-                                                            <div class="smaller">Following</div>
+                                                            <div class="smaller">{{ __('Following') }}</div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -59,23 +59,23 @@
                                         <div class="gap-col">
                                             <ul class="nav nav-pills nav-pills-border gap g-3">
                                                 <li class="nav-item">
-                                                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-1" type="button"> Overview </button>
+                                                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-1" type="button"> {{ __('Overview') }} </button>
                                                 </li>
                                                 <li class="nav-item">
-                                                    <button class="nav-link" type="button"> Project </button>
+                                                    <button class="nav-link" type="button"> {{ __('Project') }} </button>
                                                 </li>
                                                 <li class="nav-item">
-                                                    <button class="nav-link" type="button"> Documents </button>
+                                                    <button class="nav-link" type="button"> {{ __('Documents') }} </button>
                                                 </li>
                                                 <li class="nav-item">
-                                                    <button class="nav-link" type="button"> Disabled </button>
+                                                    <button class="nav-link" type="button"> {{ __('Disabled') }} </button>
                                                 </li>
                                             </ul>
                                         </div>
                                         <div class="gap-col">
                                             <ul class="d-flex gap g-2">
                                                 <li class="d-none d-md-block">
-                                                    <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-soft btn-primary"><em class="icon ni ni-edit"></em><span>Edit Profile</span></a>
+                                                    <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-soft btn-primary"><em class="icon ni ni-edit"></em><span>{{ __('Edit Profile') }}</span></a>
                                                 </li>
                                                 <li class="d-md-none">
                                                     <a href="{{ route('profile.edit', $user->id) }}" class="btn btn-soft btn-primary btn-icon"><em class="icon ni ni-edit"></em></a>
@@ -94,65 +94,65 @@
                                                             @if($user->profile->isEmpty())
                                                             @else
                                                             <div class="bio-block">
-                                                                <h4 class="bio-block-title">Details</h4>
+                                                                <h4 class="bio-block-title">{{ __('Details') }}</h4>
                                                                 <ul class="list-group list-group-borderless small">
                                                                     <li class="list-group-item">
-                                                                        <span class="title fw-medium w-40 d-inline-block">Account ID:</span>
-                                                                        <span class="text">ID-{{ $user->profile->user_id; }}</span>
+                                                                        <span class="title fw-medium w-40 d-inline-block">{{ __('Account ID:') }}</span>
+                                                                        <span class="text">{{ __('ID-') }}{{ $user->profile->user_id; }}</span>
                                                                     </li>
                                                                     <li class="list-group-item">
-                                                                        <span class="title fw-medium w-40 d-inline-block">Full Name:</span>
+                                                                        <span class="title fw-medium w-40 d-inline-block">{{ __('Full Name:') }}</span>
                                                                         <span class="text">{{ $user->profile->full_name; }}</span>
                                                                     </li>
                                                                     <li class="list-group-item">
-                                                                        <span class="title fw-medium w-40 d-inline-block">Email:</span>
+                                                                        <span class="title fw-medium w-40 d-inline-block">{{ __('Email:') }}</span>
                                                                         <span class="text">{{ $user->profile->email; }}</span>
                                                                     </li>
                                                                     <li class="list-group-item">
-                                                                        <span class="title fw-medium w-40 d-inline-block">Address:</span>
+                                                                        <span class="title fw-medium w-40 d-inline-block">{{ __('Address:') }}</span>
                                                                         <span class="text">{{ $user->profile->address; }}</span>
                                                                     </li>
                                                                     <li class="list-group-item">
-                                                                        <span class="title fw-medium w-40 d-inline-block">Joining Date</span>
+                                                                        <span class="title fw-medium w-40 d-inline-block">{{ __('Joining Date') }}</span>
                                                                         <span class="text">{{ $user->profile->created_at; }}</span>
                                                                     </li>
                                                                 </ul>
                                                             </div><!-- .bio-block -->
                                                             @endif
                                                             <div class="bio-block">
-                                                                <h4 class="bio-block-title mb-2">Skills</h4>
+                                                                <h4 class="bio-block-title mb-2">{{ __('Skills') }}</h4>
                                                                 <ul class="d-flex flex-wrap gap gx-1">
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">Photoshop</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('Photoshop') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">illustrator</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('illustrator') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">HTML</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('HTML') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">CSS</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('CSS') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">Javascript</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('Javascript') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">React</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('React') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">Vue</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('Vue') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">Angular</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('Angular') }}</a>
                                                                     </li>
                                                                     <li>
-                                                                        <a href="#" class="badge text-bg-secondary-soft">Python</a>
+                                                                        <a href="#" class="badge text-bg-secondary-soft">{{ __('Python') }}</a>
                                                                     </li>
                                                                 </ul>
                                                             </div><!-- .bio-block -->
                                                             <div class="bio-block">
-                                                                <h4 class="bio-block-title mb-3">Social</h4>
+                                                                <h4 class="bio-block-title mb-3">{{ __('Social') }}</h4>
                                                                 <ul class="d-flex flex-wrap gap g-2">
                                                                     <li>
                                                                         <a href="#" class="media media-sm media-middle text-bg-dark">
@@ -183,31 +183,31 @@
                                                     <div class="card-content col-sep">
                                                         <div class="card-body">
                                                             <div class="bio-block">
-                                                                <h4 class="bio-block-title">About Me</h4>
+                                                                <h4 class="bio-block-title">{{ __('About Me') }}</h4>
                                                                 <p>{{ $user->profile->bio; }}</p>
-                                                                <p>Sed vulputate, ligula eget mollis auctor, lectus elit feugiat urna, eget euismod turpis lectus sed ex. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Nunc ut velit finibus, scelerisque sapien vitae, pharetra est. Nunc accumsan ligula vehicula scelerisque vulputate. Lorem ipsum dolor sit, amet consectetur adipisicing elit. Deleniti, dolore?</p>
+                                                                <p>{{ __('Sed vulputate, ligula eget mollis auctor, lectus elit feugiat urna, eget euismod turpis lectus sed ex. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Nunc ut velit finibus, scelerisque sapien vitae, pharetra est. Nunc accumsan ligula vehicula scelerisque vulputate. Lorem ipsum dolor sit, amet consectetur adipisicing elit. Deleniti, dolore?') }}</p>
                                                                 <div class="row g-gs">
                                                                     <div class="col-lg-6">
-                                                                        <div class="small">Designation:</div>
-                                                                        <h5 class="small">Node.js Developer</h5>
+                                                                        <div class="small">{{ __('Designation:') }}</div>
+                                                                        <h5 class="small">{{ __('Node.js Developer') }}</h5>
                                                                     </div><!-- .col -->
                                                                     <div class="col-lg-6">
-                                                                        <div class="small">Website:</div>
-                                                                        <h5 class="small">www.softnio.com</h5>
+                                                                        <div class="small">{{ __('Website:') }}</div>
+                                                                        <h5 class="small">{{ __('www.softnio.com') }}</h5>
                                                                     </div><!-- .col -->
                                                                 </div><!-- .row -->
                                                             </div><!-- .bio-block -->
                                                         </div><!-- .card-body -->
                                                         <div class="card-body">
                                                             <div class="bio-block">
-                                                                <h4 class="bio-block-title">Recent Activity</h4>
+                                                                <h4 class="bio-block-title">{{ __('Recent Activity') }}</h4>
                                                                 <ul class="nk-schedule mt-4">
                                                                     <li class="nk-schedule-item">
                                                                         <div class="nk-schedule-item-inner">
                                                                             <div class="nk-schedule-symbol active"></div>
                                                                             <div class="nk-schedule-content">
-                                                                                <span class="smaller">2:12 PM</span>
-                                                                                <div class="h6">Added 3 New Images</div>
+                                                                                <span class="smaller">{{ __('2:12 PM') }}</span>
+                                                                                <div class="h6">{{ __('Added 3 New Images') }}</div>
                                                                                 <ul class="d-flex flex-wrap gap g-2 py-2">
                                                                                     <li>
                                                                                         <div class="media media-xxl">
@@ -232,8 +232,8 @@
                                                                         <div class="nk-schedule-item-inner">
                                                                             <div class="nk-schedule-symbol active"></div>
                                                                             <div class="nk-schedule-content">
-                                                                                <span class="smaller">4:23 PM</span>
-                                                                                <div class="h6">Invitation for creative designs pattern</div>
+                                                                                <span class="smaller">{{ __('4:23 PM') }}</span>
+                                                                                <div class="h6">{{ __('Invitation for creative designs pattern') }}</div>
                                                                             </div>
                                                                         </div>
                                                                     </li>
@@ -241,8 +241,8 @@
                                                                         <div class="nk-schedule-item-inner">
                                                                             <div class="nk-schedule-symbol active"></div>
                                                                             <div class="nk-schedule-content nk-schedule-content-no-border">
-                                                                                <span class="smaller">10:30 PM</span>
-                                                                                <div class="h6">Task report - uploaded weekly reports</div>
+                                                                                <span class="smaller">{{ __('10:30 PM') }}</span>
+                                                                                <div class="h6">{{ __('Task report - uploaded weekly reports') }}</div>
                                                                                 <div class="list-group-dotted mt-3">
                                                                                     <div class="list-group-wrap">
                                                                                         <div class="p-3">
@@ -251,8 +251,8 @@
                                                                                                     <img src="./images/icon/file-type-pdf.svg" alt="">
                                                                                                 </div>
                                                                                                 <div class="media-text ms-1">
-                                                                                                    <a href="#" class="title">Modern Designs Pattern</a>
-                                                                                                    <span class="text smaller">1.6.mb</span>
+                                                                                                    <a href="#" class="title">{{ __('Modern Designs Pattern') }}</a>
+                                                                                                    <span class="text smaller">{{ __('1.6.mb') }}</span>
                                                                                                 </div>
                                                                                             </div><!-- .media-group -->
                                                                                         </div>
@@ -262,8 +262,8 @@
                                                                                                     <img src="./images/icon/file-type-doc.svg" alt="">
                                                                                                 </div>
                                                                                                 <div class="media-text ms-1">
-                                                                                                    <a href="#" class="title">cPanel Upload Guidelines</a>
-                                                                                                    <span class="text smaller">18kb</span>
+                                                                                                    <a href="#" class="title">{{ __('cPanel Upload Guidelines') }}</a>
+                                                                                                    <span class="text smaller">{{ __('18kb') }}</span>
                                                                                                 </div>
                                                                                             </div><!-- .media-group -->
                                                                                         </div>
@@ -273,8 +273,8 @@
                                                                                                     <img src="./images/icon/file-type-code.svg" alt="">
                                                                                                 </div>
                                                                                                 <div class="media-text ms-1">
-                                                                                                    <a href="#" class="title">Weekly Finance Reports</a>
-                                                                                                    <span class="text smaller">10mb</span>
+                                                                                                    <a href="#" class="title">{{ __('Weekly Finance Reports') }}</a>
+                                                                                                    <span class="text smaller">{{ __('10mb') }}</span>
                                                                                                 </div>
                                                                                             </div><!-- .media-group -->
                                                                                         </div>
@@ -287,18 +287,18 @@
                                                                         <div class="nk-schedule-item-inner">
                                                                             <div class="nk-schedule-symbol active"></div>
                                                                             <div class="nk-schedule-content nk-schedule-content-no-border flex-grow-1">
-                                                                                <span class="smaller">5:05 PM</span>
-                                                                                <div class="h6">You have received a new order</div>
+                                                                                <span class="smaller">{{ __('5:05 PM') }}</span>
+                                                                                <div class="h6">{{ __('You have received a new order') }}</div>
                                                                                 <div class="alert alert-info mt-2" role="alert">
                                                                                     <div class="d-flex">
                                                                                         <em class="icon icon-lg ni ni-file-code opacity-75"></em>
                                                                                         <div class="ms-2 d-flex flex-wrap flex-grow-1 justify-content-between">
                                                                                             <div>
-                                                                                                <h6 class="alert-heading mb-0">Business Template - UI/UX design</h6>
-                                                                                                <span class="smaller">Shared information with your team to understand and contribute to your project.</span>
+                                                                                                <h6 class="alert-heading mb-0">{{ __('Business Template - UI/UX design') }}</h6>
+                                                                                                <span class="smaller">{{ __('Shared information with your team to understand and contribute to your project.') }}</span>
                                                                                             </div>
                                                                                             <div class="d-block mt-1">
-                                                                                                <a href="#" class="btn btn-md btn-info"><em class="icon ni ni-download"></em><span>Download</span></a>
+                                                                                                <a href="#" class="btn btn-md btn-info"><em class="icon ni ni-download"></em><span>{{ __('Download') }}</span></a>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>

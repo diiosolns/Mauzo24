@@ -5,9 +5,9 @@
     var root = document.documentElement;
     var order = ['auto', 'light', 'dark'];
     var meta = {
-        auto: { icon: 'ni-monitor', label: 'Auto', title: 'Theme: automatic (follows your device). Click for light.' },
-        light: { icon: 'ni-sun', label: 'Light', title: 'Theme: light. Click for dark.' },
-        dark: { icon: 'ni-moon', label: 'Dark', title: 'Theme: dark. Click for automatic.' }
+        auto: { icon: 'ni-monitor', label: @json(__('System')), title: @json(__('Theme: system (follows your device). Click for light.')) },
+        light: { icon: 'ni-sun', label: @json(__('Light')), title: @json(__('Theme: light. Click for dark.')) },
+        dark: { icon: 'ni-moon', label: @json(__('Dark')), title: @json(__('Theme: dark. Click for system.')) }
     };
     var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -58,7 +58,17 @@
 
     window.m24Theme = {
         get: pref,
-        set: function (p) { try { localStorage.setItem('m24-theme', p); localStorage.removeItem('m24-dashboard-theme'); } catch (e) {} apply(p, true); }
+        set: function (p) {
+            try { localStorage.setItem('m24-theme', p); localStorage.removeItem('m24-dashboard-theme'); } catch (e) {}
+            apply(p, true);
+            @auth
+            // Save on the account so every device opens in the same theme.
+            var t = document.querySelector('meta[name="csrf-token"]');
+            fetch(@json(route('preferences.theme')), { method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': t ? t.content : @json(csrf_token()) },
+                body: JSON.stringify({ theme: p }) }).catch(function () {});
+            @endauth
+        }
     };
     document.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('[data-m24-theme-toggle]') : null;

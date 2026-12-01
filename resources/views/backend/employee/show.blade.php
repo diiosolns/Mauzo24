@@ -18,13 +18,13 @@
                                 <ol class="breadcrumb breadcrumb-arrow mb-0">
                                     <li class="breadcrumb-item">
                                         <a href="{{ route('dashboard') }}">
-                                            Dashboard
+                                            {{ __('Dashboard') }}
                                         </a>
                                     </li>
 
                                     <li class="breadcrumb-item">
                                         <a href="{{ route('employee.index') }}">
-                                            Manage
+                                            {{ __('Manage') }}
                                         </a>
                                     </li>
 
@@ -66,7 +66,7 @@
                                         </div>
                                         <!-- Name -->
                                         <div class="col-md-6">
-                                            <label class="form-label">Full Name</label>
+                                            <label class="form-label">{{ __('Full Name') }}</label>
                                             <input type="text"
                                                    class="form-control"
                                                    value="{{ $employee->name }}"
@@ -75,7 +75,7 @@
 
                                         <!-- Phone -->
                                         <div class="col-md-6">
-                                            <label class="form-label">Phone Number</label>
+                                            <label class="form-label">{{ __('Phone Number') }}</label>
                                             <input type="text"
                                                    class="form-control"
                                                    value="{{ $employee->phone }}"
@@ -84,7 +84,7 @@
 
                                         <!-- Email -->
                                         <div class="col-md-6">
-                                            <label class="form-label">Email</label>
+                                            <label class="form-label">{{ __('Email') }}</label>
                                             <input type="text"
                                                    class="form-control"
                                                    value="{{ $employee->email }}"
@@ -93,7 +93,7 @@
 
                                         <!-- Role -->
                                         <div class="col-md-6">
-                                            <label class="form-label">Position</label>
+                                            <label class="form-label">{{ __('Position') }}</label>
                                             <input type="text"
                                                    class="form-control"
                                                    value="{{ ucfirst($employee->role) }}"
@@ -102,7 +102,7 @@
 
                                         <!-- Expiry Date -->
                                         <div class="col-md-6">
-                                            <label class="form-label">Expire Date</label>
+                                            <label class="form-label">{{ __('Expire Date') }}</label>
                                             <input type="text"
                                                    class="form-control"
                                                    value="{{ $employee->expdate }}"
@@ -111,7 +111,7 @@
 
                                         <!-- Business -->
                                         <div class="col-md-6">
-                                            <label class="form-label">Business</label>
+                                            <label class="form-label">{{ __('Business') }}</label>
                                             <input type="text"
                                                    class="form-control"
                                                    value="{{ $employee->business->name ?? 'N/A' }}"
@@ -125,13 +125,13 @@
                                                class="btn btn-primary">
 
                                                 <em class="icon ni ni-edit"></em>
-                                                Edit Employee
+                                                {{ __('Edit Employee') }}
                                             </a>
 
                                             <a href="{{ route('employee.index') }}"
                                                class="btn btn-secondary">
 
-                                                Back
+                                                {{ __('Back') }}
                                             </a>
 
                                         </div>
@@ -153,7 +153,7 @@
 
                                             <div class="card-title">
                                                 <h5 class="title">
-                                                    Access Rights
+                                                    {{ __('Access Rights') }}
                                                 </h5>
                                             </div>
 
@@ -161,7 +161,7 @@
                                                 <a href="{{ route('employee.index') }}"
                                                    class="btn btn-sm btn-soft btn-secondary">
 
-                                                    <span>See all</span>
+                                                    <span>{{ __('See all') }}</span>
                                                     <em class="icon ni ni-chevron-right"></em>
 
                                                 </a>
@@ -176,14 +176,14 @@
                                         <ul class="list-group">
 
                                             <li class="list-group-item">
-                                                Role:
+                                                {{ __('Role:') }}
                                                 <strong>
                                                     {{ ucfirst($employee->role) }}
                                                 </strong>
                                             </li>
 
                                             <li class="list-group-item">
-                                                Status:
+                                                {{ __('Status:') }}
                                                 <strong>
                                                     {{ $employee->online ? 'Online' : 'Offline' }}
                                                 </strong>
@@ -196,13 +196,13 @@
                                     <div class="table-responsive">
                                         @can('roles.manage')
                                         <div class="text-center py-2">
-                                            <a href="{{ route('employee.access', $employee->id) }}" class="btn btn-primary btn-sm"><em class="icon ni ni-shield-check"></em><span>Roles &amp; effective permissions</span></a>
+                                            <a href="{{ route('employee.access', $employee->id) }}" class="btn btn-primary btn-sm"><em class="icon ni ni-shield-check"></em><span>{{ __('Roles') }} &amp; {{ __('effective permissions') }}</span></a>
                                         </div>
                                         @endcan
                                         @if(!$access_rights)
 
                                         <div class="text-center py-2">
-                                            <p class="text-muted mb-3">No legacy access rights recorded for this employee.</p>
+                                            <p class="text-muted mb-3">{{ __('No legacy access rights recorded for this employee.') }}</p>
                                         </div>
 
                                     @else
@@ -221,7 +221,7 @@
                                             ];
                                         @endphp
 
-                                        <p class="small text-soft text-center mb-2">Legacy access levels (used only while no role is assigned)</p>
+                                        <p class="small text-soft text-center mb-2">{{ __('Legacy access levels (used only while no role is assigned)') }}</p>
 
                                         <!-- TABLE -->
                                         <table class="table table-middle mb-0">

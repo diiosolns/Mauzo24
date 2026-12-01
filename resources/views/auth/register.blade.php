@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <base href="../../">
@@ -7,7 +7,7 @@
     <meta name="author" content="Softnio">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Mauzo24">
-    <title>Mauzo24 - Register</title>
+    <title>{{ __('Mauzo24 - Register') }}</title>
     <link rel="shortcut icon" href="backend/images/favicon.png">
     <link rel="stylesheet" href="backend/assets/css/style.css?v1.1.1">
     @include('partials.theme-head')
@@ -36,8 +36,8 @@
                                     </div> -->
                                     <div class="nk-block-head">
                                         <div class="nk-block-head-content">
-                                            <h3 class="nk-block-title mb-1">Create New Account</h3>
-                                            <p class="small">Use your phone number (it's free)!</p>
+                                            <h3 class="nk-block-title mb-1">{{ __('Create New Account') }}</h3>
+                                            <p class="small">{{ __('Use your phone number (it\'s free)!') }}</p>
                                         </div>
                                     </div>
                                     <form method="POST" action="{{ route('register') }}">
@@ -45,8 +45,8 @@
                                         <div class="row gy-3">
                                             <!-- Username field -->
                                             <div class="col-12">
-                                                <label for="username" class="form-label">Username</label>
-                                                <input type="text" id="username" name="username" :value="old('username')" class="form-control" required autofocus autocomplete="username" placeholder="Enter your username">
+                                                <label for="username" class="form-label">{{ __('Username') }}</label>
+                                                <input type="text" id="username" name="username" :value="old('username')" class="form-control" required autofocus autocomplete="username" placeholder="{{ __('Enter your username') }}">
                                                 @error('username')
                                                     <div class="alert alert-danger">{{ $message }}</div>
                                                 @enderror
@@ -54,8 +54,8 @@
 
                                             <!-- Phone number field -->
                                             <div class="col-12">
-                                                <label for="phone" class="form-label">Phone Number</label>
-                                                <input type="tel" id="phone" name="phone" :value="old('phone')" class="form-control" required autocomplete="phone" placeholder="Enter phone number">
+                                                <label for="phone" class="form-label">{{ __('Phone Number') }}</label>
+                                                <input type="tel" id="phone" name="phone" :value="old('phone')" class="form-control" required autocomplete="phone" placeholder="{{ __('Enter phone number') }}">
                                                 @error('phone')
                                                     <div class="alert alert-danger">{{ $message }}</div>
                                                 @enderror
@@ -63,8 +63,8 @@
 
                                             <!-- Password field -->
                                             <div class="col-12">
-                                                <label for="password" class="form-label">Password</label>
-                                                <input type="password" id="password" name="password" required autocomplete="new-password" class="form-control" placeholder="Enter password">
+                                                <label for="password" class="form-label">{{ __('Password') }}</label>
+                                                <input type="password" id="password" name="password" required autocomplete="new-password" class="form-control" placeholder="{{ __('Enter password') }}">
                                                 @error('password')
                                                     <div class="alert alert-danger">{{ $message }}</div>
                                                 @enderror
@@ -72,8 +72,8 @@
 
                                             <!-- Confirm Password field -->
                                             <div class="col-12">
-                                                <label for="password_confirmation" class="form-label">Confirm Password</label>
-                                                <input type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password" class="form-control" placeholder="Re-enter password">
+                                                <label for="password_confirmation" class="form-label">{{ __('Confirm Password') }}</label>
+                                                <input type="password" id="password_confirmation" name="password_confirmation" required autocomplete="new-password" class="form-control" placeholder="{{ __('Re-enter password') }}">
                                                 @error('password_confirmation')
                                                     <div class="alert alert-danger">{{ $message }}</div>
                                                 @enderror
@@ -83,7 +83,7 @@
                                             <div class="col-12">
                                                 <div class="form-check form-check-sm">
                                                     <input class="form-check-input" type="checkbox" value="" id="iAgree">
-                                                    <label class="form-check-label" for="iAgree"> I agree to <a href="#">privacy policy</a> & <a href="#">terms</a>
+                                                    <label class="form-check-label" for="iAgree"> {{ __('I agree to') }} <a href="#">{{ __('privacy policy') }}</a> & <a href="#">{{ __('terms') }}</a>
                                                     </label>
                                                 </div>
                                             </div>
@@ -91,7 +91,7 @@
                                             <!-- Submit Button -->
                                             <div class="col-12">
                                                 <div class="d-grid">
-                                                    <button class="btn btn-primary" type="submit">Sign up</button>
+                                                    <button class="btn btn-primary" type="submit">{{ __('Sign up') }}</button>
                                                 </div>
                                             </div>
                                         </div><!-- .row -->
@@ -99,24 +99,24 @@
 
 
                                     <!-- <div class="my-3 text-center">
-                                        <h6 class="overline-title overline-title-sep"><span>OR</span></h6>
+                                        <h6 class="overline-title overline-title-sep"><span>{{ __('OR') }}</span></h6>
                                     </div> -->
                                     <!-- <div class="row g-2">
                                         <div class="col-sm-6">
                                             <a href="#" class="btn btn-outline-light w-100">
                                                 <img src="backend/images/icon/d.png" alt="" class="icon">
-                                                <span class="fw-medium">With Google</span>
+                                                <span class="fw-medium">{{ __('With Google') }}</span>
                                             </a>
                                         </div>
                                         <div class="col-sm-6">
                                             <a href="#" class="btn btn-outline-light w-100">
                                                 <img src="backend/images/icon/b.png" alt="" class="icon">
-                                                <span class="fw-medium">With Facebook</span>
+                                                <span class="fw-medium">{{ __('With Facebook') }}</span>
                                             </a>
                                         </div>
                                     </div> --><!-- .row -->
                                     <div class="text-center mt-4">
-                                        <p class="small">Already have an account? <a href="{{ route('login') }}">Login</a></p>
+                                        <p class="small">{{ __('Already have an account?') }} <a href="{{ route('login') }}">{{ __('Login') }}</a></p>
                                     </div>
                                 </div><!-- .card-body -->
                             </div><!-- .card -->
@@ -125,8 +125,8 @@
                             <div class="card-body is-theme ps-lg-4 pt-5 pt-lg-0">
                                 <div class="row">
                                     <div class="col-sm-8">
-                                        <div class="h1 title mb-3">Welcome to<br> Mauzo24.</div>
-                                        <p>Transform your business with our all-in-one POS system. Whether you're managing sales, inventory, or customer data, we’ve got you covered for a seamless and efficient retail experience.</p>
+                                        <div class="h1 title mb-3">{{ __('Welcome to') }}<br> {{ __('Mauzo24.') }}</div>
+                                        <p>{{ __('Transform your business with our all-in-one POS system. Whether you\'re managing sales, inventory, or customer data, we’ve got you covered for a seamless and efficient retail experience.') }}</p>
                                     </div>
                                 </div><!-- .row -->
                                 <div class="mt-5 pt-4">
@@ -144,7 +144,7 @@
                                             <img src="backend/images/avatar/dd.jpg" alt="">
                                         </div>
                                     </div>
-                                    <p class="small mt-2">More than 2k people joined us, it's your turn</p>
+                                    <p class="small mt-2">{{ __('More than 2k people joined us, it\'s your turn') }}</p>
                                 </div>
                             </div><!-- .card-body -->
                         </div><!-- .col -->

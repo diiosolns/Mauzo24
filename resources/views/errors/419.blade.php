@@ -7,7 +7,7 @@
     <meta name="author" content="Softnio">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Mauzo24">
-    <title>Page expired! - Mauzo24</title>
+    <title>{{ __('Page expired! - Mauzo24') }}</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
 </head>
@@ -22,9 +22,9 @@
                     <div class="nk-block">
                         <div class="nk-block-content wide-sm text-center mx-auto">
                             <img src="{{ asset('backend/images/error/b.png') }}" alt="" class="mb-5">
-                            <h2 class="nk-error-title mb-2">OOPS! Page expired!</h2>
-                            <p class="nk-error-text">We are very sorry for inconvenience. It looks like your session has expired. Please loing again.</p>
-                            <a href="{{ url('/') }}" class="btn btn-primary mt-1"><em class="icon ni ni-arrow-left"></em><span>Back To Home</span></a>
+                            <h2 class="nk-error-title mb-2">{{ __('OOPS! Page expired!') }}</h2>
+                            <p class="nk-error-text">{{ __('We are very sorry for inconvenience. It looks like your session has expired. Please loing again.') }}</p>
+                            <a href="{{ url('/') }}" class="btn btn-primary mt-1"><em class="icon ni ni-arrow-left"></em><span>{{ __('Back To Home') }}</span></a>
                         </div>
                     </div>
                 </div>

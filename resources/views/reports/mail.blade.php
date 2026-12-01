@@ -18,7 +18,7 @@
     @endif
     <p style="font-size: 12px; color: #667085; margin: 18px 0 0;">
         {{ $attached ? 'The full report is attached ('.strtoupper($export->format).', '.number_format((int) $export->row_count).' rows).' : 'The file is too large to attach; download it from Reports → Export history in Mauzo24.' }}
-        This is a scheduled report; it can be changed or stopped in Mauzo24 under Reports → Scheduled reports.
+        {{ __('This is a scheduled report; it can be changed or stopped in Mauzo24 under Reports → Scheduled reports.') }}
     </p>
 </td></tr></table>
 </body></html>

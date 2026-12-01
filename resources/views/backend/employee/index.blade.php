@@ -8,12 +8,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Employees</h1>
+                                            <h2 class="nk-block-title">{{ __('Employees') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('employee.add') }}">Add new</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Manage</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('employee.add') }}">{{ __('Add new') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Manage') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -22,13 +22,13 @@
                                                 <li>
                                                     <a href="{{ route('employee.add') }}" class="btn btn-md d-md-none btn-primary">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add</span>
+                                                        <span>{{ __('Add') }}</span>
                                                     </a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ route('employee.add') }}" class="btn btn-primary d-none d-md-inline-flex">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add Employee</span>
+                                                        <span>{{ __('Add Employee') }}</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -57,16 +57,16 @@
                                                     <thead class="table-light table-head-sm">
                                                         <tr>
                                                             <th class="tb-col">
-                                                                <span class="overline-title">members</span>
+                                                                <span class="overline-title">{{ __('members') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">Role</span>
+                                                                <span class="overline-title">{{ __('Role') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">E-mail</span>
+                                                                <span class="overline-title">{{ __('E-mail') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">Expire Date</span>
+                                                                <span class="overline-title">{{ __('Expire Date') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end ">
                                                                 <span class="overline-title"><em class="icon ni ni-more-v"></em></span>
@@ -107,23 +107,23 @@
                                                                                  <li>
                                                                                     <a href="{{ route('employee.show', $employee->id) }}">
                                                                                         <em class="icon ni ni-eye"></em>
-                                                                                        <span>View Profile</span>
+                                                                                        <span>{{ __('View Profile') }}</span>
                                                                                     </a>
                                                                                 </li>
                                                                                 <li>
                                                                                     <a href="{{ route('employee.edit', $employee->id) }}">
                                                                                         <em class="icon ni ni-edit"></em>
-                                                                                        <span>Edit Profile</span>
+                                                                                        <span>{{ __('Edit Profile') }}</span>
                                                                                     </a>
                                                                                 </li>
                                                                                 <li>
                                                                                     <a href="{{ route('employee.edit', $employee->id) }}">
                                                                                         <em class="icon ni ni-edit"></em>
-                                                                                        <span>Change Password</span>
+                                                                                        <span>{{ __('Change Password') }}</span>
                                                                                     </a>
                                                                                 </li>
                                                                                 <li>
-                                                                                    <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this employee?')) { document.getElementById('delete-form-{{ $employee->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
+                                                                                    <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this employee?')) { document.getElementById('delete-form-{{ $employee->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>{{ __('Delete') }}</span></a>
                                                                                     <!-- Hidden Delete Form -->
                                                                                     <form id="delete-form-{{ $employee->id }}" action="{{ route('employee.destroy', $employee->id) }}" method="POST" style="display: none;">
                                                                                         @csrf
@@ -161,52 +161,52 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Add Reason or Source</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Add Reason or Source') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Reason or source</label>
+                                <label class="form-label">{{ __('Reason or source') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="keyword" class="form-control" placeholder="Enter reason or source" required="">
+                                    <input type="text" name="keyword" class="form-control" placeholder="{{ __('Enter reason or source') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Rate</label>
+                                <label class="form-label">{{ __('Rate') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="rate"  class="form-control" placeholder="Eg: 80" >
+                                    <input type="number" name="rate"  class="form-control" placeholder="{{ __('Eg: 80') }}" >
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Category</label>
+                                <label class="form-label">{{ __('Category') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="cat" class="js-select" data-search="true" data-sort="false" required="">
-                                        <option value="">Choose a category</option>
-                                        <option value="Reason">Reason for expense</option>
-                                        <option value="Source">Source of income</option>
+                                        <option value="">{{ __('Choose a category') }}</option>
+                                        <option value="Reason">{{ __('Reason for expense') }}</option>
+                                        <option value="Source">{{ __('Source of income') }}</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Remarks</label>
+                                <label class="form-label">{{ __('Remarks') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="remarks" class="form-control" placeholder="Enter remarks (if any)" >
+                                    <input type="text" name="remarks" class="form-control" placeholder="{{ __('Enter remarks (if any)') }}" >
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Save Record</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>

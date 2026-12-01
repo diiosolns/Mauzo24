@@ -42,8 +42,8 @@
                                     <div class="card-body">
                                         <div class="">
                                             <div class="card-title mb-0 mt-2 mt-sm-0">
-                                                <h5 class="title text-white mb-3 mb-xl-5">Sales & income</h5>
-                                                <div class="amount h1 text-white">{{ number_format($totalSalesAmountCurrentMonth, 0) }} <small class="text-white">TZS</small> </div>
+                                                <h5 class="title text-white mb-3 mb-xl-5">{{ __('Sales & income') }}</h5>
+                                                <div class="amount h1 text-white">{{ number_format($totalSalesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -56,8 +56,8 @@
                                     <div class="card-body">
                                         <div class="">
                                             <div class="card-title  text-white mb-0 mt-2 mt-sm-0">
-                                                <h5 class="title text-white mb-3 mb-xl-5">Expenses</h5>
-                                                <div class="amount h1 text-white">{{ number_format($totalExpensesAmountCurrentMonth, 0) }} <small class="text-white">TZS</small> </div>
+                                                <h5 class="title text-white mb-3 mb-xl-5">{{ __('Expenses') }}</h5>
+                                                <div class="amount h1 text-white">{{ number_format($totalExpensesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -70,8 +70,8 @@
                                     <div class="card-body">
                                         <div class="">
                                             <div class="card-title text-white mb-0 mt-2 mt-sm-0">
-                                                <h5 class="title text-white mb-3 mb-xl-5">Purchases</h5>
-                                                <div class="amount h1 text-white">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }} <small class="text-white">TZS</small> </div>
+                                                <h5 class="title text-white mb-3 mb-xl-5">{{ __('Purchases') }}</h5>
+                                                <div class="amount h1 text-white">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }} <small class="text-white">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -84,8 +84,8 @@
                                     <div class="card-body">
                                         <div class="">
                                             <div class="card-title text-white mb-0 mt-2 mt-sm-0">
-                                                <h5 class="title text-primary mb-3 mb-xl-5">Cash</h5>
-                                                <div class="amount h1 text-primary">{{ number_format(($totalSalesAmountCurrentMonth - $totalExpensesAmountCurrentMonth), 0) }} <small class="text-light">TZS</small> </div>
+                                                <h5 class="title text-primary mb-3 mb-xl-5">{{ __('Cash') }}</h5>
+                                                <div class="amount h1 text-primary">{{ number_format(($totalSalesAmountCurrentMonth - $totalExpensesAmountCurrentMonth), 0) }} <small class="text-light">{{ __('TZS') }}</small> </div>
                                             </div>
                                         </div><!-- .row -->
                                     </div><!-- .card-body -->
@@ -107,10 +107,10 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Sales</h5>
+                                        <h5 class="title">{{ __('Sales') }}</h5>
                                     </div>
                                     <div class="card-tools d-none d-sm-inline-block">
-                                        <a href="" class="btn btn-sm btn-soft btn-secondary"><span>See all</span> <em class="icon ni ni-chevron-right"></em></a>
+                                        <a href="" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('See all') }}</span> <em class="icon ni ni-chevron-right"></em></a>
                                     </div>
                                 </div><!-- .card-title-group -->
                             </div><!-- .card-body -->
@@ -126,7 +126,7 @@
                                                     </div>
                                                     <div class="media-text">
                                                         <a href="" class="title">{{ \Carbon\Carbon::parse($sale->date)->format('F d, Y') }}</a>
-                                                        <span class="text smaller">{{ number_format($sale->amounttotal, 0) }} TZS</span>
+                                                        <span class="text smaller">{{ number_format($sale->amounttotal, 0) }} {{ __('TZS') }}</span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -143,10 +143,10 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Expenses</h5>
+                                        <h5 class="title">{{ __('Expenses') }}</h5>
                                     </div>
                                     <div class="card-tools d-none d-sm-inline-block">
-                                        <a href="" class="btn btn-sm btn-soft btn-secondary"><span>See all</span> <em class="icon ni ni-chevron-right"></em></a>
+                                        <a href="" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('See all') }}</span> <em class="icon ni ni-chevron-right"></em></a>
                                     </div>
                                 </div><!-- .card-title-group -->
                             </div><!-- .card-body -->
@@ -162,7 +162,7 @@
                                                     </div>
                                                     <div class="media-text">
                                                         <a href="" class="title">{{ \Carbon\Carbon::parse($exp->date)->format('F d, Y') }}</a>
-                                                        <span class="text smaller">{{ number_format($exp->amount, 0) }} TZS</span>
+                                                        <span class="text smaller">{{ number_format($exp->amount, 0) }} {{ __('TZS') }}</span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -179,10 +179,10 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Purhases</h5>
+                                        <h5 class="title">{{ __('Purhases') }}</h5>
                                     </div>
                                     <div class="card-tools d-none d-sm-inline-block">
-                                        <a href="" class="btn btn-sm btn-soft btn-secondary"><span>See all</span> <em class="icon ni ni-chevron-right"></em></a>
+                                        <a href="" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('See all') }}</span> <em class="icon ni ni-chevron-right"></em></a>
                                     </div>
                                 </div><!-- .card-title-group -->
                             </div><!-- .card-body -->
@@ -198,7 +198,7 @@
                                                     </div>
                                                     <div class="media-text">
                                                         <a href="" class="title">{{ \Carbon\Carbon::parse($p->date)->format('F d, Y') }}</a>
-                                                        <span class="text smaller">{{ number_format($p->amounttotal, 0) }} TZS</span>
+                                                        <span class="text smaller">{{ number_format($p->amounttotal, 0) }} {{ __('TZS') }}</span>
                                                     </div>
                                                 </div>
                                             </td>
@@ -229,25 +229,25 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title text-success " id="scrollableLabel">Add Sales / Income</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title text-success " id="scrollableLabel">{{ __('Add Sales / Income') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <input type="hidden" name="customerid" value="{{ $lastCustomerId }}">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Date</label>
+                                <label class="form-label">{{ __('Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" placeholder="Sales date" required="">
+                                    <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" placeholder="{{ __('Sales date') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Income Source</label>
+                                <label class="form-label">{{ __('Income Source') }}</label>
                                 <select name="itemid" class="js-select" data-search="true" data-sort="true" required="">
-                                    <option value="">Choose source</option>
+                                    <option value="">{{ __('Choose source') }}</option>
                                     @foreach ($Products as $product)
                                         <option value="{{ $product->id }}" data-stock="{{ $product->qnty }}">{{ $product->name }}</option>
                                     @endforeach
@@ -256,16 +256,16 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Amount (TZS)</label>
+                                <label class="form-label">{{ __('Amount (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="amounttotal" class="form-control" placeholder="Enter Amount (TZS)" required="">
+                                    <input type="number" name="amounttotal" class="form-control" placeholder="{{ __('Enter Amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <!-- Registerd by-->
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Added by</label>
+                                <label class="form-label">{{ __('Added by') }}</label>
                                 <div class="form-control-wrap">
                                     <input type="text" name="user" class="form-control" value="{{ Auth::user()->name }}" disabled >
                                 </div>
@@ -274,7 +274,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-md btn-success">Save Record</button>
+                    <button type="submit" class="btn btn-md btn-success">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>
@@ -289,24 +289,24 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title text-danger " id="scrollableLabel">Add Expense</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title text-danger " id="scrollableLabel">{{ __('Add Expense') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Date</label>
+                                <label class="form-label">{{ __('Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="date" class="form-control" value="{{ date('Y-m-d') }}" placeholder="Enter date" required="">
+                                    <input type="date" name="date" class="form-control" value="{{ date('Y-m-d') }}" placeholder="{{ __('Enter date') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Expense Reason</label>
+                                <label class="form-label">{{ __('Expense Reason') }}</label>
                                 <select name="expensename" class="js-select" data-search="true" data-sort="true" required="">
-                                    <option value="">Choose reason</option>
+                                    <option value="">{{ __('Choose reason') }}</option>
                                     @foreach ($Dropdowns as $reason)
                                         <option value="{{ $reason->keyword }}">{{ $reason->keyword }}</option>
                                     @endforeach
@@ -315,16 +315,16 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Amount (TZS)</label>
+                                <label class="form-label">{{ __('Amount (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="amount" class="form-control" placeholder="Enter Amount (TZS)" required="">
+                                    <input type="number" name="amount" class="form-control" placeholder="{{ __('Enter Amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <!-- Registerd by-->
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Added by</label>
+                                <label class="form-label">{{ __('Added by') }}</label>
                                 <div class="form-control-wrap">
                                     <input type="text" name="user" class="form-control" value="{{ Auth::user()->name }}" disabled >
                                 </div>
@@ -333,7 +333,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-md btn-danger">Save Record</button>
+                    <button type="submit" class="btn btn-md btn-danger">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>
@@ -348,25 +348,25 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title text-primary " id="scrollableLabel">Add Purchases</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title text-primary " id="scrollableLabel">{{ __('Add Purchases') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <input type="hidden" name="customerid" value="{{ $lastSupplierId }}">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Date</label>
+                                <label class="form-label">{{ __('Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" placeholder="Sales date" required="">
+                                    <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" placeholder="{{ __('Sales date') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Purchased Item</label>
+                                <label class="form-label">{{ __('Purchased Item') }}</label>
                                 <select name="itemid" class="js-select" data-search="true" data-sort="true" required="">
-                                    <option value="">Choose item</option>
+                                    <option value="">{{ __('Choose item') }}</option>
                                     @foreach ($Products as $product)
                                         <option value="{{ $product->id }}" data-stock="{{ $product->qnty }}">{{ $product->name }}</option>
                                     @endforeach
@@ -375,16 +375,16 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Amount (TZS)</label>
+                                <label class="form-label">{{ __('Amount (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="amounttotal" class="form-control" placeholder="Enter Amount (TZS)" required="">
+                                    <input type="number" name="amounttotal" class="form-control" placeholder="{{ __('Enter Amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <!-- Registerd by-->
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Added by</label>
+                                <label class="form-label">{{ __('Added by') }}</label>
                                 <div class="form-control-wrap">
                                     <input type="text" name="user" class="form-control" value="{{ Auth::user()->name }}" disabled >
                                 </div>
@@ -393,7 +393,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-md btn-primary">Save Record</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>
@@ -407,8 +407,8 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Filter Transactions</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Filter Transactions') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <form action="{{ route('dashboard.filter2') }}" method="POST">
                 @csrf <!-- Include CSRF token for security -->
@@ -416,7 +416,7 @@
                     <div class="row mb-3">
                         <div class="col-lg-8">
                             <div class="form-group">
-                                <label class="form-label">Transaction Month</label>
+                                <label class="form-label">{{ __('Transaction Month') }}</label>
                                 <div class="form-control-wrap">
                                     <input type="month" name="transmonth" class="form-control" placeholder="" required="">
                                 </div>
@@ -425,7 +425,7 @@
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>

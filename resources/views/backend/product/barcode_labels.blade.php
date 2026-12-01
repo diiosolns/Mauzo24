@@ -6,7 +6,7 @@
     <meta name="author" content="Softnio">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Cleaning services at your door step.">
-    <title>Mauzo24</title>
+    <title>{{ __('Mauzo24') }}</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
 
     <style>

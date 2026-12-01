@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <base href="../">
@@ -7,7 +7,7 @@
     <meta name="author" content="Softnio">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Mauzo24">
-    <title>Mauzo24</title>
+    <title>{{ __('Mauzo24') }}</title>
     <link rel="shortcut icon" href="backend/images/favicon.png">
     <link rel="stylesheet" href="backend/assets/css/style.css?v1.1.1">
     @include('partials.theme-head')
@@ -51,12 +51,12 @@
                                 <ul class="nk-nav">
                                     <li class="nk-nav-item has-sub">
                                         <a href="{{ url('/') }}" class1="nk-nav-link nk-nav-toggle">
-                                            <span class="nk-nav-text">Home</span>
+                                            <span class="nk-nav-text">{{ __('Home') }}</span>
                                         </a>
                                     </li>
                                     <li class="nk-nav-item has-sub">
                                         <a href="#" class="nk-nav-link nk-nav-toggle">
-                                            <span class="nk-nav-text">Features</span>
+                                            <span class="nk-nav-text">{{ __('Features') }}</span>
                                         </a>
                                         <ul class="nk-nav-sub nk-nav-sub-lg">
                                             <li class="nk-nav-item">
@@ -66,8 +66,8 @@
                                                             <em class="icon ni ni-dashboard-fill"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Wakala</span>
-                                                            <span class="sub-text d-block">Mobile money</span>
+                                                            <span class="title">{{ __('Wakala') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Mobile money') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -79,8 +79,8 @@
                                                             <em class="icon ni ni-cart-fill"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Sales & Income</span>
-                                                            <span class="sub-text d-block">Record sales & income</span>
+                                                            <span class="title">{{ __('Sales & Income') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Record sales & income') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -92,8 +92,8 @@
                                                             <em class="icon ni ni-link-group"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Purchases</span>
-                                                            <span class="sub-text d-block">Record purchases</span>
+                                                            <span class="title">{{ __('Purchases') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Record purchases') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -105,8 +105,8 @@
                                                             <em class="icon ni ni-growth-fill"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Expenses</span>
-                                                            <span class="sub-text d-block">Record expenses</span>
+                                                            <span class="title">{{ __('Expenses') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Record expenses') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -118,8 +118,8 @@
                                                             <em class="icon ni ni-img-fill"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Products</span>
-                                                            <span class="sub-text d-block">Inventory &amp; non-inventory</span>
+                                                            <span class="title">{{ __('Products') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Inventory') }} &amp; {{ __('non-inventory') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -131,8 +131,8 @@
                                                             <em class="icon ni ni-home-fill"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Businesses</span>
-                                                            <span class="sub-text d-block">Manage business details</span>
+                                                            <span class="title">{{ __('Businesses') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Manage business details') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -144,8 +144,8 @@
                                                             <em class="icon ni ni-users-fill"></em>
                                                         </div>
                                                         <div class="media-text flex-grow-1">
-                                                            <span class="title">Customers & Suppliers</span>
-                                                            <span class="sub-text d-block">Manage customers & suppliers</span>
+                                                            <span class="title">{{ __('Customers & Suppliers') }}</span>
+                                                            <span class="sub-text d-block">{{ __('Manage customers & suppliers') }}</span>
                                                         </div>
                                                     </div><!-- .media-group -->
                                                 </a>
@@ -154,122 +154,122 @@
                                     </li>
                                     <li class="nk-nav-item has-sub">
                                         <a href="#" class="nk-nav-link nk-nav-toggle">
-                                            <span class="nk-nav-text">Services</span>
+                                            <span class="nk-nav-text">{{ __('Services') }}</span>
                                         </a>
                                         <div class="nk-nav-sub">
                                             <div class="nk-nav-mega nk-nav-mega-lg">
                                                 <div class="nk-nav-col">
-                                                    <h6 class="nk-nav-heading">Sales</h6>
+                                                    <h6 class="nk-nav-heading">{{ __('Sales') }}</h6>
                                                     <ul class="link-list link-list-md link-list-hover-bg-primary">
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Inventory</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Inventory') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Non-inventory</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Non-inventory') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Wakala</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Wakala') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Invoice</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Invoice') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Payerbles</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Payerbles') }}</a>
                                                         </li>
                                                         
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Customers</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Customers') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Sales man</a>
-                                                        </li>
-                                                    </ul>
-                                                    <h6 class="nk-nav-heading">Reports</h6>
-                                                    <ul class="link-list link-list-md link-list-hover-bg-primary">
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Dashboards</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Trends (Charts)</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Excel & PDF</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Sales man') }}</a>
                                                         </li>
                                                     </ul>
-                                                </div><!-- .nk-nav-col -->
-                                                <div class="nk-nav-col">
-                                                    <h6 class="nk-nav-heading">Purchases</h6>
+                                                    <h6 class="nk-nav-heading">{{ __('Reports') }}</h6>
                                                     <ul class="link-list link-list-md link-list-hover-bg-primary">
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Inventory</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Dashboards') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Suppliers</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Trends (Charts)') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Search</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Bills</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Record</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Track</a>
-                                                        </li>
-                                                    </ul>
-                                                    <h6 class="nk-nav-heading">Others</h6>
-                                                    <ul class="link-list link-list-md link-list-hover-bg-primary">
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Search</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Filter</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Sorting</a>
-                                                        </li>
-                                                        <li>
-                                                            <a href="{{ route('dashboard') }}">Transactions</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Excel & PDF') }}</a>
                                                         </li>
                                                     </ul>
                                                 </div><!-- .nk-nav-col -->
                                                 <div class="nk-nav-col">
-                                                    <h6 class="nk-nav-heading">Expenses</h6>
+                                                    <h6 class="nk-nav-heading">{{ __('Purchases') }}</h6>
                                                     <ul class="link-list link-list-md link-list-hover-bg-primary">
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Record</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Inventory') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Track</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Suppliers') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Profit</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Search') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Loss</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Bills') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Products</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Record') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Track') }}</a>
                                                         </li>
                                                     </ul>
-                                                    <h6 class="nk-nav-heading">My account</h6>
+                                                    <h6 class="nk-nav-heading">{{ __('Others') }}</h6>
                                                     <ul class="link-list link-list-md link-list-hover-bg-primary">
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Add business</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Search') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Switch business</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Filter') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Add users</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Sorting') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">User role</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Transactions') }}</a>
+                                                        </li>
+                                                    </ul>
+                                                </div><!-- .nk-nav-col -->
+                                                <div class="nk-nav-col">
+                                                    <h6 class="nk-nav-heading">{{ __('Expenses') }}</h6>
+                                                    <ul class="link-list link-list-md link-list-hover-bg-primary">
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Record') }}</a>
                                                         </li>
                                                         <li>
-                                                            <a href="{{ route('dashboard') }}">Profile</a>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Track') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Profit') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Loss') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Products') }}</a>
+                                                        </li>
+                                                    </ul>
+                                                    <h6 class="nk-nav-heading">{{ __('My account') }}</h6>
+                                                    <ul class="link-list link-list-md link-list-hover-bg-primary">
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Add business') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Switch business') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Add users') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('User role') }}</a>
+                                                        </li>
+                                                        <li>
+                                                            <a href="{{ route('dashboard') }}">{{ __('Profile') }}</a>
                                                         </li>
                                                     </ul>
                                                 </div><!-- .nk-nav-col -->
@@ -281,23 +281,23 @@
                                     </li>
                                     <li class="nk-nav-item has-sub">
                                         <a href="#" class="nk-nav-link nk-nav-toggle">
-                                            <span class="nk-nav-text">About Us</span>
+                                            <span class="nk-nav-text">{{ __('About Us') }}</span>
                                         </a>
                                         <ul class="nk-nav-sub">
                                             <li class="nk-nav-item">
-                                                <a href="{{ url('/contactus') }}" class="nk-nav-link"> Contact us </a>
+                                                <a href="{{ url('/contactus') }}" class="nk-nav-link"> {{ __('Contact us') }} </a>
                                             </li>
                                             <li class="nk-nav-item">
-                                                <a href="{{ url('/aboutus') }}" class="nk-nav-link"> About us </a>
+                                                <a href="{{ url('/aboutus') }}" class="nk-nav-link"> {{ __('About us') }} </a>
                                             </li>
                                             <li class="nk-nav-item">
-                                                <a href="{{ url('/support') }}" class="nk-nav-link"> Support </a>
+                                                <a href="{{ url('/support') }}" class="nk-nav-link"> {{ __('Support') }} </a>
                                             </li>
                                             <li class="nk-nav-item">
-                                                <a href="{{ url('/pricing') }}" class="nk-nav-link" target="_blank"> Pricing </a>
+                                                <a href="{{ url('/pricing') }}" class="nk-nav-link" target="_blank"> {{ __('Pricing') }} </a>
                                             </li>
                                             <li class="nk-nav-item">
-                                                <a href="{{ url('/blog') }}" class="nk-nav-link" target="_blank"> Blog </a>
+                                                <a href="{{ url('/blog') }}" class="nk-nav-link" target="_blank"> {{ __('Blog') }} </a>
                                             </li>
                                         </ul>
                                     </li>
@@ -338,20 +338,20 @@
                                             </div>
                                             <div class="dropdown-content dropdown-content-x-lg py-3 border-bottom border-light">
                                                 <ul class="link-list">
-                                                    <li><a href="{{ url('/dashboard') }}"><em class="icon ni ni-dashboard"></em> <span>Dashboard</span></a></li>
-                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-user"></em> <span>My Profile</span></a></li>
+                                                    <li><a href="{{ url('/dashboard') }}"><em class="icon ni ni-dashboard"></em> <span>{{ __('Dashboard') }}</span></a></li>
+                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-user"></em> <span>{{ __('My Profile') }}</span></a></li>
                                                     @if (Auth::user()->role == "Owner")
-                                                    <li><a href="{{ route('employee.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>My Employees</span></a></li>
-                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>My Businesses</span></a></li>
+                                                    <li><a href="{{ route('employee.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>{{ __('My Employees') }}</span></a></li>
+                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>{{ __('My Businesses') }}</span></a></li>
                                                     @endif
-                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>Account Settings</span></a></li>
+                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>{{ __('Account Settings') }}</span></a></li>
                                                 </ul>
                                             </div>
                                             <div class="dropdown-content dropdown-content-x-lg py-3">
                                                 <form method="POST" action="{{ route('logout') }}">
                                                     @csrf
                                                 <ul class="link-list">
-                                                    <li><a href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();"><em class="icon ni ni-signout"></em> <span>Log Out</span></a></li>
+                                                    <li><a href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();"><em class="icon ni ni-signout"></em> <span>{{ __('Log Out') }}</span></a></li>
                                                 </ul>
                                                 </form>
                                             </div>
@@ -359,11 +359,11 @@
                                     </li>
                                     @else
                                     <li class="nav-item">
-                                        <a href="{{ route('login') }}" class="nav-link">Login </a>
+                                        <a href="{{ route('login') }}" class="nav-link">{{ __('Login') }} </a>
                                     </li>
                                     @if (Route::has('register'))
                                     <li class="nav-item">
-                                        <a href="{{ route('register') }}" class="nav-link">Register </a>
+                                        <a href="{{ route('register') }}" class="nav-link">{{ __('Register') }} </a>
                                     </li>
                                     @endif
                                     @endauth

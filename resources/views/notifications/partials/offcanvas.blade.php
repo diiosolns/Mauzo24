@@ -3,8 +3,8 @@
 @php $recent = auth()->check() ? auth()->user()->notifications()->limit(10)->get() : collect(); @endphp
 <div class="offcanvas offcanvas-end offcanvas-size-lg" id="notificationOffcanvas">
     <div class="offcanvas-header border-bottom border-light">
-        <h5 class="offcanvas-title" id="offcanvasTopLabel">Notifications</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <h5 class="offcanvas-title" id="offcanvasTopLabel">{{ __('Notifications') }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('Close') }}"></button>
     </div>
     <div class="offcanvas-body" data-simplebar>
         @if ($recent->isEmpty())
@@ -26,8 +26,8 @@
             </ul>
         @endif
         <div class="d-flex gap-2 mt-3">
-            <a href="{{ route('notifications.index') }}" class="btn btn-sm btn-primary">Open notification centre</a>
-            <a href="{{ route('notifications.preferences') }}" class="btn btn-sm btn-light">Preferences</a>
+            <a href="{{ route('notifications.index') }}" class="btn btn-sm btn-primary">{{ __('Open notification centre') }}</a>
+            <a href="{{ route('notifications.preferences') }}" class="btn btn-sm btn-light">{{ __('Preferences') }}</a>
         </div>
     </div>
 </div>

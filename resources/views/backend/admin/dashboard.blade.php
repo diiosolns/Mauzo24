@@ -15,13 +15,13 @@
                                                         <div class="d-flex flex-column flex-sm-row-reverse align-items-sm-center justify-content-sm-between">
                                                             <div class="nk-chart-project-active js-pureknob" data-readonly="true" data-size="110" data-angle-offset="0.4" data-angle-start="1" data-angle-end="1" data-value="73" data-track-width="0.15"></div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Active Projects</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Active Projects') }}</h5>
                                                                 <div class="amount h1">284</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> +2.7%
                                                                     </div>
-                                                                    <span class="text-light"> Projects this month</span>
+                                                                    <span class="text-light"> {{ __('Projects this month') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -36,13 +36,13 @@
                                                                 <canvas data-nk-chart="bar" id="earningsChart"></canvas>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Projects Earnings</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Projects Earnings') }}</h5>
                                                                 <div class="amount h1">$169</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 10.5%
                                                                     </div>
-                                                                    <span class="text-light">From last Week</span>
+                                                                    <span class="text-light">{{ __('From last Week') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -57,13 +57,13 @@
                                                                 <canvas data-nk-chart="line" id="totalClientsChart"></canvas>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Total Clients</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Total Clients') }}</h5>
                                                                 <div class="amount h1">970</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 2%
                                                                     </div>
-                                                                    <span class="text-light">Than last month</span>
+                                                                    <span class="text-light">{{ __('Than last month') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -75,16 +75,16 @@
                                                     <div class="card-body">
                                                         <div class="d-flex flex-column flex-sm-row-reverse align-items-sm-center justify-content-sm-between gx-xl-5">
                                                             <div class="nk-chart-project-done js-pureknob" data-readonly="true" data-size="136" data-angle-offset="-.5" data-angle-start=".7" data-angle-end=".7" data-value="65" data-color-fg="#F24A8B" data-track-width="0.15">
-                                                                <span class="knob-title small text-light">Task Done</span>
+                                                                <span class="knob-title small text-light">{{ __('Task Done') }}</span>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Total Task Done</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Total Task Done') }}</h5>
                                                                 <div class="amount h1">768</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 14.2%
                                                                     </div>
-                                                                    <span class="text-light">From last week</span>
+                                                                    <span class="text-light">{{ __('From last week') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -98,7 +98,7 @@
                                             <div class="card-body py-2 flex-grow-0">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">Projects Overview</h5>
+                                                        <h5 class="title">{{ __('Projects Overview') }}</h5>
                                                     </div>
                                                     <div class="card-tools">
                                                         <div class="dropdown">
@@ -108,20 +108,20 @@
                                                             <ul class="dropdown-menu dropdown-menu-sm dropdown-menu-end">
                                                                 <li>
                                                                     <div class="dropdown-header pt-2 pb-0">
-                                                                        <h6 class="mb-0">Options</h6>
+                                                                        <h6 class="mb-0">{{ __('Options') }}</h6>
                                                                     </div>
                                                                 </li>
                                                                 <li>
                                                                     <hr class="dropdown-divider">
                                                                 </li>
                                                                 <li>
-                                                                    <a href="#" class="dropdown-item">7 Days</a>
+                                                                    <a href="#" class="dropdown-item">{{ __('7 Days') }}</a>
                                                                 </li>
                                                                 <li>
-                                                                    <a href="#" class="dropdown-item">15 Days</a>
+                                                                    <a href="#" class="dropdown-item">{{ __('15 Days') }}</a>
                                                                 </li>
                                                                 <li>
-                                                                    <a href="#" class="dropdown-item">30 Days</a>
+                                                                    <a href="#" class="dropdown-item">{{ __('30 Days') }}</a>
                                                                 </li>
                                                             </ul>
                                                         </div><!-- dropdown -->
@@ -132,19 +132,19 @@
                                                 <div class="row g-gs text-center">
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-success">946</div>
-                                                        <span class="smaller">Total Projects</span>
+                                                        <span class="smaller">{{ __('Total Projects') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-primary">280</div>
-                                                        <span class="smaller">Active Projects</span>
+                                                        <span class="smaller">{{ __('Active Projects') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-secondary">586</div>
-                                                        <span class="smaller">Revenue</span>
+                                                        <span class="smaller">{{ __('Revenue') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-warning">9,453</div>
-                                                        <span class="smaller">Working Hours</span>
+                                                        <span class="smaller">{{ __('Working Hours') }}</span>
                                                     </div>
                                                 </div><!-- .row -->
                                                 <div class="nk-chart-project-overview mt-3">
@@ -158,10 +158,10 @@
                                             <div class="card-body py-2 flex-grow-0">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">Projects Stats</h5>
+                                                        <h5 class="title">{{ __('Projects Stats') }}</h5>
                                                     </div>
                                                     <div class="card-tools d-none d-sm-inline-block">
-                                                        <a href="#" class="btn btn-sm btn-soft btn-secondary">Export Report</a>
+                                                        <a href="#" class="btn btn-sm btn-soft btn-secondary">{{ __('Export Report') }}</a>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                             </div><!-- .card-body -->
@@ -170,22 +170,22 @@
                                                     <thead class="table-light table-head-sm">
                                                         <tr>
                                                             <th class="tb-col">
-                                                                <span class="overline-title">items</span>
+                                                                <span class="overline-title">{{ __('items') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end tb-col-xxl">
-                                                                <span class="overline-title">budget</span>
+                                                                <span class="overline-title">{{ __('budget') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end tb-col-sm">
-                                                                <span class="overline-title">progress</span>
+                                                                <span class="overline-title">{{ __('progress') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end  tb-col-xxl">
-                                                                <span class="overline-title">asign</span>
+                                                                <span class="overline-title">{{ __('asign') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">status</span>
+                                                                <span class="overline-title">{{ __('status') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title"><span class="d-none d-sm-inline-blcok">due</span> date</span>
+                                                                <span class="overline-title"><span class="d-none d-sm-inline-blcok">{{ __('due') }}</span> {{ __('date') }}</span>
                                                             </th>
                                                         </tr>
                                                     </thead>
@@ -197,8 +197,8 @@
                                                                         <img src="./images/product/a.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="#" class="title">Create Wireframe</a>
-                                                                        <span class="text smaller">Esther Howard</span>
+                                                                        <a href="#" class="title">{{ __('Create Wireframe') }}</a>
+                                                                        <span class="text smaller">{{ __('Esther Howard') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -215,22 +215,22 @@
                                                             </td>
                                                             <td class="tb-col tb-col-end  tb-col-xxl">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="David">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('David') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Sanjoy">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Sanjoy') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Kinchit">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Kinchit') }}">
                                                                         <img src="./images/avatar/c.jpg" alt="">
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="badge text-bg-info-soft">In progress</span>
+                                                                <span class="badge text-bg-info-soft">{{ __('In progress') }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">07 Sep 2022</span>
+                                                                <span class="small">{{ __('07 Sep 2022') }}</span>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -240,8 +240,8 @@
                                                                         <img src="./images/product/b.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="#" class="title">Divine Opulence</a>
-                                                                        <span class="text smaller">Jenny Wilson</span>
+                                                                        <a href="#" class="title">{{ __('Divine Opulence') }}</a>
+                                                                        <span class="text smaller">{{ __('Jenny Wilson') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -258,22 +258,22 @@
                                                             </td>
                                                             <td class="tb-col tb-col-end tb-col-xxl">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/c.jpg" alt="">
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="badge text-bg-success-soft">Completed</span>
+                                                                <span class="badge text-bg-success-soft">{{ __('Completed') }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">12 Aug 2022</span>
+                                                                <span class="small">{{ __('12 Aug 2022') }}</span>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -283,8 +283,8 @@
                                                                         <img src="./images/product/c.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="#" class="title">Charto CRM</a>
-                                                                        <span class="text smaller">Cody Fisher</span>
+                                                                        <a href="#" class="title">{{ __('Charto CRM') }}</a>
+                                                                        <span class="text smaller">{{ __('Cody Fisher') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -301,19 +301,19 @@
                                                             </td>
                                                             <td class="tb-col tb-col-end tb-col-xxl">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="badge text-bg-info-soft">In progress</span>
+                                                                <span class="badge text-bg-info-soft">{{ __('In progress') }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">18 Oct 2022</span>
+                                                                <span class="small">{{ __('18 Oct 2022') }}</span>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -323,8 +323,8 @@
                                                                         <img src="./images/product/d.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="#" class="title">Mountain Trip Kit </a>
-                                                                        <span class="text smaller">Savannah Nguyen</span>
+                                                                        <a href="#" class="title">{{ __('Mountain Trip Kit') }} </a>
+                                                                        <span class="text smaller">{{ __('Savannah Nguyen') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -341,19 +341,19 @@
                                                             </td>
                                                             <td class="tb-col tb-col-end tb-col-xxl">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Jhon">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Jhon') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Marku">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Marku') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="badge text-bg-warning-soft">Pending</span>
+                                                                <span class="badge text-bg-warning-soft">{{ __('Pending') }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">25 Jul 2022</span>
+                                                                <span class="small">{{ __('25 Jul 2022') }}</span>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -363,8 +363,8 @@
                                                                         <img src="./images/product/e.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="#" class="title">Chat Application</a>
-                                                                        <span class="text smaller">Jane Cooper</span>
+                                                                        <a href="#" class="title">{{ __('Chat Application') }}</a>
+                                                                        <span class="text smaller">{{ __('Jane Cooper') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -381,22 +381,22 @@
                                                             </td>
                                                             <td class="tb-col tb-col-end tb-col-xxl">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Kevin">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Kevin') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Ebadot">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Ebadot') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/c.jpg" alt="">
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="badge text-bg-info-soft">In progress</span>
+                                                                <span class="badge text-bg-info-soft">{{ __('In progress') }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">07 Sep 2022</span>
+                                                                <span class="small">{{ __('07 Sep 2022') }}</span>
                                                             </td>
                                                         </tr>
                                                         <tr>
@@ -406,8 +406,8 @@
                                                                         <img src="./images/product/a.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="#" class="title">Mountain Trip Kit </a>
-                                                                        <span class="text smaller">Jane Cooper</span>
+                                                                        <a href="#" class="title">{{ __('Mountain Trip Kit') }} </a>
+                                                                        <span class="text smaller">{{ __('Jane Cooper') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -424,19 +424,19 @@
                                                             </td>
                                                             <td class="tb-col tb-col-end tb-col-xxl">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Jane Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Jane Smith') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </div>
-                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <div class="media media-xs media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="badge text-bg-info-soft">In progress</span>
+                                                                <span class="badge text-bg-info-soft">{{ __('In progress') }}</span>
                                                             </td>
                                                             <td class="tb-col tb-col-end">
-                                                                <span class="small">25 Jul 2022</span>
+                                                                <span class="small">{{ __('25 Jul 2022') }}</span>
                                                             </td>
                                                         </tr>
                                                     </tbody>
@@ -450,41 +450,41 @@
                                                 <div class="row g-gs">
                                                     <div class="col-sm-6">
                                                         <div class="card-title">
-                                                            <div class="mb-1 small">Next Delivery</div>
-                                                            <h2 class="title">Chat Application</h2>
+                                                            <div class="mb-1 small">{{ __('Next Delivery') }}</div>
+                                                            <h2 class="title">{{ __('Chat Application') }}</h2>
                                                         </div>
                                                         <div class="media-group my-4">
                                                             <div class="media media-md media-middle media-circle">
                                                                 <img src="./images/avatar/a.jpg" alt="">
                                                             </div>
                                                             <div class="media-text">
-                                                                <span class="title">Jenny Wilson</span>
-                                                                <span class="text smaller">Manager</span>
+                                                                <span class="title">{{ __('Jenny Wilson') }}</span>
+                                                                <span class="text smaller">{{ __('Manager') }}</span>
                                                             </div>
                                                         </div>
-                                                        <p class="small">Flat cartoony illustrations with vivid unblended colors and asymmetrical beautiful purple hair lady</p>
+                                                        <p class="small">{{ __('Flat cartoony illustrations with vivid unblended colors and asymmetrical beautiful purple hair lady') }}</p>
                                                         <div class="list-group-dotted mt-4 mb-5">
                                                             <div class="list-group-wrap">
                                                                 <div class="p-3">
-                                                                    <div class="h5 mb-0">25 Oct 2022</div>
-                                                                    <span class="smaller">Due Date</span>
+                                                                    <div class="h5 mb-0">{{ __('25 Oct 2022') }}</div>
+                                                                    <span class="smaller">{{ __('Due Date') }}</span>
                                                                 </div>
                                                                 <div class="p-3">
                                                                     <div class="h5 mb-0">$58,642</div>
-                                                                    <span class="smaller">Budget</span>
+                                                                    <span class="smaller">{{ __('Budget') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="d-flex flex-wrap gap g-3">
                                                             <div class="gap-col">
-                                                                <a href="#" class="btn btn-sm btn-soft btn-primary"><span>View Project</span><em class="icon ni ni-external-alt"></em></a>
+                                                                <a href="#" class="btn btn-sm btn-soft btn-primary"><span>{{ __('View Project') }}</span><em class="icon ni ni-external-alt"></em></a>
                                                             </div>
                                                             <div class="gap-col">
                                                                 <div class="media-group media-group-overlap">
-                                                                    <a href="#" class="media media-sm media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Alex Smith">
+                                                                    <a href="#" class="media media-sm media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Alex Smith') }}">
                                                                         <img src="./images/avatar/a.jpg" alt="">
                                                                     </a>
-                                                                    <a href="#" class="media media-sm media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="Kevin Martin">
+                                                                    <a href="#" class="media media-sm media-circle media-border border-white" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('Kevin Martin') }}">
                                                                         <img src="./images/avatar/b.jpg" alt="">
                                                                     </a>
                                                                 </div>
@@ -503,7 +503,7 @@
                                             <div class="card-body">
                                                 <div class="card-title-group">
                                                     <div class="card-title mb-0">
-                                                        <h5 class="title">Avg. Agent Earnings</h5>
+                                                        <h5 class="title">{{ __('Avg. Agent Earnings') }}</h5>
                                                     </div>
                                                     <div class="card-tools">
                                                         <div class="dropdown">
@@ -513,20 +513,20 @@
                                                             <ul class="dropdown-menu dropdown-menu-sm dropdown-menu-end">
                                                                 <li>
                                                                     <div class="dropdown-header pt-2 pb-0">
-                                                                        <h6 class="mb-0">Options</h6>
+                                                                        <h6 class="mb-0">{{ __('Options') }}</h6>
                                                                     </div>
                                                                 </li>
                                                                 <li>
                                                                     <hr class="dropdown-divider">
                                                                 </li>
                                                                 <li>
-                                                                    <a href="#" class="dropdown-item">7 Days</a>
+                                                                    <a href="#" class="dropdown-item">{{ __('7 Days') }}</a>
                                                                 </li>
                                                                 <li>
-                                                                    <a href="#" class="dropdown-item">15 Days</a>
+                                                                    <a href="#" class="dropdown-item">{{ __('15 Days') }}</a>
                                                                 </li>
                                                                 <li>
-                                                                    <a href="#" class="dropdown-item">30 Days</a>
+                                                                    <a href="#" class="dropdown-item">{{ __('30 Days') }}</a>
                                                                 </li>
                                                             </ul>
                                                         </div><!-- dropdown -->
@@ -538,21 +538,21 @@
                                                         <div class="change up">
                                                             <em class="icon ni ni-trend-up"></em> +2%
                                                         </div>
-                                                        <span>than last Week</span>
+                                                        <span>{{ __('than last Week') }}</span>
                                                     </div>
                                                 </div><!-- .amount-wrap -->
                                                 <div class="list-group-dotted">
                                                     <div class="list-group-wrap flex-column">
                                                         <div class="py-1 px-2">
                                                             <div class="d-flex flex-wrap justify-content-between">
-                                                                <span class="small">2:30 PM</span>
+                                                                <span class="small">{{ __('2:30 PM') }}</span>
                                                                 <span class="small">$5,256.26</span>
                                                                 <span class="change down small">-129.34</span>
                                                             </div>
                                                         </div>
                                                         <div class="py-1 px-2">
                                                             <div class="d-flex flex-wrap justify-content-between">
-                                                                <span class="small">3:55 PM</span>
+                                                                <span class="small">{{ __('3:55 PM') }}</span>
                                                                 <span class="small">$5,837.34</span>
                                                                 <span class="change up small">+539.84</span>
                                                             </div>
@@ -570,8 +570,8 @@
                                             <div class="card-body">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title mb-1">Daily Task</h5>
-                                                        <p class="small">Percentage of product a user demands</p>
+                                                        <h5 class="title mb-1">{{ __('Daily Task') }}</h5>
+                                                        <p class="small">{{ __('Percentage of product a user demands') }}</p>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                                 <ul class="nk-schedule mt-4">
@@ -580,7 +580,7 @@
                                                             <div class="nk-schedule-symbol active"></div>
                                                             <div class="nk-schedule-content">
                                                                 <span class="smaller">10:00</span>
-                                                                <div class="h6 mb-0">IOS Dev Team Meeting</div>
+                                                                <div class="h6 mb-0">{{ __('IOS Dev Team Meeting') }}</div>
                                                             </div>
                                                         </div>
                                                     </li>
@@ -589,7 +589,7 @@
                                                             <div class="nk-schedule-symbol active"></div>
                                                             <div class="nk-schedule-content">
                                                                 <span class="smaller">12:00</span>
-                                                                <div class="h6 mb-0">Believing is the absence of doubt</div>
+                                                                <div class="h6 mb-0">{{ __('Believing is the absence of doubt') }}</div>
                                                             </div>
                                                         </div>
                                                     </li>
@@ -598,7 +598,7 @@
                                                             <div class="nk-schedule-symbol"></div>
                                                             <div class="nk-schedule-content">
                                                                 <span class="smaller">16:00</span>
-                                                                <div class="h6 mb-0">Start with a baseline</div>
+                                                                <div class="h6 mb-0">{{ __('Start with a baseline') }}</div>
                                                             </div>
                                                         </div>
                                                     </li>
@@ -607,7 +607,7 @@
                                                             <div class="nk-schedule-symbol"></div>
                                                             <div class="nk-schedule-content">
                                                                 <span class="smaller">18:00</span>
-                                                                <div class="h6 mb-0">Break through self doubt and fear</div>
+                                                                <div class="h6 mb-0">{{ __('Break through self doubt and fear') }}</div>
                                                             </div>
                                                         </div>
                                                     </li>
@@ -620,10 +620,10 @@
                                             <div class="card-body py-2 flex-grow-0">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">Members of Employee</h5>
+                                                        <h5 class="title">{{ __('Members of Employee') }}</h5>
                                                     </div>
                                                     <div class="card-tools d-none d-sm-inline-block">
-                                                        <a href="#" class="btn btn-sm btn-soft btn-secondary"><span>Add Member</span></a>
+                                                        <a href="#" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('Add Member') }}</span></a>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                             </div><!-- .card-body -->
@@ -632,13 +632,13 @@
                                                     <thead class="table-light table-head-sm">
                                                         <tr>
                                                             <th class="tb-col">
-                                                                <span class="overline-title">members</span>
+                                                                <span class="overline-title">{{ __('members') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">tasks</span>
+                                                                <span class="overline-title">{{ __('tasks') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end tb-col-sm">
-                                                                <span class="overline-title">status</span>
+                                                                <span class="overline-title">{{ __('status') }}</span>
                                                             </th>
                                                         </tr>
                                                     </thead>
@@ -650,8 +650,8 @@
                                                                         <img src="./images/product/a.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <span class="title">Timothy Smith</span>
-                                                                        <span class="text smaller">Product Manager</span>
+                                                                        <span class="title">{{ __('Timothy Smith') }}</span>
+                                                                        <span class="text smaller">{{ __('Product Manager') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -669,8 +669,8 @@
                                                                         <img src="./images/product/b.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <span class="title">Alexis Clarke</span>
-                                                                        <span class="text smaller">React Developer</span>
+                                                                        <span class="title">{{ __('Alexis Clarke') }}</span>
+                                                                        <span class="text smaller">{{ __('React Developer') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -688,8 +688,8 @@
                                                                         <img src="./images/product/c.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <span class="title">Herbert Stokes</span>
-                                                                        <span class="text smaller">Lead Designer</span>
+                                                                        <span class="title">{{ __('Herbert Stokes') }}</span>
+                                                                        <span class="text smaller">{{ __('Lead Designer') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -707,8 +707,8 @@
                                                                         <img src="./images/product/d.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <span class="title">Nancy Martino</span>
-                                                                        <span class="text smaller">UI/UX Designer</span>
+                                                                        <span class="title">{{ __('Nancy Martino') }}</span>
+                                                                        <span class="text smaller">{{ __('UI/UX Designer') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -726,8 +726,8 @@
                                                                         <img src="./images/product/e.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <span class="title">Michael Morris</span>
-                                                                        <span class="text smaller">Lead Developer</span>
+                                                                        <span class="title">{{ __('Michael Morris') }}</span>
+                                                                        <span class="text smaller">{{ __('Lead Developer') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>
@@ -745,8 +745,8 @@
                                                                         <img src="./images/product/b.jpg" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <span class="title">Glen Matney</span>
-                                                                        <span class="text smaller">Lead Designer</span>
+                                                                        <span class="title">{{ __('Glen Matney') }}</span>
+                                                                        <span class="text smaller">{{ __('Lead Designer') }}</span>
                                                                     </div>
                                                                 </div>
                                                             </td>

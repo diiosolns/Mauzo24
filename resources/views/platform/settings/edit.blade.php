@@ -1,6 +1,6 @@
 @extends('platform.layouts.app')
-@section('title', 'Platform settings')
-@section('subtitle', 'Branding, support contacts, notifications, subscription rules and feature flags')
+@section('title', __('Platform settings'))
+@section('subtitle', __('Branding, support contacts, notifications, subscription rules and feature flags'))
 
 @section('content')
 <form method="POST" action="{{ route('platform.settings.update') }}">
@@ -22,11 +22,11 @@
                         @elseif ($key === 'subscriptions.enforcement')
                             <label class="form-label" for="{{ $field }}">{{ $labels[$key] }}</label>
                             <select id="{{ $field }}" name="{{ $field }}" class="form-select">
-                                <option value="off" @selected($value === 'off')>Off — never restrict</option>
-                                <option value="warn" @selected($value === 'warn')>Warn — show banners only</option>
-                                <option value="enforce" @selected($value === 'enforce')>Enforce — read-only until renewed</option>
+                                <option value="off" @selected($value === 'off')>{{ __('Off — never restrict') }}</option>
+                                <option value="warn" @selected($value === 'warn')>{{ __('Warn — show banners only') }}</option>
+                                <option value="enforce" @selected($value === 'enforce')>{{ __('Enforce — read-only until renewed') }}</option>
                             </select>
-                            <div class="form-text">Enforce blocks all write actions (sales, purchases, edits) for expired or suspended subscriptions; viewing still works. Businesses without a subscription are never restricted.</div>
+                            <div class="form-text">{{ __('Enforce blocks all write actions (sales, purchases, edits) for expired or suspended subscriptions; viewing still works. Businesses without a subscription are never restricted.') }}</div>
                         @elseif ($key === 'subscriptions.trial_plan')
                             <label class="form-label" for="{{ $field }}">{{ $labels[$key] }}</label>
                             <select id="{{ $field }}" name="{{ $field }}" class="form-select">@foreach ($plans as $p)<option value="{{ $p->code }}" @selected($value === $p->code)>{{ $p->name }}</option>@endforeach</select>
@@ -35,7 +35,7 @@
                             <textarea id="{{ $field }}" name="{{ $field }}" rows="3" class="form-control" maxlength="1000">{{ $value }}</textarea>
                         @elseif ($key === 'branding.primary_color')
                             <label class="form-label" for="{{ $field }}">{{ $labels[$key] }}</label>
-                            <div class="d-flex gap-2"><input type="color" class="form-control form-control-color" value="{{ $value }}" oninput="document.getElementById('{{ $field }}').value=this.value" aria-label="Pick colour"><input id="{{ $field }}" name="{{ $field }}" class="form-control" value="{{ $value }}" pattern="#[0-9a-fA-F]{6}"></div>
+                            <div class="d-flex gap-2"><input type="color" class="form-control form-control-color" value="{{ $value }}" oninput="document.getElementById('{{ $field }}').value=this.value" aria-label="{{ __('Pick colour') }}"><input id="{{ $field }}" name="{{ $field }}" class="form-control" value="{{ $value }}" pattern="#[0-9a-fA-F]{6}"></div>
                         @else
                             <label class="form-label" for="{{ $field }}">{{ $labels[$key] }}</label>
                             <input id="{{ $field }}" name="{{ $field }}" class="form-control" value="{{ $value }}"
@@ -47,6 +47,6 @@
         </div>
         @endforeach
     </div>
-    <div class="text-end mt-3"><button class="btn btn-primary" type="submit">Save settings</button></div>
+    <div class="text-end mt-3"><button class="btn btn-primary" type="submit">{{ __('Save settings') }}</button></div>
 </form>
 @endsection

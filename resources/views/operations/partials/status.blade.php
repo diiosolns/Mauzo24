@@ -8,4 +8,4 @@
         'balanced' => ['Balanced', 'success'], 'difference' => ['Difference', 'warning']];
     [$label, $tone] = $map[$st] ?? [$st, 'secondary'];
 @endphp
-<span class="badge text-bg-{{ $tone }}-soft">{{ $label }}</span>@if (($category ?? null) === 'Return')<span class="badge text-bg-info-soft ms-1">Return</span>@endif
+<span class="badge text-bg-{{ $tone }}-soft">{{ $label }}</span>@if (($category ?? null) === 'Return')<span class="badge text-bg-info-soft ms-1">{{ __('Return') }}</span>@endif

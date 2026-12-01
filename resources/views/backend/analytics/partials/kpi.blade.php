@@ -8,15 +8,15 @@
                 <div class="m24d-kpi-value" data-value>{{ ($na ?? false) ? '—' : $value }}</div>
                 <div class="m24d-kpi-sub">
                     @if ($na ?? false)
-                        <span class="text-soft">Not part of the selected filters</span>
+                        <span class="text-soft">{{ __('Not part of the selected filters') }}</span>
                     @else
                         @isset($growth)
                             @if ($growth !== null)
-                                <span class="m24d-badge {{ $growth >= 0 ? 'm24d-up' : 'm24d-down' }}" title="Compared with the previous period of the same length">
+                                <span class="m24d-badge {{ $growth >= 0 ? 'm24d-up' : 'm24d-down' }}" title="{{ __('Compared with the previous period of the same length') }}">
                                     <em class="icon ni {{ $growth >= 0 ? 'ni-arrow-up' : 'ni-arrow-down' }}"></em>{{ number_format(abs($growth), 1) }}%
                                 </span>
                             @else
-                                <span class="m24d-badge m24d-flat" title="No data in the previous period">new</span>
+                                <span class="m24d-badge m24d-flat" title="{{ __('No data in the previous period') }}">{{ __('new') }}</span>
                             @endif
                         @endisset
                         <span>{{ $sub ?? '' }}</span>

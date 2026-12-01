@@ -1,23 +1,23 @@
 @extends('platform.layouts.app')
-@section('title', 'Legacy subscription payments')
-@section('subtitle', 'Read-only records from the original subscription_payment table (kept unchanged)')
-@section('actions')<a href="{{ route('platform.payments.index') }}" class="btn btn-light">Back to payments</a>@endsection
+@section('title', __('Legacy subscription payments'))
+@section('subtitle', __('Read-only records from the original subscription_payment table (kept unchanged)'))
+@section('actions')<a href="{{ route('platform.payments.index') }}" class="btn btn-light">{{ __('Back to payments') }}</a>@endsection
 
 @section('content')
 <div class="card">
     <div class="card-body border-bottom">
         <form method="GET" class="row g-2 align-items-end">
-            <div class="col-md-5"><label class="form-label small" for="q">Search</label><input type="search" id="q" name="q" class="form-control" value="{{ request('q') }}" placeholder="Invoice no, control no or pay no"></div>
-            <div class="col-md-3"><label class="form-label small" for="paid">Paid</label><select id="paid" name="paid" class="form-select"><option value="">Any</option><option @selected(request('paid')==='Yes')>Yes</option><option @selected(request('paid')==='No')>No</option></select></div>
-            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
-            <div class="col-md-2 small text-md-end">Total marked paid<br><strong>TZS {{ number_format($totalPaid, 2) }}</strong></div>
+            <div class="col-md-5"><label class="form-label small" for="q">{{ __('Search') }}</label><input type="search" id="q" name="q" class="form-control" value="{{ request('q') }}" placeholder="{{ __('Invoice no, control no or pay no') }}"></div>
+            <div class="col-md-3"><label class="form-label small" for="paid">{{ __('Paid') }}</label><select id="paid" name="paid" class="form-select"><option value="">{{ __('Any') }}</option><option @selected(request('paid')==='Yes')>{{ __('Yes') }}</option><option @selected(request('paid')==='No')>{{ __('No') }}</option></select></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">{{ __('Filter') }}</button></div>
+            <div class="col-md-2 small text-md-end">{{ __('Total marked paid') }}<br><strong>{{ __('TZS') }} {{ number_format($totalPaid, 2) }}</strong></div>
         </form>
     </div>
     @if ($records->isEmpty())
         @include('platform.partials.empty', ['icon' => 'ni-archive', 'title' => 'No legacy payment records'])
     @else
     <div class="table-responsive"><table class="table mb-0 small">
-        <thead class="table-light"><tr><th>#</th><th>User</th><th>Invoice no</th><th>Control no</th><th>Pay no</th><th>Amount</th><th>Period</th><th>Method</th><th>Paid</th><th>Receipt</th><th>Status</th><th>Expiry</th><th>Created</th></tr></thead>
+        <thead class="table-light"><tr><th>#</th><th>{{ __('User') }}</th><th>{{ __('Invoice no') }}</th><th>{{ __('Control no') }}</th><th>{{ __('Pay no') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Period') }}</th><th>{{ __('Method') }}</th><th>{{ __('Paid') }}</th><th>{{ __('Receipt') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expiry') }}</th><th>{{ __('Created') }}</th></tr></thead>
         <tbody>
         @foreach ($records as $r)
             <tr>

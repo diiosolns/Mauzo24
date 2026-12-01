@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <base href="../../">
@@ -7,7 +7,7 @@
     <meta name="author" content="Softnio">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Multi-purpose admin dashboard template that especially build for programmers.">
-    <title>Mauzo24 - Login</title>
+    <title>{{ __('Mauzo24 - Login') }}</title>
     <link rel="shortcut icon" href="backend/images/favicon.png">
     <link rel="stylesheet" href="backend/assets/css/style.css?v1.1.1">
     @include('partials.theme-head')
@@ -36,8 +36,8 @@
                                     </div> -->
                                     <div class="nk-block-head">
                                         <div class="nk-block-head-content">
-                                            <h3 class="nk-block-title mb-1">Login to Account</h3>
-                                            <p class="small">Please sign-in to your account and start the adventure.</p>
+                                            <h3 class="nk-block-title mb-1">{{ __('Login to Account') }}</h3>
+                                            <p class="small">{{ __('Please sign-in to your account and start the adventure.') }}</p>
                                         </div>
                                     </div>
                                     <form method="POST" action="{{ route('login') }}">
@@ -45,14 +45,14 @@
                                         <div class="row gy-3">
                                             <!-- Phone number field -->
                                             <div class="col-12">
-                                                <label for="phone" class="form-label">Phone number</label>
-                                                <input type="text" class="form-control" id="phone" name="phone" :value="old('phone')" required autofocus autocomplete="phone" placeholder="Enter phone number">
+                                                <label for="phone" class="form-label">{{ __('Phone number') }}</label>
+                                                <input type="text" class="form-control" id="phone" name="phone" :value="old('phone')" required autofocus autocomplete="phone" placeholder="{{ __('Enter phone number') }}">
                                             </div>
 
                                             <!-- Password field -->
                                             <div class="col-12">
-                                                <label for="password" class="form-label">Password</label>
-                                                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+                                                <label for="password" class="form-label">{{ __('Password') }}</label>
+                                                <input type="password" class="form-control" id="password" name="password" required autocomplete="current-password" placeholder="{{ __('Enter password') }}">
                                             </div>
 
                                             <!-- Error Message -->
@@ -82,7 +82,7 @@
                                             <!-- Submit Button -->
                                             <div class="col-12">
                                                 <div class="d-grid">
-                                                    <button class="btn btn-primary" type="submit">Login to account</button>
+                                                    <button class="btn btn-primary" type="submit">{{ __('Login to account') }}</button>
                                                 </div>
                                             </div>
                                         </div><!-- .row -->
@@ -90,24 +90,24 @@
 
 
                                     <!-- <div class="my-3 text-center">
-                                        <h6 class="overline-title overline-title-sep"><span>OR</span></h6>
+                                        <h6 class="overline-title overline-title-sep"><span>{{ __('OR') }}</span></h6>
                                     </div> -->
                                     <!-- <div class="row g-2">
                                         <div class="col-sm-6">
                                             <a href="#" class="btn btn-outline-light w-100">
                                                 <img src="backend/images/icon/d.png" alt="" class="icon">
-                                                <span class="fw-medium">With Google</span>
+                                                <span class="fw-medium">{{ __('With Google') }}</span>
                                             </a>
                                         </div>
                                         <div class="col-sm-6">
                                             <a href="#" class="btn btn-outline-light w-100">
                                                 <img src="backend/images/icon/b.png" alt="" class="icon">
-                                                <span class="fw-medium">With Facebook</span>
+                                                <span class="fw-medium">{{ __('With Facebook') }}</span>
                                             </a>
                                         </div>
                                     </div> --><!-- .row -->
                                     <div class="text-center mt-4">
-                                        <p class="small">Don't have an account? <a href="{{ route('register') }}">Register</a></p>
+                                        <p class="small">{{ __('Don\'t have an account?') }} <a href="{{ route('register') }}">{{ __('Register') }}</a></p>
                                     </div>
                                 </div><!-- .card-body -->
                             </div><!-- .card -->
@@ -116,8 +116,8 @@
                             <div class="card-body is-theme ps-lg-4 pt-5 pt-lg-0">
                                 <div class="row">
                                     <div class="col-sm-8">
-                                        <div class="h1 title mb-3">Welcome back to <br>Mauzo24.</div>
-                                        <p>Transform your business with our all-in-one POS system. Whether you're managing sales, inventory, or customer data, we’ve got you covered for a seamless and efficient retail experience.</p>
+                                        <div class="h1 title mb-3">{{ __('Welcome back to') }} <br>{{ __('Mauzo24.') }}</div>
+                                        <p>{{ __('Transform your business with our all-in-one POS system. Whether you\'re managing sales, inventory, or customer data, we’ve got you covered for a seamless and efficient retail experience.') }}</p>
                                     </div>
                                 </div><!-- .row -->
                                 <div class="mt-5 pt-4">
@@ -135,7 +135,7 @@
                                             <img src="backend/images/avatar/dd.jpg" alt="">
                                         </div>
                                     </div>
-                                    <p class="small mt-2">More than 2k people joined us, it's your turn</p>
+                                    <p class="small mt-2">{{ __('More than 2k people joined us, it\'s your turn') }}</p>
                                 </div>
                             </div><!-- .card-body -->
                         </div><!-- .col -->

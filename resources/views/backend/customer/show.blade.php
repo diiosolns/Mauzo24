@@ -11,8 +11,8 @@
                                             <h2 class="nk-block-title">{{ $customer->name }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('customer.index') }}">transs & Suppliers</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('customer.index') }}">{{ __('transs & Suppliers') }}</a></li>
                                                         <li class="breadcrumb-item active" aria-current="page">{{ $customer->type }}</li>
                                                     </ol>
                                                 </nav>
@@ -48,19 +48,19 @@
                                             <thead class="table-light">
                                                 <tr>
                                                     <th class="tb-col">
-                                                        <span class="overline-title">Trans ID</span>
+                                                        <span class="overline-title">{{ __('Trans ID') }}</span>
                                                     </th>
                                                     <th class="tb-col">
-                                                        <span class="overline-title">Amount (TZS)</span>
+                                                        <span class="overline-title">{{ __('Amount (TZS)') }}</span>
                                                     </th>
                                                     <th class="tb-col">
-                                                        <span class="overline-title">Paid (TZS)</span>
+                                                        <span class="overline-title">{{ __('Paid (TZS)') }}</span>
                                                     </th>
                                                     <th class="tb-col tb-col-xl">
-                                                        <span class="overline-title">Type</span>
+                                                        <span class="overline-title">{{ __('Type') }}</span>
                                                     </th>
                                                     <th class="tb-col tb-col-xl">
-                                                        <span class="overline-title">Date</span>
+                                                        <span class="overline-title">{{ __('Date') }}</span>
                                                     </th>
                                                     <th class="tb-col tb-col-end">
                                                         <span class="overline-title"><em class="icon ni ni-more-v"></em></span>
@@ -94,7 +94,7 @@
                                                                 <div class="dropdown-content py-1">
                                                                     <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                         <li>
-                                                                            <a href="{{ route('sales.show', $trans->transid) }}"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                            <a href="{{ route('sales.show', $trans->transid) }}"><em class="icon ni ni-eye"></em><span>{{ __('View Details') }}</span></a>
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -111,7 +111,7 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller"></span> TZS  {{ number_format(($TotalBuy+$TotalSale),0) }}</div>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller"></span> {{ __('TZS') }}  {{ number_format(($TotalBuy+$TotalSale),0) }}</div>
                                                             </div>
                                                             <ul class="nk-data-list-group d-flex flex-column flex-sm-row flex-md-column gap g-4 pt-5">
                                                                 <li class="nk-data-list-item">
@@ -120,7 +120,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($TotalSale,0) }}</div>
-                                                                        <span class="smaller">Revenue</span>
+                                                                        <span class="smaller">{{ __('Revenue') }}</span>
                                                                     </div>
                                                                 </li>
                                                                 <li class="nk-data-list-item">
@@ -129,7 +129,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($TotalSale-$PaidSale,0) }}</div>
-                                                                        <span class="smaller">Receivables</span>
+                                                                        <span class="smaller">{{ __('Receivables') }}</span>
                                                                     </div>
                                                                 </li>
                                                                 <li class="nk-data-list-item">
@@ -138,7 +138,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($TotalBuy,0) }}</div>
-                                                                        <span class="smaller">Spendings</span>
+                                                                        <span class="smaller">{{ __('Spendings') }}</span>
                                                                     </div>
                                                                 </li>
                                                                 <li class="nk-data-list-item">
@@ -147,7 +147,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($TotalBuy-$PaidBuy,0) }}</div>
-                                                                        <span class="smaller">Bill</span>
+                                                                        <span class="smaller">{{ __('Bill') }}</span>
                                                                     </div>
                                                                 </li>
                                                             </ul>

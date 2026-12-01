@@ -1,20 +1,20 @@
 @extends(($platform ?? false) ? 'platform.layouts.app' : 'layouts.business')
-@section('title', 'Reports')
+@section('title', __('Reports'))
 @section('subtitle', ($platform ?? false) ? 'Platform reports: businesses, users, subscriptions and payments.' : 'Every report uses the same figures as the dashboard and exports to Excel, PDF or CSV.')
 @section('actions')
     <div class="d-flex flex-wrap gap-2">
         @if ($platform ?? false)
-            <a href="{{ route('platform.reports.history') }}" class="btn btn-light"><em class="icon ni ni-download"></em><span>Export history</span></a>
+            <a href="{{ route('platform.reports.history') }}" class="btn btn-light"><em class="icon ni ni-download"></em><span>{{ __('Export history') }}</span></a>
         @else
-            @can('reports.export')<a href="{{ route('reports.history') }}" class="btn btn-light"><em class="icon ni ni-download"></em><span>Export history</span></a>@endcan
-            @can('reports.schedule')<a href="{{ route('reports.schedules.index') }}" class="btn btn-light"><em class="icon ni ni-clock"></em><span>Scheduled reports @if ($scheduleCount)<span class="badge text-bg-primary ms-1">{{ $scheduleCount }}</span>@endif</span></a>@endcan
+            @can('reports.export')<a href="{{ route('reports.history') }}" class="btn btn-light"><em class="icon ni ni-download"></em><span>{{ __('Export history') }}</span></a>@endcan
+            @can('reports.schedule')<a href="{{ route('reports.schedules.index') }}" class="btn btn-light"><em class="icon ni ni-clock"></em><span>{{ __('Scheduled reports') }} @if ($scheduleCount)<span class="badge text-bg-primary ms-1">{{ $scheduleCount }}</span>@endif</span></a>@endcan
         @endif
     </div>
 @endsection
 @section('content')
 <div class="card card-bordered mb-3"><div class="card-body py-3">
-    <label class="visually-hidden" for="reportSearch">Find a report</label>
-    <input id="reportSearch" type="search" class="form-control" placeholder="Find a report — e.g. profit, stock, customer, tax" autocomplete="off">
+    <label class="visually-hidden" for="reportSearch">{{ __('Find a report') }}</label>
+    <input id="reportSearch" type="search" class="form-control" placeholder="{{ __('Find a report — e.g. profit, stock, customer, tax') }}" autocomplete="off">
 </div></div>
 
 @forelse ($groups as $group => $reports)
@@ -27,7 +27,7 @@
                         <div class="card-body">
                             <h6 class="mb-1">{{ $r->title }}</h6>
                             <p class="small text-soft mb-0">{{ $r->description }}</p>
-                            @if ($r->note && str_contains($r->note, 'Simplified'))<span class="badge text-bg-warning-soft mt-2">Management report</span>@endif
+                            @if ($r->note && str_contains($r->note, 'Simplified'))<span class="badge text-bg-warning-soft mt-2">{{ __('Management report') }}</span>@endif
                         </div>
                     </a>
                 </div>
@@ -35,13 +35,13 @@
         </div>
     </div>
 @empty
-    <div class="alert alert-info">No reports are available for your role. Ask the business owner for reporting access.</div>
+    <div class="alert alert-info">{{ __('No reports are available for your role. Ask the business owner for reporting access.') }}</div>
 @endforelse
-<p class="text-soft d-none" id="noMatch">No report matches your search.</p>
+<p class="text-soft d-none" id="noMatch">{{ __('No report matches your search.') }}</p>
 
 @if ($recent->isNotEmpty())
 <div class="card card-bordered mt-2"><div class="card-body">
-    <h6 class="card-title">Your recent exports</h6>
+    <h6 class="card-title">{{ __('Your recent exports') }}</h6>
     @foreach ($recent as $e)
         <div class="d-flex justify-content-between small border-bottom py-1"><span>{{ $e->report_title }} · {{ strtoupper($e->format) }} · {{ $e->created_at->format('d M Y H:i') }}</span>
             @include('reports.partials.export-status', ['e' => $e, 'downloadRoute' => ($platform ?? false) ? 'platform.reports.download' : 'reports.download'])</div>

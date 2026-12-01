@@ -1,5 +1,5 @@
 @extends('platform.layouts.app')
-@section('title', 'Platform dashboard')
+@section('title', __('Platform dashboard'))
 @section('subtitle', 'Businesses, subscriptions and revenue across '.app(\App\Services\Platform\PlatformSettings::class)->get('branding.platform_name'))
 @section('actions')
     @include('platform.partials.period-filter')
@@ -31,15 +31,15 @@
 <div class="row g-gs mb-4">
     <div class="col-xl-8">
         <div class="card h-100"><div class="card-body">
-            <h5 class="title mb-3">Monthly subscription revenue (TZS, net of refunds)</h5>
-            <div class="m24-chart"><canvas id="chartRevenue" aria-label="Monthly revenue chart" role="img"></canvas></div>
+            <h5 class="title mb-3">{{ __('Monthly subscription revenue (TZS, net of refunds)') }}</h5>
+            <div class="m24-chart"><canvas id="chartRevenue" aria-label="{{ __('Monthly revenue chart') }}" role="img"></canvas></div>
         </div></div>
     </div>
     <div class="col-xl-4">
         <div class="card h-100"><div class="card-body">
-            <h5 class="title mb-3">Active vs expired subscriptions</h5>
+            <h5 class="title mb-3">{{ __('Active vs expired subscriptions') }}</h5>
             @if (array_sum($charts['subscription_status']['data']))
-                <div class="m24-chart"><canvas id="chartStatus" role="img" aria-label="Subscription status chart"></canvas></div>
+                <div class="m24-chart"><canvas id="chartStatus" role="img" aria-label="{{ __('Subscription status chart') }}"></canvas></div>
             @else
                 @include('platform.partials.empty', ['icon' => 'ni-pie', 'title' => 'No subscriptions yet', 'text' => 'Run php artisan mauzo:platform-setup to grandfather existing businesses.'])
             @endif
@@ -47,15 +47,15 @@
     </div>
     <div class="col-xl-8">
         <div class="card h-100"><div class="card-body">
-            <h5 class="title mb-3">Business registrations ({{ $period->label() }})</h5>
-            <div class="m24-chart"><canvas id="chartRegistrations" role="img" aria-label="Registrations chart"></canvas></div>
+            <h5 class="title mb-3">{{ __('Business registrations (') }}{{ $period->label() }})</h5>
+            <div class="m24-chart"><canvas id="chartRegistrations" role="img" aria-label="{{ __('Registrations chart') }}"></canvas></div>
         </div></div>
     </div>
     <div class="col-xl-4">
         <div class="card h-100"><div class="card-body">
-            <h5 class="title mb-3">Plan distribution</h5>
+            <h5 class="title mb-3">{{ __('Plan distribution') }}</h5>
             @if (array_sum($charts['plans']['data']))
-                <div class="m24-chart"><canvas id="chartPlans" role="img" aria-label="Plan distribution chart"></canvas></div>
+                <div class="m24-chart"><canvas id="chartPlans" role="img" aria-label="{{ __('Plan distribution chart') }}"></canvas></div>
             @else
                 @include('platform.partials.empty', ['icon' => 'ni-package', 'title' => 'No active plans yet'])
             @endif
@@ -63,22 +63,22 @@
     </div>
     <div class="col-xl-6">
         <div class="card h-100"><div class="card-body">
-            <h5 class="title mb-3">Payment collection (TZS by status)</h5>
-            <div class="m24-chart"><canvas id="chartCollection" role="img" aria-label="Payment collection chart"></canvas></div>
+            <h5 class="title mb-3">{{ __('Payment collection (TZS by status)') }}</h5>
+            <div class="m24-chart"><canvas id="chartCollection" role="img" aria-label="{{ __('Payment collection chart') }}"></canvas></div>
         </div></div>
     </div>
     <div class="col-xl-6">
         <div class="card h-100"><div class="card-body">
-            <h5 class="title mb-1">Business growth &amp; retention</h5>
-            <p class="small text-soft mb-2">Retention = share of each month's new businesses that still hold an active/trial/grace subscription.</p>
-            <div class="m24-chart"><canvas id="chartGrowth" role="img" aria-label="Growth and retention chart"></canvas></div>
+            <h5 class="title mb-1">{{ __('Business growth') }} &amp; {{ __('retention') }}</h5>
+            <p class="small text-soft mb-2">{{ __('Retention = share of each month\'s new businesses that still hold an active/trial/grace subscription.') }}</p>
+            <div class="m24-chart"><canvas id="chartGrowth" role="img" aria-label="{{ __('Growth and retention chart') }}"></canvas></div>
         </div></div>
     </div>
 </div>
 
 <div class="row g-gs">
     <div class="col-xl-4">
-        <div class="card h-100"><div class="card-header"><h6 class="mb-0">Payments awaiting verification</h6></div>
+        <div class="card h-100"><div class="card-header"><h6 class="mb-0">{{ __('Payments awaiting verification') }}</h6></div>
             @forelse ($pendingPayments as $p)
                 <a href="{{ route('platform.payments.show', $p) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
                     <span><span class="fw-medium">{{ $p->business?->name ?? $p->businessid }}</span><br><span class="small text-soft">{{ $p->reference }} · {{ $p->provider_reference }}</span></span>
@@ -90,7 +90,7 @@
         </div>
     </div>
     <div class="col-xl-4">
-        <div class="card h-100"><div class="card-header"><h6 class="mb-0">Expiring within 30 days</h6></div>
+        <div class="card h-100"><div class="card-header"><h6 class="mb-0">{{ __('Expiring within 30 days') }}</h6></div>
             @forelse ($expiring as $s)
                 <a href="{{ route('platform.subscriptions.show', $s) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
                     <span><span class="fw-medium">{{ $s->business?->name ?? $s->businessid }}</span><br><span class="small text-soft">{{ $s->plan?->name }} · @include('platform.partials.status', ['status' => $s->status])</span></span>
@@ -102,7 +102,7 @@
         </div>
     </div>
     <div class="col-xl-4">
-        <div class="card h-100"><div class="card-header"><h6 class="mb-0">Newest businesses</h6></div>
+        <div class="card h-100"><div class="card-header"><h6 class="mb-0">{{ __('Newest businesses') }}</h6></div>
             @forelse ($recentBusinesses as $b)
                 <a href="{{ route('platform.businesses.show', $b) }}" class="d-flex justify-content-between px-3 py-2 border-bottom text-reset">
                     <span><span class="fw-medium">{{ $b->name }}</span><br><span class="small text-soft">{{ $b->businessid }} · {{ $b->owner?->name }}</span></span>
@@ -114,7 +114,7 @@
         </div>
     </div>
 </div>
-<p class="small text-soft mt-3">Legacy subscription payments recorded before billing (marked paid): {{ $tzs($k['legacy_paid_total']) }} — see Payments → Legacy records.</p>
+<p class="small text-soft mt-3">{{ __('Legacy subscription payments recorded before billing (marked paid):') }} {{ $tzs($k['legacy_paid_total']) }} {{ __('— see Payments → Legacy records.') }}</p>
 @endsection
 
 @push('scripts')

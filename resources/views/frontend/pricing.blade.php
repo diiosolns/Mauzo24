@@ -9,17 +9,17 @@
                     <div class="card1 nk-pricing-wrap1">
                         <div class="nk-pricing-header">
                             <div class="nk-pricing-header-content text-center">
-                                <div class="h1 nk-pricing-title mb-3">Manage your business by picking best plans</div>
-                                <p class="nk-pricing-desc">Our affordable pricing scales with your business. We don’t lock our features behind expensive plans. You get all the features on every plan.</p>
+                                <div class="h1 nk-pricing-title mb-3">{{ __('Manage your business by picking best plans') }}</div>
+                                <p class="nk-pricing-desc">{{ __('Our affordable pricing scales with your business. We don’t lock our features behind expensive plans. You get all the features on every plan.') }}</p>
                                 <ul class="d-flex flex-wrap justify-content-center gap g-3 pt-4">
                                     <li>
                                         <button class="btn btn-soft btn-outline-primary" id="monthlyBtn">
-                                            <span class="fw-medium">Monthly</span>
+                                            <span class="fw-medium">{{ __('Monthly') }}</span>
                                         </button>
                                     </li>
                                     <li>
                                         <button class="btn btn-soft btn-outline-light" id="annualBtn">
-                                            <span class="fw-medium">Annual</span>
+                                            <span class="fw-medium">{{ __('Annual') }}</span>
                                         </button>
                                     </li>
                                 </ul>
@@ -31,33 +31,33 @@
                                     <div class="card card-gutter-md nk-pricing-card h-100">
                                         <div class="card-body">
                                             <div class="nk-pricing-card-title mb-4">
-                                                <h2 class="title">Basic</h2>
-                                                <p class="text text-light">For individuals and small business getting started.</p>
+                                                <h2 class="title">{{ __('Basic') }}</h2>
+                                                <p class="text text-light">{{ __('For individuals and small business getting started.') }}</p>
                                             </div>
                                             <div class="amount mb-4">
-                                                <span class="display-4 text-primary fw-medium price" data-monthly="25000" data-annual="250000">TZS 25,000</span>
-                                                <span class="text-light small">/ <span class="duration">Month</span></span>
+                                                <span class="display-4 text-primary fw-medium price" data-monthly="25000" data-annual="250000">{{ __('TZS 25,000') }}</span>
+                                                <span class="text-light small">/ <span class="duration">{{ __('Month') }}</span></span>
                                             </div>
-                                            <h4 class="mb-3">Includes</h4>
+                                            <h4 class="mb-3">{{ __('Includes') }}</h4>
                                             <ul class="nk-list-option-list mb-4">
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Single user licence with one business</span>
+                                                    <span>{{ __('Single user licence with one business') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Access to your individual inventory</span>
+                                                    <span>{{ __('Access to your individual inventory') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Access to standard features</span>
+                                                    <span>{{ __('Access to standard features') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span> Export reports as Excel and PDF</span>
+                                                    <span> {{ __('Export reports as Excel and PDF') }}</span>
                                                 </li>
                                             </ul>
-                                            <a href="#" class="btn btn-primary">Choose this plan</a>
+                                            <a href="#" class="btn btn-primary">{{ __('Choose this plan') }}</a>
                                         </div>
                                     </div>
                                 </div>
@@ -65,33 +65,33 @@
                                     <div class="card card-gutter-md nk-pricing-card h-100">
                                         <div class="card-body">
                                             <div class="nk-pricing-card-title mb-4">
-                                                <h2 class="title">Premium</h2>
-                                                <p class="text text-light">For power users and growing business.</p>
+                                                <h2 class="title">{{ __('Premium') }}</h2>
+                                                <p class="text text-light">{{ __('For power users and growing business.') }}</p>
                                             </div>
                                             <div class="amount mb-4">
-                                                <span class="display-4 text-primary fw-medium price" data-monthly="50000" data-annual="500000">TZS 50,000</span>
-                                                <span class="text-light small">/ <span class="duration">Month</span></span>
+                                                <span class="display-4 text-primary fw-medium price" data-monthly="50000" data-annual="500000">{{ __('TZS 50,000') }}</span>
+                                                <span class="text-light small">/ <span class="duration">{{ __('Month') }}</span></span>
                                             </div>
-                                            <h4 class="mb-3">Eveything in Basic, plus</h4>
+                                            <h4 class="mb-3">{{ __('Eveything in Basic, plus') }}</h4>
                                             <ul class="nk-list-option-list mb-4">
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Up to 3 members inside your business.</span>
+                                                    <span>{{ __('Up to 3 members inside your business.') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Unlimited transactions</span>
+                                                    <span>{{ __('Unlimited transactions') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Import static &amp; unlimited features.</span>
+                                                    <span>{{ __('Import static') }} &amp; {{ __('unlimited features.') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Access to pro features</span>
+                                                    <span>{{ __('Access to pro features') }}</span>
                                                 </li>
                                             </ul>
-                                            <a href="#" class="btn btn-primary">Choose this plan</a>
+                                            <a href="#" class="btn btn-primary">{{ __('Choose this plan') }}</a>
                                         </div>
                                     </div>
                                 </div>
@@ -99,33 +99,33 @@
                                     <div class="card card-gutter-md nk-pricing-card h-100">
                                         <div class="card-body">
                                             <div class="nk-pricing-card-title mb-4">
-                                                <h2 class="title">Enterprise</h2>
-                                                <p class="text text-light">For medium & large businesses.</p>
+                                                <h2 class="title">{{ __('Enterprise') }}</h2>
+                                                <p class="text text-light">{{ __('For medium & large businesses.') }}</p>
                                             </div>
                                             <div class="amount mb-4">
-                                                <span class="display-4 text-primary fw-medium price" data-monthly="100000" data-annual="1000000">TZS 100,000</span>
-                                                <span class="text-light small">/ <span class="duration">Month</span></span>
+                                                <span class="display-4 text-primary fw-medium price" data-monthly="100000" data-annual="1000000">{{ __('TZS 100,000') }}</span>
+                                                <span class="text-light small">/ <span class="duration">{{ __('Month') }}</span></span>
                                             </div>
-                                            <h4 class="mb-3">Everything we can do</h4>
+                                            <h4 class="mb-3">{{ __('Everything we can do') }}</h4>
                                             <ul class="nk-list-option-list mb-4">
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Unlimited members for your business.</span>
+                                                    <span>{{ __('Unlimited members for your business.') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Define individual roles and permissions.</span>
+                                                    <span>{{ __('Define individual roles and permissions.') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Custom designed features</span>
+                                                    <span>{{ __('Custom designed features') }}</span>
                                                 </li>
                                                 <li>
                                                     <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>Priority support</span>
+                                                    <span>{{ __('Priority support') }}</span>
                                                 </li>
                                             </ul>
-                                            <a href="#" class="btn btn-primary">Choose this plan</a>
+                                            <a href="#" class="btn btn-primary">{{ __('Choose this plan') }}</a>
                                         </div>
                                     </div>
                                 </div>

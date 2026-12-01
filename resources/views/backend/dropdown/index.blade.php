@@ -8,12 +8,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Reasons & Services</h1>
+                                            <h2 class="nk-block-title">{{ __('Reasons & Services') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('dropdown.index') }}">Manage</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Reasons & Services</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dropdown.index') }}">{{ __('Manage') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Reasons & Services') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -22,13 +22,13 @@
                                                 <li>
                                                     <a href="#" class="btn btn-md d-md-none btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add</span>
+                                                        <span>{{ __('Add') }}</span>
                                                     </a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ route('dropdown.add') }}" class="btn btn-primary d-none d-md-inline-flex" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add New</span>
+                                                        <span>{{ __('Add New') }}</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -54,8 +54,8 @@
                                                     <div class="card-body">
                                                         <div class="card-title-group align-items-start">
                                                             <div class="card-title">
-                                                                <h4 class="title mb-0">Services</h4>
-                                                                <span class="small">Manage income services</span>
+                                                                <h4 class="title mb-0">{{ __('Services') }}</h4>
+                                                                <span class="small">{{ __('Manage income services') }}</span>
                                                             </div>
                                                             <div class="card-tools">
                                                                 <div class="dropdown">
@@ -65,17 +65,17 @@
                                                                     <ul class="dropdown-menu dropdown-menu-end">
                                                                         <li>
                                                                             <div class="dropdown-header pt-2 pb-0">
-                                                                                <h6 class="mb-0">Quick Actions</h6>
+                                                                                <h6 class="mb-0">{{ __('Quick Actions') }}</h6>
                                                                             </div>
                                                                         </li>
                                                                         <li>
                                                                             <hr class="dropdown-divider">
                                                                         </li>
                                                                         <li>
-                                                                            <a data-bs-toggle="modal" data-bs-target="#addModal" class="dropdown-item">Add new</a>
+                                                                            <a data-bs-toggle="modal" data-bs-target="#addModal" class="dropdown-item">{{ __('Add new') }}</a>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#" class="dropdown-item">Settings</a>
+                                                                            <a href="#" class="dropdown-item">{{ __('Settings') }}</a>
                                                                         </li>
                                                                     </ul>
                                                                 </div><!-- dropdown -->
@@ -90,7 +90,7 @@
                                                                 <img src="{{ asset('backend/images/icon/c.png') }}" class="me-2" alt="service">
                                                                 <a href="{{ route('service.index', $dropdown->id) }}" class="h6">{{ $dropdown->keyword; }} - {{ $dropdown->rate; }}%</a>
                                                             </div>
-                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this record?')) { document.getElementById('delete-form-{{ $dropdown->id }}').submit(); }" class="text-danger"><em class="icon ni ni-trash"></em><span>Remove</span></a>
+                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this record?')) { document.getElementById('delete-form-{{ $dropdown->id }}').submit(); }" class="text-danger"><em class="icon ni ni-trash"></em><span>{{ __('Remove') }}</span></a>
                                                             <!-- Hidden Delete Form -->
                                                             <form id="delete-form-{{ $dropdown->id }}" action="{{ route('service.destroy', $dropdown->id) }}" method="POST" style="display: none;">
                                                                 @csrf
@@ -110,8 +110,8 @@
                                                     <div class="card-body">
                                                         <div class="card-title-group align-items-start">
                                                             <div class="card-title">
-                                                                <h4 class="title mb-0">Reasons</h4>
-                                                                <span class="small">Manage reasons for expenses</span>
+                                                                <h4 class="title mb-0">{{ __('Reasons') }}</h4>
+                                                                <span class="small">{{ __('Manage reasons for expenses') }}</span>
                                                             </div>
                                                             <div class="card-tools">
                                                                 <div class="dropdown">
@@ -121,17 +121,17 @@
                                                                     <ul class="dropdown-menu dropdown-menu-end">
                                                                         <li>
                                                                             <div class="dropdown-header pt-2 pb-0">
-                                                                                <h6 class="mb-0">Quick Actions</h6>
+                                                                                <h6 class="mb-0">{{ __('Quick Actions') }}</h6>
                                                                             </div>
                                                                         </li>
                                                                         <li>
                                                                             <hr class="dropdown-divider">
                                                                         </li>
                                                                         <li>
-                                                                            <a data-bs-toggle="modal" data-bs-target="#addModal" class="dropdown-item">Add new</a>
+                                                                            <a data-bs-toggle="modal" data-bs-target="#addModal" class="dropdown-item">{{ __('Add new') }}</a>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#" class="dropdown-item">Settings</a>
+                                                                            <a href="#" class="dropdown-item">{{ __('Settings') }}</a>
                                                                         </li>
                                                                     </ul>
                                                                 </div><!-- dropdown -->
@@ -146,7 +146,7 @@
                                                                 <img src="{{ asset('backend/images/icon/a.png') }}" class="me-2" alt="service">
                                                                 <a href="{{ route('service.index', $dropdown->id) }}" class="h6">{{ $dropdown->keyword; }} - {{ $dropdown->rate; }}%</a>
                                                             </div>
-                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this record?')) { document.getElementById('delete-form-{{ $dropdown->id }}').submit(); }" class="text-danger"><em class="icon ni ni-trash"></em><span>Remove</span></a>
+                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this record?')) { document.getElementById('delete-form-{{ $dropdown->id }}').submit(); }" class="text-danger"><em class="icon ni ni-trash"></em><span>{{ __('Remove') }}</span></a>
                                                             <!-- Hidden Delete Form -->
                                                             <form id="delete-form-{{ $dropdown->id }}" action="{{ route('service.destroy', $dropdown->id) }}" method="POST" style="display: none;">
                                                                 @csrf
@@ -177,52 +177,52 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Add New service/ reason</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Add New service/ reason') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Service or Reason</label>
+                                <label class="form-label">{{ __('Service or Reason') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="keyword" class="form-control" placeholder="Enter name" required="">
+                                    <input type="text" name="keyword" class="form-control" placeholder="{{ __('Enter name') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Rate</label>
+                                <label class="form-label">{{ __('Rate') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="rate" class="form-control" placeholder="Enter rate Eg. 80" required="">
+                                    <input type="number" name="rate" class="form-control" placeholder="{{ __('Enter rate Eg. 80') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Type</label>
+                                <label class="form-label">{{ __('Type') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="cat" class="js-select" data-search="true" data-sort="false" required="">
-                                       <option value="">Choose type</option>
-                                       <option value="Source">Service</option>
-                                       <option value="Reason">Reason</option>
+                                       <option value="">{{ __('Choose type') }}</option>
+                                       <option value="Source">{{ __('Service') }}</option>
+                                       <option value="Reason">{{ __('Reason') }}</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Renarks</label>
+                                <label class="form-label">{{ __('Renarks') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="remarks" class="form-control" placeholder="Write remarks here" >
+                                    <input type="text" name="remarks" class="form-control" placeholder="{{ __('Write remarks here') }}" >
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Save Record</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>

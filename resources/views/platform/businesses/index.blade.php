@@ -1,9 +1,9 @@
 @extends('platform.layouts.app')
-@section('title', 'Businesses')
-@section('subtitle', 'Directory of every business registered on the platform')
+@section('title', __('Businesses'))
+@section('subtitle', __('Directory of every business registered on the platform'))
 @section('actions')
     @can('platform.businesses.manage')
-        <a href="{{ route('platform.businesses.create') }}" class="btn btn-primary"><em class="icon ni ni-plus"></em><span>Register business</span></a>
+        <a href="{{ route('platform.businesses.create') }}" class="btn btn-primary"><em class="icon ni ni-plus"></em><span>{{ __('Register business') }}</span></a>
     @endcan
 @endsection
 
@@ -12,33 +12,33 @@
     <div class="card-body border-bottom">
         <form method="GET" class="row g-2 align-items-end">
             <div class="col-md-4">
-                <label class="form-label small" for="q">Search</label>
-                <input type="search" name="q" id="q" value="{{ request('q') }}" class="form-control" placeholder="Name, ID, phone, e-mail, city or owner">
+                <label class="form-label small" for="q">{{ __('Search') }}</label>
+                <input type="search" name="q" id="q" value="{{ request('q') }}" class="form-control" placeholder="{{ __('Name, ID, phone, e-mail, city or owner') }}">
             </div>
             <div class="col-6 col-md-2">
-                <label class="form-label small" for="status">Business status</label>
+                <label class="form-label small" for="status">{{ __('Business status') }}</label>
                 <select name="status" id="status" class="form-select">
-                    <option value="">Any</option>
+                    <option value="">{{ __('Any') }}</option>
                     @foreach (['Active', 'Suspended', 'Archived'] as $s)<option @selected(request('status') === $s)>{{ $s }}</option>@endforeach
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <label class="form-label small" for="subscription">Subscription</label>
+                <label class="form-label small" for="subscription">{{ __('Subscription') }}</label>
                 <select name="subscription" id="subscription" class="form-select">
-                    <option value="">Any</option>
+                    <option value="">{{ __('Any') }}</option>
                     @foreach (['trial', 'active', 'grace', 'expired', 'suspended'] as $s)<option value="{{ $s }}" @selected(request('subscription') === $s)>{{ ucfirst($s) }}</option>@endforeach
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <label class="form-label small" for="plan">Plan</label>
+                <label class="form-label small" for="plan">{{ __('Plan') }}</label>
                 <select name="plan" id="plan" class="form-select">
-                    <option value="">Any</option>
+                    <option value="">{{ __('Any') }}</option>
                     @foreach ($plans as $p)<option value="{{ $p->id }}" @selected((string) request('plan') === (string) $p->id)>{{ $p->name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-6 col-md-2 d-flex gap-2">
-                <button class="btn btn-primary flex-grow-1" type="submit">Filter</button>
-                <a href="{{ route('platform.businesses.index') }}" class="btn btn-light" title="Reset">Reset</a>
+                <button class="btn btn-primary flex-grow-1" type="submit">{{ __('Filter') }}</button>
+                <a href="{{ route('platform.businesses.index') }}" class="btn btn-light" title="{{ __('Reset') }}">{{ __('Reset') }}</a>
             </div>
         </form>
     </div>
@@ -48,9 +48,9 @@
     <div class="table-responsive">
         <table class="table table-hover mb-0">
             <thead class="table-light"><tr>
-                <th><a href="{{ request()->fullUrlWithQuery(['sort' => 'name']) }}" class="text-reset">Business</a></th>
-                <th>Owner</th><th>Location</th><th>Status</th><th>Plan / subscription</th>
-                <th><a href="{{ request()->fullUrlWithQuery(['sort' => 'created_at']) }}" class="text-reset">Registered</a></th><th></th>
+                <th><a href="{{ request()->fullUrlWithQuery(['sort' => 'name']) }}" class="text-reset">{{ __('Business') }}</a></th>
+                <th>{{ __('Owner') }}</th><th>{{ __('Location') }}</th><th>{{ __('Status') }}</th><th>{{ __('Plan / subscription') }}</th>
+                <th><a href="{{ request()->fullUrlWithQuery(['sort' => 'created_at']) }}" class="text-reset">{{ __('Registered') }}</a></th><th></th>
             </tr></thead>
             <tbody>
             @foreach ($businesses as $b)
@@ -60,9 +60,9 @@
                     <td>{{ $b->owner?->name ?? '—' }}<div class="small text-soft">{{ $b->owner?->phone }}</div></td>
                     <td>{{ $b->city }}<div class="small text-soft">{{ $b->country }}</div></td>
                     <td>@include('platform.partials.status', ['status' => $b->status])</td>
-                    <td>@if ($sub){{ $sub->plan?->name }} @include('platform.partials.status', ['status' => $sub->status])@if($sub->ends_at)<div class="small text-soft">until {{ $sub->ends_at->format('d M Y') }}</div>@endif @else<span class="text-soft small">No subscription</span>@endif</td>
+                    <td>@if ($sub){{ $sub->plan?->name }} @include('platform.partials.status', ['status' => $sub->status])@if($sub->ends_at)<div class="small text-soft">{{ __('until') }} {{ $sub->ends_at->format('d M Y') }}</div>@endif @else<span class="text-soft small">{{ __('No subscription') }}</span>@endif</td>
                     <td class="small">{{ $b->created_at?->format('d M Y') ?? '—' }}</td>
-                    <td class="text-end"><a href="{{ route('platform.businesses.show', $b) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+                    <td class="text-end"><a href="{{ route('platform.businesses.show', $b) }}" class="btn btn-sm btn-outline-primary">{{ __('Open') }}</a></td>
                 </tr>
             @endforeach
             </tbody>

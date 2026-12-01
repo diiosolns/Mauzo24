@@ -6,16 +6,16 @@
 <div class="m24-modal-backdrop" id="m24Confirm" role="dialog" aria-modal="true" aria-labelledby="m24ConfirmTitle">
     <div class="card m24-modal shadow">
         <div class="card-body">
-            <h5 class="mb-2" id="m24ConfirmTitle">Please confirm</h5>
+            <h5 class="mb-2" id="m24ConfirmTitle">{{ __('Please confirm') }}</h5>
             <p class="mb-3" id="m24ConfirmText"></p>
             <div class="mb-3 d-none" id="m24ConfirmReasonWrap">
-                <label class="form-label" for="m24ConfirmReason" id="m24ConfirmReasonLabel">Reason</label>
+                <label class="form-label" for="m24ConfirmReason" id="m24ConfirmReasonLabel">{{ __('Reason') }}</label>
                 <textarea class="form-control" id="m24ConfirmReason" rows="3" maxlength="500"></textarea>
-                <div class="invalid-feedback">A reason is required.</div>
+                <div class="invalid-feedback">{{ __('A reason is required.') }}</div>
             </div>
             <div class="d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-light" id="m24ConfirmCancel">Cancel</button>
-                <button type="button" class="btn btn-danger" id="m24ConfirmOk">Confirm</button>
+                <button type="button" class="btn btn-light" id="m24ConfirmCancel">{{ __('Cancel') }}</button>
+                <button type="button" class="btn btn-danger" id="m24ConfirmOk">{{ __('Confirm') }}</button>
             </div>
         </div>
     </div>

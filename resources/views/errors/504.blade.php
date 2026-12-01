@@ -7,7 +7,7 @@
     <meta name="author" content="Softnio">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="description" content="Mauzo24">
-    <title>Error 504 - Mauzo24</title>
+    <title>{{ __('Error 504 - Mauzo24') }}</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
 </head>
@@ -27,9 +27,9 @@
                             <div class="col-lg-6">
                                 <div class="nk-block-content">
                                     <div class="nk-error-number"><img src="{{ asset('backend/images/error/504.svg') }}" alt=""></div>
-                                    <h2 class="nk-error-title mb-2">Gateway Timeout Error</h2>
-                                    <p class="nk-error-text"> We are very sorry for inconvenience. It looks like some how our server did not receive a timely response. </p>
-                                    <a href="{{ url('/') }}" class="btn btn-primary mt-1"><em class="icon ni ni-arrow-left"></em><span>Back To Home</span></a>
+                                    <h2 class="nk-error-title mb-2">{{ __('Gateway Timeout Error') }}</h2>
+                                    <p class="nk-error-text"> {{ __('We are very sorry for inconvenience. It looks like some how our server did not receive a timely response.') }} </p>
+                                    <a href="{{ url('/') }}" class="btn btn-primary mt-1"><em class="icon ni ni-arrow-left"></em><span>{{ __('Back To Home') }}</span></a>
                                 </div>
                             </div><!-- .col -->
                         </div><!-- .row -->

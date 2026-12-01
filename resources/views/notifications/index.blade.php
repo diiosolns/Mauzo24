@@ -1,14 +1,14 @@
 @extends($layout)
-@section('title', 'Notifications')
+@section('title', __('Notifications'))
 @section('subtitle', $unread.' unread')
 @section('actions')
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ route('notifications.index') }}" class="btn btn-sm {{ request('filter') ? 'btn-light' : 'btn-primary' }}">All</a>
-        <a href="{{ route('notifications.index', ['filter' => 'unread']) }}" class="btn btn-sm {{ request('filter') === 'unread' ? 'btn-primary' : 'btn-light' }}">Unread</a>
+        <a href="{{ route('notifications.index') }}" class="btn btn-sm {{ request('filter') ? 'btn-light' : 'btn-primary' }}">{{ __('All') }}</a>
+        <a href="{{ route('notifications.index', ['filter' => 'unread']) }}" class="btn btn-sm {{ request('filter') === 'unread' ? 'btn-primary' : 'btn-light' }}">{{ __('Unread') }}</a>
         @if ($unread)
-            <form method="POST" action="{{ route('notifications.read-all') }}">@csrf <button class="btn btn-sm btn-outline-primary" type="submit">Mark all as read</button></form>
+            <form method="POST" action="{{ route('notifications.read-all') }}">@csrf <button class="btn btn-sm btn-outline-primary" type="submit">{{ __('Mark all as read') }}</button></form>
         @endif
-        <a href="{{ route('notifications.preferences') }}" class="btn btn-sm btn-light"><em class="icon ni ni-setting"></em><span>Preferences</span></a>
+        <a href="{{ route('notifications.preferences') }}" class="btn btn-sm btn-light"><em class="icon ni ni-setting"></em><span>{{ __('Preferences') }}</span></a>
     </div>
 @endsection
 

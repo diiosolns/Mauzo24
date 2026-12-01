@@ -1,18 +1,18 @@
 @extends($layout)
-@section('title', 'Permission change history')
-@section('subtitle', 'Every role, permission and assignment change, newest first')
-@section('actions')<a href="{{ $r('index') }}" class="btn btn-light">All roles</a>@endsection
+@section('title', __('Permission change history'))
+@section('subtitle', __('Every role, permission and assignment change, newest first'))
+@section('actions')<a href="{{ $r('index') }}" class="btn btn-light">{{ __('All roles') }}</a>@endsection
 
 @section('content')
 <div class="card">
     <div class="card-body border-bottom">
         <form method="GET" class="row g-2 align-items-end">
-            <div class="col-md-6"><label class="form-label small" for="q">Search</label><input type="search" id="q" name="q" class="form-control" value="{{ request('q') }}" placeholder="Role, person or permission"></div>
-            <div class="col-md-3"><label class="form-label small" for="action">Action</label>
-                <select id="action" name="action" class="form-select"><option value="">Any</option>
+            <div class="col-md-6"><label class="form-label small" for="q">{{ __('Search') }}</label><input type="search" id="q" name="q" class="form-control" value="{{ request('q') }}" placeholder="{{ __('Role, person or permission') }}"></div>
+            <div class="col-md-3"><label class="form-label small" for="action">{{ __('Action') }}</label>
+                <select id="action" name="action" class="form-select"><option value="">{{ __('Any') }}</option>
                     @foreach (['created', 'copied', 'updated', 'permissions_changed', 'enabled', 'disabled', 'deleted', 'assigned', 'revoked'] as $a)<option value="{{ $a }}" @selected(request('action') === $a)>{{ str_replace('_', ' ', $a) }}</option>@endforeach
                 </select></div>
-            <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">Filter</button><a href="{{ $r('history') }}" class="btn btn-light">Reset</a></div>
+            <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit">{{ __('Filter') }}</button><a href="{{ $r('history') }}" class="btn btn-light">{{ __('Reset') }}</a></div>
         </form>
     </div>
     @if ($changes->isEmpty())

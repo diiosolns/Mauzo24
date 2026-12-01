@@ -1,22 +1,22 @@
 @extends($layout)
-@section('title', 'Export history')
+@section('title', __('Export history'))
 @section('subtitle', 'Report files you exported. Files are kept for '.config('reports.exports.keep_days').' days, then removed; the history stays.')
-@section('actions')<a href="{{ route($indexRoute) }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>Reports</span></a>@endsection
+@section('actions')<a href="{{ route($indexRoute) }}" class="btn btn-light"><em class="icon ni ni-arrow-left"></em><span>{{ __('Reports') }}</span></a>@endsection
 @section('content')
 @if ($exports->getCollection()->contains(fn ($e) => $e->isPending()))<meta http-equiv="refresh" content="8">@endif
 @if ($canAll)
 <ul class="nav nav-tabs mb-3">
-    <li class="nav-item"><a class="nav-link {{ $all ? '' : 'active' }}" href="{{ request()->fullUrlWithQuery(['who' => null]) }}">My exports</a></li>
-    <li class="nav-item"><a class="nav-link {{ $all ? 'active' : '' }}" href="{{ request()->fullUrlWithQuery(['who' => 'all']) }}">Everyone's</a></li>
+    <li class="nav-item"><a class="nav-link {{ $all ? '' : 'active' }}" href="{{ request()->fullUrlWithQuery(['who' => null]) }}">{{ __('My exports') }}</a></li>
+    <li class="nav-item"><a class="nav-link {{ $all ? 'active' : '' }}" href="{{ request()->fullUrlWithQuery(['who' => 'all']) }}">{{ __('Everyone\'s') }}</a></li>
 </ul>
 @endif
 <div class="card card-bordered"><div class="table-responsive">
 <table class="table table-sm align-middle mb-0">
-    <thead class="table-light"><tr><th>Requested</th><th>Report</th><th>Period</th><th>Format</th>@if ($all)<th>By</th>@endif<th class="text-end">Rows</th><th class="text-end">Size</th><th>Status</th><th>Expires</th></tr></thead>
+    <thead class="table-light"><tr><th>{{ __('Requested') }}</th><th>{{ __('Report') }}</th><th>{{ __('Period') }}</th><th>{{ __('Format') }}</th>@if ($all)<th>{{ __('By') }}</th>@endif<th class="text-end">{{ __('Rows') }}</th><th class="text-end">{{ __('Size') }}</th><th>{{ __('Status') }}</th><th>{{ __('Expires') }}</th></tr></thead>
     <tbody>
     @forelse ($exports as $e)
         <tr class="{{ request('ready') === $e->uuid ? 'table-success' : '' }}">
-            <td class="text-nowrap">{{ $e->created_at->format('d M Y H:i') }}@if ($e->schedule_id)<div class="small text-soft">Scheduled</div>@endif</td>
+            <td class="text-nowrap">{{ $e->created_at->format('d M Y H:i') }}@if ($e->schedule_id)<div class="small text-soft">{{ __('Scheduled') }}</div>@endif</td>
             <td>{{ $e->report_title }}</td>
             <td class="small text-nowrap">{{ \Carbon\Carbon::parse($e->filters['from'] ?? $e->created_at)->format('d M Y') }} – {{ \Carbon\Carbon::parse($e->filters['to'] ?? $e->created_at)->format('d M Y') }}</td>
             <td>{{ strtoupper($e->format) }}</td>
@@ -27,11 +27,11 @@
             <td class="small text-nowrap">{{ $e->expires_at?->format('d M Y') }}</td>
         </tr>
     @empty
-        <tr><td colspan="9" class="text-center text-soft py-5">No exports yet. Open a report and choose Excel, PDF or CSV.</td></tr>
+        <tr><td colspan="9" class="text-center text-soft py-5">{{ __('No exports yet. Open a report and choose Excel, PDF or CSV.') }}</td></tr>
     @endforelse
     </tbody>
 </table></div>
 @if ($exports->hasPages())<div class="card-inner">{{ $exports->links() }}</div>@endif
 </div>
-@if ($exports->getCollection()->contains(fn ($e) => $e->isPending()))<p class="small text-soft mt-2">Large exports are generated in the background; this page refreshes automatically.</p>@endif
+@if ($exports->getCollection()->contains(fn ($e) => $e->isPending()))<p class="small text-soft mt-2">{{ __('Large exports are generated in the background; this page refreshes automatically.') }}</p>@endif
 @endsection

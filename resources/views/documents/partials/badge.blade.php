@@ -6,6 +6,6 @@
 @endphp
 <span class="badge text-bg-{{ $cfg['class'] }}-soft">{{ $doc->isExpired() ? 'Expired' : $cfg['label'] }}</span>
 @if (($state ?? null) && ! $doc->isVoid())
-    @if ($state['awaiting_approval'])<span class="badge text-bg-warning-soft">Awaiting approval</span>
+    @if ($state['awaiting_approval'])<span class="badge text-bg-warning-soft">{{ __('Awaiting approval') }}</span>
     @elseif (isset($payMap[$state['state']]))<span class="badge text-bg-{{ $payMap[$state['state']][1] }}-soft">{{ $payMap[$state['state']][0] }}</span>@endif
 @endif

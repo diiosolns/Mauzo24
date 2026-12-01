@@ -28,13 +28,13 @@
                                                         <div class="d-flex flex-column flex-sm-row-reverse align-items-sm-center justify-content-sm-between">
                                                             <div class="nk-chart-project-active js-pureknob" data-readonly="true" data-size="110" data-angle-offset="0.4" data-angle-start="1" data-angle-end="1" data-value="{{ $percentageOfMonth }}" data-track-width="0.15"></div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Sales & income</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Sales & income') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalSalesAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> +2.7%
                                                                     </div>
-                                                                    <span class="text-light"> Income this month</span>
+                                                                    <span class="text-light"> {{ __('Income this month') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -51,13 +51,13 @@
                                                                 <canvas data-nk-chart="bar" id="earningsChart"></canvas>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Expenses</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Expenses') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalExpensesAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 10.5%
                                                                     </div>
-                                                                    <span class="text-light">From last Week</span>
+                                                                    <span class="text-light">{{ __('From last Week') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -74,13 +74,13 @@
                                                                 <canvas data-nk-chart="line" id="totalClientsChart"></canvas>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Purchases</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Purchases') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalPurchasesAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 2%
                                                                     </div>
-                                                                    <span class="text-light">Than last month</span>
+                                                                    <span class="text-light">{{ __('Than last month') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -94,16 +94,16 @@
                                                     <div class="card-body">
                                                         <div class="d-flex flex-column flex-sm-row-reverse align-items-sm-center justify-content-sm-between gx-xl-5">
                                                             <div class="nk-chart-project-done js-pureknob" data-readonly="true" data-size="136" data-angle-offset="-.5" data-angle-start=".7" data-angle-end=".7" data-value="65" data-color-fg="#F24A8B" data-track-width="0.15">
-                                                                <span class="knob-title small text-light">Wakala</span>
+                                                                <span class="knob-title small text-light">{{ __('Wakala') }}</span>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Wakala</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Wakala') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalWakalaAmountToday, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 14.2%
                                                                     </div>
-                                                                    <span class="text-light">From last week</span>
+                                                                    <span class="text-light">{{ __('From last week') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->

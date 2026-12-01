@@ -3,5 +3,5 @@
         ['ops.stock.alerts', 'Alerts', 'ni-alert-circle'], ['ops.stock.batches', 'Batches & expiry', 'ni-calendar'], ['ops.locations.index', 'Locations', 'ni-map-pin']] as [$route, $label, $icon])
         <a href="{{ route($route) }}" class="btn btn-sm {{ request()->routeIs($route) ? 'btn-primary' : 'btn-light' }}"><em class="icon ni {{ $icon }}"></em><span>{{ $label }}</span></a>
     @endforeach
-    @can('inventory.count')<a href="{{ route('ops.counts.index') }}" class="btn btn-sm {{ request()->routeIs('ops.counts.*') ? 'btn-primary' : 'btn-light' }}"><em class="icon ni ni-check-square"></em><span>Stock counts</span></a>@endcan
+    @can('inventory.count')<a href="{{ route('ops.counts.index') }}" class="btn btn-sm {{ request()->routeIs('ops.counts.*') ? 'btn-primary' : 'btn-light' }}"><em class="icon ni ni-check-square"></em><span>{{ __('Stock counts') }}</span></a>@endcan
 </div>

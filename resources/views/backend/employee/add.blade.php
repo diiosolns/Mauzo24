@@ -7,12 +7,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Add Employee</h1>
+                                            <h2 class="nk-block-title">{{ __('Add Employee') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('employee.index') }}">Manage</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Add new</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('employee.index') }}">{{ __('Manage') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Add new') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -39,9 +39,9 @@
                                                         <!-- Name-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Full Name</label>
+                                                                <label class="form-label">{{ __('Full Name') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" name="name" class="form-control" placeholder="Enter full name" required="">
+                                                                    <input type="text" name="name" class="form-control" placeholder="{{ __('Enter full name') }}" required="">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -49,9 +49,9 @@
                                                         <!-- phone -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Phone No.</label>
+                                                                <label class="form-label">{{ __('Phone No.') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="txt" name="phone" class="form-control" placeholder="Eg. 07XXXXXXXX" required="">
+                                                                    <input type="txt" name="phone" class="form-control" placeholder="{{ __('Eg. 07XXXXXXXX') }}" required="">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -59,7 +59,7 @@
                                                         <!-- email -->
                                                         <!-- <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Mail Address</label>
+                                                                <label class="form-label">{{ __('Mail Address') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <input type="email" name="email" class="form-control" placeholder="Eg. example@xyz.com" required="false">
                                                                 </div>
@@ -69,12 +69,12 @@
                                                         <!-- role -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Position</label>
+                                                                <label class="form-label">{{ __('Position') }}</label>
                                                                 <select name="role" class="js-select" data-search="true" data-sort="false" required="">
-                                                                    <option value="">Choose role</option>
-                                                                    <option value="Owner">Administrator</option>
-                                                                    <option value="Worker">Supper Worker</option>
-                                                                    <option value="Worker2">Normal Worker</option>
+                                                                    <option value="">{{ __('Choose role') }}</option>
+                                                                    <option value="Owner">{{ __('Administrator') }}</option>
+                                                                    <option value="Worker">{{ __('Supper Worker') }}</option>
+                                                                    <option value="Worker2">{{ __('Normal Worker') }}</option>
                                                                 </select>
                                                             </div>
                                                         </div>
@@ -83,14 +83,14 @@
                                                         @can('roles.manage')
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label" for="access_role_id">Access role (permissions)</label>
+                                                                <label class="form-label" for="access_role_id">{{ __('Access role (permissions)') }}</label>
                                                                 <select name="access_role_id" id="access_role_id" class="form-select">
-                                                                    <option value="">Keep legacy access (view-only defaults)</option>
+                                                                    <option value="">{{ __('Keep legacy access (view-only defaults)') }}</option>
                                                                     @foreach ($accessRoles as $r)
                                                                         <option value="{{ $r->id }}" @selected(old('access_role_id') == $r->id)>{{ $r->name }}{{ $r->is_system ? '' : ' (custom)' }}</option>
                                                                     @endforeach
                                                                 </select>
-                                                                <div class="form-text">You can change roles later under the employee's Access page.</div>
+                                                                <div class="form-text">{{ __('You can change roles later under the employee\'s Access page.') }}</div>
                                                             </div>
                                                         </div>
                                                         @endcan
@@ -98,9 +98,9 @@
                                                         <!-- password -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Default Password</label>
+                                                                <label class="form-label">{{ __('Default Password') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="password" name="password" value="12345678" class="form-control" placeholder="Enter password" required="">
+                                                                    <input type="password" name="password" value="12345678" class="form-control" placeholder="{{ __('Enter password') }}" required="">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -108,7 +108,7 @@
                                                         <!-- expdate -->   
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Expire Date</label>
+                                                                <label class="form-label">{{ __('Expire Date') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <input type="date" name="expdate" class="form-control" value="{{ date('Y-m-d') }}" required="">
                                                                 </div>
@@ -118,7 +118,7 @@
                                                         <!-- Registerd by-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Registered by</label>
+                                                                <label class="form-label">{{ __('Registered by') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <input type="text" name="user" class="form-control" value="{{ Auth::user()->name }}" disabled >
                                                                 </div>
@@ -127,7 +127,7 @@
 
                                                         <!-- Submit Button -->
                                                         <div class="col-lg-12">
-                                                            <button type="submit" class="btn btn-primary">Save Record</button>
+                                                            <button type="submit" class="btn btn-primary">{{ __('Save Record') }}</button>
                                                         </div>
                                                     </div>
                                                 </form>
@@ -137,10 +137,10 @@
                                             <div class="card-body flex-grow-0 py-2">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">My Employees</h5>
+                                                        <h5 class="title">{{ __('My Employees') }}</h5>
                                                     </div>
                                                     <div class="card-tools d-none d-sm-inline-block">
-                                                        <a href="{{ route('employee.index') }}" class="btn btn-sm btn-soft btn-secondary"><span>See all</span> <em class="icon ni ni-chevron-right"></em></a>
+                                                        <a href="{{ route('employee.index') }}" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('See all') }}</span> <em class="icon ni ni-chevron-right"></em></a>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                             </div><!-- .card-body -->
@@ -169,7 +169,7 @@
                                                                         <div class="dropdown-content py-1">
                                                                             <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                                 <li>
-                                                                                    <a href="{{ route('employee.add') }}"><em class="icon ni ni-edit"></em><span>Download</span></a>
+                                                                                    <a href="{{ route('employee.add') }}"><em class="icon ni ni-edit"></em><span>{{ __('Download') }}</span></a>
                                                                                 </li>
                                                                             </ul>
                                                                         </div>

@@ -3,7 +3,7 @@
 @section('subtitle')
     {{ $sub->business?->name }} ({{ $sub->businessid }}) · {{ $sub->plan->name }}
 @endsection
-@section('actions')<a href="{{ $sub->business ? route('platform.businesses.show', $sub->business) : route('platform.subscriptions.index') }}" class="btn btn-light">Back to business</a>@endsection
+@section('actions')<a href="{{ $sub->business ? route('platform.businesses.show', $sub->business) : route('platform.subscriptions.index') }}" class="btn btn-light">{{ __('Back to business') }}</a>@endsection
 
 @section('content')
 <div class="row g-gs">
@@ -11,62 +11,62 @@
         <div class="card mb-3"><div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-2"><h5 class="mb-0">{{ $sub->plan->name }}</h5>@include('platform.partials.status', ['status' => $sub->status])</div>
             <dl class="row small mb-0">
-                <dt class="col-5">Billing cycle</dt><dd class="col-7">{{ $sub->billing_cycle ? ucfirst($sub->billing_cycle) : '—' }}</dd>
-                <dt class="col-5">Price</dt><dd class="col-7">TZS {{ number_format((float) $sub->amount, 2) }}</dd>
-                <dt class="col-5">Starts</dt><dd class="col-7">{{ $sub->starts_at?->format('d M Y H:i') ?? '—' }}</dd>
-                <dt class="col-5">Ends</dt><dd class="col-7">{{ $sub->ends_at?->format('d M Y H:i') ?? ($sub->status === 'pending' ? 'after activation' : 'No expiry') }}</dd>
-                @if ($sub->trial_ends_at)<dt class="col-5">Trial ends</dt><dd class="col-7">{{ $sub->trial_ends_at->format('d M Y') }}</dd>@endif
-                @if ($sub->grace_ends_at)<dt class="col-5">Grace ends</dt><dd class="col-7">{{ $sub->grace_ends_at->format('d M Y') }}</dd>@endif
-                <dt class="col-5">Days left</dt><dd class="col-7">{{ $sub->daysRemaining() ?? '—' }}</dd>
-                <dt class="col-5">Auto-renew</dt><dd class="col-7">{{ $sub->auto_renew ? 'Yes' : 'No' }}</dd>
-                @if ($sub->scheduledPrice)<dt class="col-5">Scheduled change</dt><dd class="col-7">{{ $sub->scheduledPrice->label() }} at renewal</dd>@endif
-                @if ($sub->approved_at)<dt class="col-5">Approved</dt><dd class="col-7">{{ $sub->approved_at->format('d M Y H:i') }}</dd>@endif
-                @if ($sub->notes)<dt class="col-5">Notes</dt><dd class="col-7">{{ $sub->notes }}</dd>@endif
+                <dt class="col-5">{{ __('Billing cycle') }}</dt><dd class="col-7">{{ $sub->billing_cycle ? ucfirst($sub->billing_cycle) : '—' }}</dd>
+                <dt class="col-5">{{ __('Price') }}</dt><dd class="col-7">{{ __('TZS') }} {{ number_format((float) $sub->amount, 2) }}</dd>
+                <dt class="col-5">{{ __('Starts') }}</dt><dd class="col-7">{{ $sub->starts_at?->format('d M Y H:i') ?? '—' }}</dd>
+                <dt class="col-5">{{ __('Ends') }}</dt><dd class="col-7">{{ $sub->ends_at?->format('d M Y H:i') ?? ($sub->status === 'pending' ? 'after activation' : 'No expiry') }}</dd>
+                @if ($sub->trial_ends_at)<dt class="col-5">{{ __('Trial ends') }}</dt><dd class="col-7">{{ $sub->trial_ends_at->format('d M Y') }}</dd>@endif
+                @if ($sub->grace_ends_at)<dt class="col-5">{{ __('Grace ends') }}</dt><dd class="col-7">{{ $sub->grace_ends_at->format('d M Y') }}</dd>@endif
+                <dt class="col-5">{{ __('Days left') }}</dt><dd class="col-7">{{ $sub->daysRemaining() ?? '—' }}</dd>
+                <dt class="col-5">{{ __('Auto-renew') }}</dt><dd class="col-7">{{ $sub->auto_renew ? 'Yes' : 'No' }}</dd>
+                @if ($sub->scheduledPrice)<dt class="col-5">{{ __('Scheduled change') }}</dt><dd class="col-7">{{ $sub->scheduledPrice->label() }} {{ __('at renewal') }}</dd>@endif
+                @if ($sub->approved_at)<dt class="col-5">{{ __('Approved') }}</dt><dd class="col-7">{{ $sub->approved_at->format('d M Y H:i') }}</dd>@endif
+                @if ($sub->notes)<dt class="col-5">{{ __('Notes') }}</dt><dd class="col-7">{{ $sub->notes }}</dd>@endif
             </dl>
         </div></div>
 
         @can('platform.subscriptions.manage')
         <div class="card"><div class="card-body d-grid gap-2">
-            <h6 class="mb-1">Actions</h6>
+            <h6 class="mb-1">{{ __('Actions') }}</h6>
             @if ($sub->status === 'pending')
-                <form method="POST" action="{{ route('platform.subscriptions.approve', $sub) }}" data-confirm="Approve and activate this subscription now, even if its invoice is unpaid?" data-confirm-tone="success" data-confirm-button="Approve">
-                    @csrf <button class="btn btn-success w-100" type="submit">Approve &amp; activate</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.approve', $sub) }}" data-confirm="{{ __('Approve and activate this subscription now, even if its invoice is unpaid?') }}" data-confirm-tone="success" data-confirm-button="{{ __('Approve') }}">
+                    @csrf <button class="btn btn-success w-100" type="submit">{{ __('Approve') }} &amp; {{ __('activate') }}</button></form>
             @endif
             @if (in_array($sub->status, ['trial', 'active', 'grace', 'expired']))
-                <form method="POST" action="{{ route('platform.subscriptions.suspend', $sub) }}" data-confirm="Suspend this subscription?" data-confirm-reason="Reason" data-confirm-button="Suspend">
-                    @csrf <button class="btn btn-warning w-100" type="submit">Suspend</button></form>
-                <form method="POST" action="{{ route('platform.subscriptions.extend', $sub) }}" class="d-flex gap-2" data-confirm="Extend this subscription?" data-confirm-reason="Reason for the extension" data-confirm-tone="primary" data-confirm-button="Extend">
-                    @csrf <input type="number" name="days" min="1" max="366" value="7" class="form-control" aria-label="Days to extend" required>
-                    <button class="btn btn-outline-primary text-nowrap" type="submit">Extend days</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.suspend', $sub) }}" data-confirm="{{ __('Suspend this subscription?') }}" data-confirm-reason="{{ __('Reason') }}" data-confirm-button="{{ __('Suspend') }}">
+                    @csrf <button class="btn btn-warning w-100" type="submit">{{ __('Suspend') }}</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.extend', $sub) }}" class="d-flex gap-2" data-confirm="{{ __('Extend this subscription?') }}" data-confirm-reason="{{ __('Reason for the extension') }}" data-confirm-tone="primary" data-confirm-button="{{ __('Extend') }}">
+                    @csrf <input type="number" name="days" min="1" max="366" value="7" class="form-control" aria-label="{{ __('Days to extend') }}" required>
+                    <button class="btn btn-outline-primary text-nowrap" type="submit">{{ __('Extend days') }}</button></form>
             @endif
             @if ($sub->status === 'suspended')
-                <form method="POST" action="{{ route('platform.subscriptions.reactivate', $sub) }}" data-confirm="Reactivate this subscription?" data-confirm-tone="success" data-confirm-button="Reactivate">
-                    @csrf <button class="btn btn-success w-100" type="submit">Reactivate</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.reactivate', $sub) }}" data-confirm="{{ __('Reactivate this subscription?') }}" data-confirm-tone="success" data-confirm-button="{{ __('Reactivate') }}">
+                    @csrf <button class="btn btn-success w-100" type="submit">{{ __('Reactivate') }}</button></form>
             @endif
             @if (in_array($sub->status, ['active', 'grace', 'expired']) && (float) $sub->amount > 0)
-                <form method="POST" action="{{ route('platform.subscriptions.renewal-invoice', $sub) }}">@csrf <button class="btn btn-outline-primary w-100" type="submit">Issue renewal invoice</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.renewal-invoice', $sub) }}">@csrf <button class="btn btn-outline-primary w-100" type="submit">{{ __('Issue renewal invoice') }}</button></form>
                 <form method="POST" action="{{ route('platform.subscriptions.auto-renew', $sub) }}">@csrf <button class="btn btn-outline-secondary w-100" type="submit">{{ $sub->auto_renew ? 'Turn off auto-renew' : 'Turn on auto-renew' }}</button></form>
             @endif
             @if ($sub->status !== 'cancelled')
-                <form method="POST" action="{{ route('platform.subscriptions.cancel', $sub) }}" data-confirm="Cancel this subscription? Unpaid invoices are voided." data-confirm-reason="Reason for cancellation" data-confirm-button="Cancel subscription">
-                    @csrf <button class="btn btn-outline-danger w-100" type="submit">Cancel subscription</button></form>
+                <form method="POST" action="{{ route('platform.subscriptions.cancel', $sub) }}" data-confirm="{{ __('Cancel this subscription? Unpaid invoices are voided.') }}" data-confirm-reason="{{ __('Reason for cancellation') }}" data-confirm-button="{{ __('Cancel subscription') }}">
+                    @csrf <button class="btn btn-outline-danger w-100" type="submit">{{ __('Cancel subscription') }}</button></form>
             @endif
         </div></div>
         @endcan
     </div>
     <div class="col-lg-7">
-        <div class="card mb-3"><div class="card-header"><h6 class="mb-0">Invoices</h6></div>
+        <div class="card mb-3"><div class="card-header"><h6 class="mb-0">{{ __('Invoices') }}</h6></div>
             <div class="table-responsive"><table class="table mb-0 small">
-                <thead class="table-light"><tr><th>Invoice</th><th>Type</th><th>Period</th><th>Amount</th><th>Paid</th><th>Status</th></tr></thead>
+                <thead class="table-light"><tr><th>{{ __('Invoice') }}</th><th>{{ __('Type') }}</th><th>{{ __('Period') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Paid') }}</th><th>{{ __('Status') }}</th></tr></thead>
                 <tbody>@forelse ($invoices as $i)
                     <tr><td><a href="{{ route('platform.invoices.show', $i) }}">{{ $i->invoice_number }}</a></td><td>{{ $i->kind }}</td>
                         <td>{{ $i->period_start?->format('d M y') }} {{ $i->period_end ? '→ '.$i->period_end->format('d M y') : '' }}</td>
-                        <td>TZS {{ number_format((float) $i->amount) }}@if((float)$i->credit > 0)<div class="text-soft">credit {{ number_format((float) $i->credit) }}</div>@endif</td>
-                        <td>TZS {{ number_format((float) $i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td></tr>
+                        <td>{{ __('TZS') }} {{ number_format((float) $i->amount) }}@if((float)$i->credit > 0)<div class="text-soft">{{ __('credit') }} {{ number_format((float) $i->credit) }}</div>@endif</td>
+                        <td>{{ __('TZS') }} {{ number_format((float) $i->amount_paid) }}</td><td>@include('platform.partials.status', ['status' => $i->status])</td></tr>
                 @empty <tr><td colspan="6">@include('platform.partials.empty', ['icon' => 'ni-file-text', 'title' => 'No invoices for this subscription'])</td></tr> @endforelse</tbody>
             </table></div>
         </div>
-        <div class="card"><div class="card-header"><h6 class="mb-0">Lifecycle</h6></div>
+        <div class="card"><div class="card-header"><h6 class="mb-0">{{ __('Lifecycle') }}</h6></div>
             <ul class="list-group list-group-flush small">
                 @forelse ($events as $e)
                     <li class="list-group-item">

@@ -30,7 +30,7 @@
                                             <div class="nk-block-head-content">
                                                 <ul class="d-flex gap g-2">
                                                     <li class="d-none d-md-block">
-                                                        <a href="{{ route('profile.view', $user->id) }}" class="btn btn-soft btn-primary"><em class="icon ni ni-user"></em><span>View Profile</span></a>
+                                                        <a href="{{ route('profile.view', $user->id) }}" class="btn btn-soft btn-primary"><em class="icon ni ni-user"></em><span>{{ __('View Profile') }}</span></a>
                                                     </li>
                                                     <li class="d-md-none">
                                                         <a href="{{ route('profile.view', $user->id) }}" class="btn btn-soft btn-primary btn-icon"><em class="icon ni ni-user"></em></a>
@@ -44,97 +44,97 @@
                                     <div class="card card-gutter-md">
                                         <div class="card-body">
                                             <div class="bio-block">
-                                                <h4 class="bio-block-title mb-4">Edit Profile</h4>
+                                                <h4 class="bio-block-title mb-4">{{ __('Edit Profile') }}</h4>
                                                 <form action="#">
                                                     <div class="row g-3">
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label for="firstname" class="form-label">First Name</label>
+                                                                <label for="firstname" class="form-label">{{ __('First Name') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="firstname" placeholder="First name">
+                                                                    <input type="text" class="form-control" id="firstname" placeholder="{{ __('First name') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label for="lastname" class="form-label">Last Name</label>
+                                                                <label for="lastname" class="form-label">{{ __('Last Name') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="lastname" placeholder="Last name">
+                                                                    <input type="text" class="form-control" id="lastname" placeholder="{{ __('Last name') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-12">
                                                             <div class="form-group">
-                                                                <label for="username" class="form-label">Username</label>
+                                                                <label for="username" class="form-label">{{ __('Username') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="username" placeholder="Username">
+                                                                    <input type="text" class="form-control" id="username" placeholder="{{ __('Username') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label for="email" class="form-label">Email address</label>
+                                                                <label for="email" class="form-label">{{ __('Email address') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="email" placeholder="Email address">
+                                                                    <input type="text" class="form-control" id="email" placeholder="{{ __('Email address') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label for="company" class="form-label">Company</label>
+                                                                <label for="company" class="form-label">{{ __('Company') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="company" placeholder="Company name">
+                                                                    <input type="text" class="form-control" id="company" placeholder="{{ __('Company name') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-12">
                                                             <div class="form-group">
-                                                                <label for="address" class="form-label">Address</label>
+                                                                <label for="address" class="form-label">{{ __('Address') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="address" placeholder="e.g. California, United States">
+                                                                    <input type="text" class="form-control" id="address" placeholder="{{ __('e.g. California, United States') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-4">
                                                             <div class="form-group">
-                                                                <label for="city" class="form-label">City</label>
+                                                                <label for="city" class="form-label">{{ __('City') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="city" placeholder="City">
+                                                                    <input type="text" class="form-control" id="city" placeholder="{{ __('City') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-4">
                                                             <div class="form-group">
-                                                                <label for="country" class="form-label">Country</label>
+                                                                <label for="country" class="form-label">{{ __('Country') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <select class="js-select" id="country" data-search="true" data-sort="false">
-                                                                        <option value="">Select a country</option>
-                                                                        <option value="1">Germany</option>
-                                                                        <option value="2">Canada</option>
-                                                                        <option value="3">Usa</option>
-                                                                        <option value="4">Aus</option>
+                                                                        <option value="">{{ __('Select a country') }}</option>
+                                                                        <option value="1">{{ __('Germany') }}</option>
+                                                                        <option value="2">{{ __('Canada') }}</option>
+                                                                        <option value="3">{{ __('Usa') }}</option>
+                                                                        <option value="4">{{ __('Aus') }}</option>
                                                                     </select>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-4">
                                                             <div class="form-group">
-                                                                <label for="postalcode" class="form-label">Postal Code</label>
+                                                                <label for="postalcode" class="form-label">{{ __('Postal Code') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="text" class="form-control" id="postalcode" placeholder="Zip code">
+                                                                    <input type="text" class="form-control" id="postalcode" placeholder="{{ __('Zip code') }}">
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-12">
                                                             <div class="form-group">
-                                                                <label for="aboutme" class="form-label">About Me</label>
+                                                                <label for="aboutme" class="form-label">{{ __('About Me') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <textarea class="form-control" id="aboutme" rows="3">On the other hand, we denounce with righteous indignation</textarea>
+                                                                    <textarea class="form-control" id="aboutme" rows="3">{{ __('On the other hand, we denounce with righteous indignation') }}</textarea>
                                                                 </div>
                                                             </div>
                                                         </div>
                                                         <div class="col-lg-12">
-                                                            <button class="btn btn-primary" type="submit">Update Profile</button>
+                                                            <button class="btn btn-primary" type="submit">{{ __('Update Profile') }}</button>
                                                         </div>
                                                     </div>
                                                 </form>

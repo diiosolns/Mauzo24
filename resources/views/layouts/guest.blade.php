@@ -20,7 +20,7 @@
         <div class="card card-auth"><div class="card-body p-4">
             {{ $slot }}
         </div></div>
-        <p class="text-center small text-soft mt-3"><a href="{{ route('login') }}">Back to sign in</a></p>
+        <p class="text-center small text-soft mt-3"><a href="{{ route('login') }}">{{ __('Back to sign in') }}</a></p>
     </div>
 </div></div></div>
 @include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-light btn-sm m24-theme-floating', 'm24ToggleLabel' => true])

@@ -8,12 +8,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Wakala Details</h1>
+                                            <h2 class="nk-block-title">{{ __('Wakala Details') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('wakala.transactions') }}">Transactions</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Details</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('wakala.transactions') }}">{{ __('Transactions') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Details') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -22,13 +22,13 @@
                                                 <li>
                                                     <a href="#" class="btn btn-md d-md-none btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add</span>
+                                                        <span>{{ __('Add') }}</span>
                                                     </a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ route('wakala.info.add') }}" class="btn btn-primary d-none d-md-inline-flex" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add Record</span>
+                                                        <span>{{ __('Add Record') }}</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -69,23 +69,23 @@
 	                                                            <ul class="dropdown-menu dropdown-menu-sm dropdown-menu-end" style="">
 	                                                                <li>
 	                                                                    <div class="dropdown-header pt-2 pb-0">
-	                                                                        <h6 class="mb-0">Options</h6>
+	                                                                        <h6 class="mb-0">{{ __('Options') }}</h6>
 	                                                                    </div>
 	                                                                </li>
 	                                                                <li>
 	                                                                    <hr class="dropdown-divider">
 	                                                                </li>
 	                                                                <li>
-	                                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#editModal{{ $wakalainfo->id }}" class="dropdown-item">Modify</a>
+	                                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#editModal{{ $wakalainfo->id }}" class="dropdown-item">{{ __('Modify') }}</a>
 	                                                                </li>
                                                                     <li>
-                                                                        <a href="#" data-bs-toggle="modal" data-bs-target="#capitalModal{{ $wakalainfo->id }}" class="dropdown-item">Update Capital</a>
+                                                                        <a href="#" data-bs-toggle="modal" data-bs-target="#capitalModal{{ $wakalainfo->id }}" class="dropdown-item">{{ __('Update Capital') }}</a>
                                                                     </li>
 	                                                                <li>
-	                                                                    <a href="{{ route('wakala.transactions') }}" class="dropdown-item">Transactions</a>
+	                                                                    <a href="{{ route('wakala.transactions') }}" class="dropdown-item">{{ __('Transactions') }}</a>
 	                                                                </li>
 	                                                                <li>
-	                                                                    <a href="#" class="dropdown-item" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this agent?')) { document.getElementById('delete-form-{{ $wakalainfo->id }}').submit(); }">Remove</a>
+	                                                                    <a href="#" class="dropdown-item" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this agent?')) { document.getElementById('delete-form-{{ $wakalainfo->id }}').submit(); }">{{ __('Remove') }}</a>
 
 																		<form id="delete-form-{{ $wakalainfo->id }}" action="{{ route('wakala.info.destroy', $wakalainfo->id) }}" method="POST" style="display: none;">
 																		    @csrf
@@ -108,13 +108,13 @@
 	                                                            <div class="gap-col">
 	                                                                <div class="d-flex align-items-center">
 	                                                                    <div class="amount h3 mb-0">{{ number_format($wakalainfo->balance, 0) }}</div>
-	                                                                    <span class="ms-1 small">Float</span>
+	                                                                    <span class="ms-1 small">{{ __('Float') }}</span>
 	                                                                </div>
 	                                                            </div>
 	                                                            <div class="gap-col">
 	                                                                <div class="d-flex align-items-center">
 	                                                                    <div class="amount h3 mb-0">{{ number_format($wakalainfo->capital, 0) }}</div>
-	                                                                    <span class="ms-1 small">Capital</span>
+	                                                                    <span class="ms-1 small">{{ __('Capital') }}</span>
 	                                                                </div>
 	                                                            </div>
 	                                                        </div>
@@ -135,78 +135,78 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Modify Agent | {{ $wakalainfo->agentno}}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Modify Agent |') }} {{ $wakalainfo->agentno}}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Operator Name</label>
+                                <label class="form-label">{{ __('Operator Name') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="operator" value="{{ $wakalainfo->operator }}" class="form-control" placeholder="Eg. Vodacom" required="">
+                                    <input type="text" name="operator" value="{{ $wakalainfo->operator }}" class="form-control" placeholder="{{ __('Eg. Vodacom') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Agent Code</label>
+                                <label class="form-label">{{ __('Agent Code') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="agentno" value="{{ $wakalainfo->agentno }}" class="form-control" placeholder="Enter agent code" required="">
+                                    <input type="text" name="agentno" value="{{ $wakalainfo->agentno }}" class="form-control" placeholder="{{ __('Enter agent code') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Agent Name</label>
+                                <label class="form-label">{{ __('Agent Name') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="agentname" value="{{ $wakalainfo->agentname }}" class="form-control" placeholder="Enter agent name" required="">
+                                    <input type="text" name="agentname" value="{{ $wakalainfo->agentname }}" class="form-control" placeholder="{{ __('Enter agent name') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Capital (TZS)</label>
+                                <label class="form-label">{{ __('Capital (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="capital" value="{{ $wakalainfo->capital }}" class="form-control" placeholder="Enter amount (TZS)" required="">
+                                    <input type="number" name="capital" value="{{ $wakalainfo->capital }}" class="form-control" placeholder="{{ __('Enter amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Balance (TZS)</label>
+                                <label class="form-label">{{ __('Balance (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="balance" value="{{ $wakalainfo->balance }}" class="form-control" placeholder="Enter amount (TZS)" required="">
+                                    <input type="number" name="balance" value="{{ $wakalainfo->balance }}" class="form-control" placeholder="{{ __('Enter amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
 		                <div class="form-group">
-		                    <label>Operator Service</label>
+		                    <label>{{ __('Operator Service') }}</label>
 			                    <select class="form-control input-lg" name="service" id="service" required="">
 			                        <option value="{{ $wakalainfo->service }}">{{ $wakalainfo->service }}</option>
-			                        <option value="Airtel Money">Airtel Money</option>
-			                        <option value="M-Pesa">M-Pesa</option>
-			                        <option value="Tigo Pesa">Tigo Pesa</option>
-			                        <option value="Halo Pesa">Halo Pesa</option>
-			                        <option value="TTCL Pesa">TTCL Pesa</option>
-			                        <option value="Lipa Namba">Lipa Namba</option>
+			                        <option value="Airtel Money">{{ __('Airtel Money') }}</option>
+			                        <option value="M-Pesa">{{ __('M-Pesa') }}</option>
+			                        <option value="Tigo Pesa">{{ __('Tigo Pesa') }}</option>
+			                        <option value="Halo Pesa">{{ __('Halo Pesa') }}</option>
+			                        <option value="TTCL Pesa">{{ __('TTCL Pesa') }}</option>
+			                        <option value="Lipa Namba">{{ __('Lipa Namba') }}</option>
 			                    </select>
 			                 </div>
 			            </div>
                         <div class="col-lg-12">
                             <div class="form-group">
-                                <label class="form-label">Remarks</label>
+                                <label class="form-label">{{ __('Remarks') }}</label>
                                 <div class="form-control-wrap">
-                                    <textarea class="form-control" rows="2" name="remarks" placeholder="Write remarks here (if any)">{{ $wakalainfo->remarks }}</textarea>
+                                    <textarea class="form-control" rows="2" name="remarks" placeholder="{{ __('Write remarks here (if any)') }}">{{ $wakalainfo->remarks }}</textarea>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Update Info.</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Update Info.') }}</button>
                 </div>
             </div>
         </div>
@@ -223,26 +223,26 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Update Capital | {{ $wakalainfo->service}} ({{ $wakalainfo->agentno}})</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Update Capital |') }} {{ $wakalainfo->service}} ({{ $wakalainfo->agentno}})</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Amount</label>
+                                <label class="form-label">{{ __('Amount') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="amount" class="form-control" placeholder="Eg. Vodacom" required="">
+                                    <input type="text" name="amount" class="form-control" placeholder="{{ __('Eg. Vodacom') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                         <div class="form-group">
-                            <label>Amount Type</label>
+                            <label>{{ __('Amount Type') }}</label>
                                 <select class="form-control input-lg" name="type" id="type" required="">
-                                    <option value="">Choose amount type</option>
-                                    <option value="Cash">Cash</option>
-                                    <option value="Float">Float</option>
+                                    <option value="">{{ __('Choose amount type') }}</option>
+                                    <option value="Cash">{{ __('Cash') }}</option>
+                                    <option value="Float">{{ __('Float') }}</option>
                                 </select>
                              </div>
                         </div>
@@ -250,21 +250,21 @@
                             <div class="form-check">
                               <input class="form-check-input" type="radio" name="action" id="incrementRadio" value="increment">
                               <label class="form-check-label" for="incrementRadio">
-                                Increment capital by this amount
+                                {{ __('Increment capital by this amount') }}
                               </label>
                             </div>
                             <div class="form-check">
                               <input class="form-check-input" type="radio" name="action" id="reduceRadio" value="reduce">
                               <label class="form-check-label" for="reduceRadio">
-                                Reduce capital by this amount
+                                {{ __('Reduce capital by this amount') }}
                               </label>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Update Capital</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Update Capital') }}</button>
                 </div>
             </div>
         </div>
@@ -291,78 +291,78 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Add New Agent</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Add New Agent') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Operator Name</label>
+                                <label class="form-label">{{ __('Operator Name') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="operator" class="form-control" placeholder="Eg. Vodacom" required="">
+                                    <input type="text" name="operator" class="form-control" placeholder="{{ __('Eg. Vodacom') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Agent Code</label>
+                                <label class="form-label">{{ __('Agent Code') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="agentno" class="form-control" placeholder="Enter agent code" required="">
+                                    <input type="text" name="agentno" class="form-control" placeholder="{{ __('Enter agent code') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Agent Name</label>
+                                <label class="form-label">{{ __('Agent Name') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="agentname" class="form-control" placeholder="Enter agent name" required="">
+                                    <input type="text" name="agentname" class="form-control" placeholder="{{ __('Enter agent name') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Capital (TZS)</label>
+                                <label class="form-label">{{ __('Capital (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="capital" class="form-control" placeholder="Enter amount (TZS)" required="">
+                                    <input type="number" name="capital" class="form-control" placeholder="{{ __('Enter amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Balance (TZS)</label>
+                                <label class="form-label">{{ __('Balance (TZS)') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="balance" class="form-control" placeholder="Enter amount (TZS)" required="">
+                                    <input type="number" name="balance" class="form-control" placeholder="{{ __('Enter amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
 		                <div class="form-group">
-		                    <label>Operator Service</label>
+		                    <label>{{ __('Operator Service') }}</label>
 			                    <select class="form-control input-lg" name="service" id="service" required="">
-			                        <option value="">Select service</option>
-			                        <option value="Airtel Money">Airtel Money</option>
-			                        <option value="M-Pesa">M-Pesa</option>
-			                        <option value="Tigo Pesa">Tigo Pesa</option>
-			                        <option value="Halo Pesa">Halo Pesa</option>
-			                        <option value="TTCL Pesa">TTCL Pesa</option>
-			                        <option value="Lipa Namba">Lipa Namba</option>
+			                        <option value="">{{ __('Select service') }}</option>
+			                        <option value="Airtel Money">{{ __('Airtel Money') }}</option>
+			                        <option value="M-Pesa">{{ __('M-Pesa') }}</option>
+			                        <option value="Tigo Pesa">{{ __('Tigo Pesa') }}</option>
+			                        <option value="Halo Pesa">{{ __('Halo Pesa') }}</option>
+			                        <option value="TTCL Pesa">{{ __('TTCL Pesa') }}</option>
+			                        <option value="Lipa Namba">{{ __('Lipa Namba') }}</option>
 			                    </select>
 			                 </div>
 			            </div>
                         <div class="col-lg-12">
                             <div class="form-group">
-                                <label class="form-label">Remarks</label>
+                                <label class="form-label">{{ __('Remarks') }}</label>
                                 <div class="form-control-wrap">
-                                    <textarea class="form-control" rows="2" name="remarks" placeholder="Write remarks here (if any)"></textarea>
+                                    <textarea class="form-control" rows="2" name="remarks" placeholder="{{ __('Write remarks here (if any)') }}"></textarea>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Save Record</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>

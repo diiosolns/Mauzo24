@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         // Suspended accounts are logged out on their next request.
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureAccountActive::class);
+        // Phase 8: language (user → session → Swahili), theme, time zone and formats for every page.
+        $middleware->appendToGroup('web', \App\Http\Middleware\ApplyUserPreferences::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // The /api/v1 interface always answers in JSON (401/403/404/422), never with login redirects or HTML.

@@ -22,14 +22,14 @@
                 <div class="nk-block-head">
                     <div class="nk-block-head-between flex-wrap gap g-2">
                         <div class="nk-block-head-content">
-                            <h2 class="nk-block-title">Analytics</h1>
+                            <h2 class="nk-block-title">{{ __('Analytics') }}</h1>
                                 <nav>
                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
                                         @foreach ($TransYears as $yr)
                                         <li class="breadcrumb-item"><a href="{{ route('dashboard.analytics', ['year' => $yr->year]) }}">{{ $yr->year }}</a></li>
                                         @endforeach
-                                        <li class="breadcrumb-item active" aria-current="page">Summary-{{ $period }}</li>
+                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Summary-') }}{{ $period }}</li>
                                     </ol>
                                 </nav>
                         </div>
@@ -47,7 +47,7 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Sales (TZS)</h5>
+                                        <h5 class="title">{{ __('Sales (TZS)') }}</h5>
                                     </div>
                                     
                                 </div><!-- .card-title-group -->
@@ -81,7 +81,7 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Expenses (TZS)</h5>
+                                        <h5 class="title">{{ __('Expenses (TZS)') }}</h5>
                                     </div>
                                     
                                 </div><!-- .card-title-group -->
@@ -115,7 +115,7 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Purhases (TZS)</h5>
+                                        <h5 class="title">{{ __('Purhases (TZS)') }}</h5>
                                     </div>
                                     
                                 </div><!-- .card-title-group -->

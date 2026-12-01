@@ -5,18 +5,18 @@
                 <div class="nk-footer">
                     <div class="container-fluid">
                         <div class="nk-footer-wrap">
-                            <div class="nk-footer-copyright"> &copy; {{ date('Y') }} <a href="/" target="_blank" class="text-reset">Mauzo24</a>. All rights reserved 
+                            <div class="nk-footer-copyright"> &copy; {{ date('Y') }} <a href="/" target="_blank" class="text-reset">{{ __('Mauzo24') }}</a>{{ __('. All rights reserved') }} 
                             </div>
                             <div class="nk-footer-links">
                                 <ul class="nav nav-sm">
                                     <li class="nav-item">
-                                        <a href="#" class="nav-link">About</a>
+                                        <a href="#" class="nav-link">{{ __('About') }}</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="#" class="nav-link">Support</a>
+                                        <a href="#" class="nav-link">{{ __('Support') }}</a>
                                     </li>
                                     <li class="nav-item">
-                                        <a href="#" class="nav-link">Blog</a>
+                                        <a href="#" class="nav-link">{{ __('Blog') }}</a>
                                     </li>
                                 </ul>
                             </div>

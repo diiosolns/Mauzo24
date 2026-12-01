@@ -8,12 +8,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">My Businesses</h1>
+                                            <h2 class="nk-block-title">{{ __('My Businesses') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('business.index') }}">Manage</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Businesses</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('business.index') }}">{{ __('Manage') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Businesses') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -22,13 +22,13 @@
                                                 <li>
                                                     <a href="#" class="btn btn-md d-md-none btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add</span>
+                                                        <span>{{ __('Add') }}</span>
                                                     </a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ route('business.add') }}" class="btn btn-primary d-none d-md-inline-flex" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add Business</span>
+                                                        <span>{{ __('Add Business') }}</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -69,20 +69,20 @@
 	                                                            <ul class="dropdown-menu dropdown-menu-sm dropdown-menu-end" style="">
 	                                                                <li>
 	                                                                    <div class="dropdown-header pt-2 pb-0">
-	                                                                        <h6 class="mb-0">Options</h6>
+	                                                                        <h6 class="mb-0">{{ __('Options') }}</h6>
 	                                                                    </div>
 	                                                                </li>
                                                                     <li>
                                                                         <hr class="dropdown-divider">
                                                                     </li>
                                                                     <li>
-                                                                        <a href="{{ route('dashboard.switch', $business->businessid) }}" class="dropdown-item">Switch</a>
+                                                                        <a href="{{ route('dashboard.switch', $business->businessid) }}" class="dropdown-item">{{ __('Switch') }}</a>
                                                                     </li>
 	                                                                <li>
-	                                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#editModal{{ $business->id }}" class="dropdown-item">Modify</a>
+	                                                                    <a href="#" data-bs-toggle="modal" data-bs-target="#editModal{{ $business->id }}" class="dropdown-item">{{ __('Modify') }}</a>
 	                                                                </li>
 	                                                                <li>
-	                                                                    <a href="#" class="dropdown-item" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this agent?')) { document.getElementById('delete-form-{{ $business->id }}').submit(); }">Remove</a>
+	                                                                    <a href="#" class="dropdown-item" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this agent?')) { document.getElementById('delete-form-{{ $business->id }}').submit(); }">{{ __('Remove') }}</a>
 
 																		<form id="delete-form-{{ $business->id }}" action="{{ route('business.destroy', $business->id) }}" method="POST" style="display: none;">
 																		    @csrf
@@ -106,7 +106,7 @@
 	                                                            <div class="gap-col">
 	                                                                <div class="d-flex align-items-center">
 	                                                                    <div class="amount h3 mb-0">{{ $business->country }}</div>
-	                                                                    <!-- <span class="ms-1 small">Float</span> -->
+	                                                                    <!-- <span class="ms-1 small">{{ __('Float') }}</span> -->
 	                                                                </div>
 	                                                            </div>
 	                                                            <div class="gap-col">
@@ -133,22 +133,22 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Add New Business</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Add New Business') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Business name</label>
+                                <label class="form-label">{{ __('Business name') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="name" value="{{ $business->name }}" class="form-control" placeholder="Enter name" required="">
+                                    <input type="text" name="name" value="{{ $business->name }}" class="form-control" placeholder="{{ __('Enter name') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Business type</label>
+                                <label class="form-label">{{ __('Business type') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="type" class="js-select" data-search="true" data-sort="false" required="">
                                         <option selected value="{{ $business->type }}">{{ $business->type }}</option>
@@ -161,23 +161,23 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">E-mail address</label>
+                                <label class="form-label">{{ __('E-mail address') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="mail" name="email" value="{{ $business->email }}" class="form-control" placeholder="Enter business email" required="">
+                                    <input type="mail" name="email" value="{{ $business->email }}" class="form-control" placeholder="{{ __('Enter business email') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Phone number</label>
+                                <label class="form-label">{{ __('Phone number') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="phone" value="{{ $business->phone }}" class="form-control" placeholder="Enter business phone number" required="">
+                                    <input type="number" name="phone" value="{{ $business->phone }}" class="form-control" placeholder="{{ __('Enter business phone number') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Countery</label>
+                                <label class="form-label">{{ __('Countery') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="country" class="js-select" data-search="true" data-sort="false" required="">
                                         <option value="{{ $business->country }}">{{ $business->country }}</option>
@@ -190,7 +190,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Currency</label>
+                                <label class="form-label">{{ __('Currency') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="currency" class="js-select" data-search="true" data-sort="false" required="">
                                         <option value="{{ $business->currency }}">{{ $business->currency }}</option>
@@ -203,25 +203,25 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">City/ State</label>
+                                <label class="form-label">{{ __('City/ State') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="city" value="{{ $business->city }}" class="form-control" placeholder="Enter busines city" required="">
+                                    <input type="text" name="city" value="{{ $business->city }}" class="form-control" placeholder="{{ __('Enter busines city') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Street</label>
+                                <label class="form-label">{{ __('Street') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="street" value="{{ $business->street }}" class="form-control" placeholder="Enter busines location" required="">
+                                    <input type="text" name="street" value="{{ $business->street }}" class="form-control" placeholder="{{ __('Enter busines location') }}" required="">
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Save Updates</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Updates') }}</button>
                 </div>
             </div>
         </div>
@@ -247,25 +247,25 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Add New Business</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Add New Business') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Business name</label>
+                                <label class="form-label">{{ __('Business name') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="name" class="form-control" placeholder="Enter name" required="">
+                                    <input type="text" name="name" class="form-control" placeholder="{{ __('Enter name') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Business type</label>
+                                <label class="form-label">{{ __('Business type') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="type" class="js-select" data-search="true" data-sort="false" required="">
-                                        <option value="">Choose type</option>
+                                        <option value="">{{ __('Choose type') }}</option>
                                         @foreach ($types as $type)
                                             <option value="{{ $type->id }}">{{ $type->type }}</option>
                                         @endforeach
@@ -275,26 +275,26 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">E-mail address</label>
+                                <label class="form-label">{{ __('E-mail address') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="mail" name="email" value="{{ Auth::user()->email; }}" class="form-control" placeholder="Enter business email" required="">
+                                    <input type="mail" name="email" value="{{ Auth::user()->email; }}" class="form-control" placeholder="{{ __('Enter business email') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Phone number</label>
+                                <label class="form-label">{{ __('Phone number') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="phone" value="{{ Auth::user()->phone; }}" class="form-control" placeholder="Enter business phone number" required="">
+                                    <input type="number" name="phone" value="{{ Auth::user()->phone; }}" class="form-control" placeholder="{{ __('Enter business phone number') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Countery</label>
+                                <label class="form-label">{{ __('Countery') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="country" class="js-select" data-search="true" data-sort="false" required="">
-                                        <option value="">Choose a country</option>
+                                        <option value="">{{ __('Choose a country') }}</option>
                                         @foreach ($countries as $country)
                                             <option value="{{ $country->name }}">{{ $country->name }}</option>
                                         @endforeach
@@ -304,10 +304,10 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Currency</label>
+                                <label class="form-label">{{ __('Currency') }}</label>
                                 <div class="form-control-wrap">
                                     <select name="currency" class="js-select" data-search="true" data-sort="false" required="">
-                                        <option value="">Choose a currency</option>
+                                        <option value="">{{ __('Choose a currency') }}</option>
                                         @foreach ($countries as $country)
                                             <option value="{{ $country->currency }}">{{ $country->currency }}</option>
                                         @endforeach
@@ -317,25 +317,25 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">City/ State</label>
+                                <label class="form-label">{{ __('City/ State') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="city" class="form-control" placeholder="Enter busines city" required="">
+                                    <input type="text" name="city" class="form-control" placeholder="{{ __('Enter busines city') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Street</label>
+                                <label class="form-label">{{ __('Street') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="street" class="form-control" placeholder="Enter busines location" required="">
+                                    <input type="text" name="street" class="form-control" placeholder="{{ __('Enter busines location') }}" required="">
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Save Record</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>

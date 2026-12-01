@@ -1,20 +1,20 @@
 @extends('layouts.business')
 @php use App\Support\Money; $types = config('operations.stock_movement_types'); @endphp
-@section('title', 'Stock movement ledger')
-@section('subtitle', 'Every quantity change, with cost, reference and the user who made it. Entries are never edited — corrections are new entries.')
+@section('title', __('Stock movement ledger'))
+@section('subtitle', __('Every quantity change, with cost, reference and the user who made it. Entries are never edited — corrections are new entries.'))
 @section('content')
 @include('operations.stock._nav')
 <div class="card"><div class="card-body">
     <form class="row g-2 mb-3" method="GET">
-        <div class="col-md-3"><select name="product" class="form-select" aria-label="Product"><option value="">All products</option>@foreach ($products as $p)<option value="{{ $p->id }}" @selected((string) request('product') === (string) $p->id)>{{ $p->name }}</option>@endforeach</select></div>
-        <div class="col-md-2"><select name="type" class="form-select" aria-label="Type"><option value="">All types</option>@foreach ($types as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select></div>
-        <div class="col-md-2"><select name="location" class="form-select" aria-label="Location"><option value="">All locations</option>@foreach ($locations as $l)<option value="{{ $l->id }}" @selected((string) request('location') === (string) $l->id)>{{ $l->name }}</option>@endforeach</select></div>
-        <div class="col-md-2"><input type="date" name="from" value="{{ request('from') }}" class="form-control" aria-label="From"></div>
-        <div class="col-md-2"><input type="date" name="to" value="{{ request('to') }}" class="form-control" aria-label="To"></div>
-        <div class="col-md-1"><button class="btn btn-light w-100">Go</button></div>
+        <div class="col-md-3"><select name="product" class="form-select" aria-label="{{ __('Product') }}"><option value="">{{ __('All products') }}</option>@foreach ($products as $p)<option value="{{ $p->id }}" @selected((string) request('product') === (string) $p->id)>{{ $p->name }}</option>@endforeach</select></div>
+        <div class="col-md-2"><select name="type" class="form-select" aria-label="{{ __('Type') }}"><option value="">{{ __('All types') }}</option>@foreach ($types as $k => $v)<option value="{{ $k }}" @selected(request('type') === $k)>{{ $v }}</option>@endforeach</select></div>
+        <div class="col-md-2"><select name="location" class="form-select" aria-label="{{ __('Location') }}"><option value="">{{ __('All locations') }}</option>@foreach ($locations as $l)<option value="{{ $l->id }}" @selected((string) request('location') === (string) $l->id)>{{ $l->name }}</option>@endforeach</select></div>
+        <div class="col-md-2"><input type="date" name="from" value="{{ request('from') }}" class="form-control" aria-label="{{ __('From') }}"></div>
+        <div class="col-md-2"><input type="date" name="to" value="{{ request('to') }}" class="form-control" aria-label="{{ __('To') }}"></div>
+        <div class="col-md-1"><button class="btn btn-light w-100">{{ __('Go') }}</button></div>
     </form>
     <div class="table-responsive"><table class="table table-sm align-middle mb-0">
-        <thead><tr><th>When</th><th>Product</th><th>Type</th><th class="text-end">Qty</th><th class="text-end">Unit cost</th><th class="text-end">Value</th><th class="text-end">Balance</th><th>Reference</th><th>Location</th><th>By</th></tr></thead>
+        <thead><tr><th>{{ __('When') }}</th><th>{{ __('Product') }}</th><th>{{ __('Type') }}</th><th class="text-end">{{ __('Qty') }}</th><th class="text-end">{{ __('Unit cost') }}</th><th class="text-end">{{ __('Value') }}</th><th class="text-end">{{ __('Balance') }}</th><th>{{ __('Reference') }}</th><th>{{ __('Location') }}</th><th>{{ __('By') }}</th></tr></thead>
         <tbody>
         @forelse ($rows as $r)
             <tr><td class="text-nowrap small">{{ $r->created_at?->format('d M Y H:i') }}</td><td><a href="{{ route('ops.stock.card', $r->product_id) }}">{{ $r->product?->name }}</a></td>

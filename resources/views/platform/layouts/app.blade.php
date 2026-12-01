@@ -28,12 +28,12 @@
     ];
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Platform') · {{ $brand->get('branding.platform_name') }} Platform</title>
+    <title>@yield('title', 'Platform') · {{ $brand->get('branding.platform_name') }} {{ __('Platform') }}</title>
     <link rel="shortcut icon" href="{{ asset('backend/images/favicon.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css?v1.1.1') }}">
     @include('partials.theme-head')
@@ -56,10 +56,10 @@
             <div class="nk-sidebar-element nk-sidebar-head">
                 <div class="nk-sidebar-brand">
                     <a href="{{ route('platform.dashboard') }}" class="logo-link">
-                        <span class="m24-brand">{{ $brand->get('branding.platform_name') }}<small>Platform admin</small></span>
+                        <span class="m24-brand">{{ $brand->get('branding.platform_name') }}<small>{{ __('Platform admin') }}</small></span>
                     </a>
                     <div class="nk-sidebar-toggle me-n1">
-                        <button class="btn btn-md btn-icon text-light btn-no-hover sidebar-toggle" aria-label="Close menu"><em class="icon ni ni-arrow-left"></em></button>
+                        <button class="btn btn-md btn-icon text-light btn-no-hover sidebar-toggle" aria-label="{{ __('Close menu') }}"><em class="icon ni ni-arrow-left"></em></button>
                     </div>
                 </div>
             </div>
@@ -81,18 +81,18 @@
                                     @endforeach
                                 @endif
                             @endforeach
-                            <li class="nk-menu-heading"><h6 class="overline-title">Account</h6></li>
+                            <li class="nk-menu-heading"><h6 class="overline-title">{{ __('Account') }}</h6></li>
                             <li class="nk-menu-item {{ request()->routeIs('notifications.*') ? 'active current-page' : '' }}">
                                 <a href="{{ route('notifications.index') }}" class="nk-menu-link">
                                     <span class="nk-menu-icon"><em class="icon ni ni-bell"></em></span>
-                                    <span class="nk-menu-text">Notifications @if($unread)<span class="badge bg-danger rounded-pill nav-badge ms-1">{{ $unread }}</span>@endif</span>
+                                    <span class="nk-menu-text">{{ __('Notifications') }} @if($unread)<span class="badge bg-danger rounded-pill nav-badge ms-1">{{ $unread }}</span>@endif</span>
                                 </a>
                             </li>
                             @if (app(\App\Services\Tenancy\BusinessContext::class)->accessibleBusinessIds($me)->isNotEmpty())
                             <li class="nk-menu-item">
                                 <a href="{{ route('dashboard') }}" class="nk-menu-link">
                                     <span class="nk-menu-icon"><em class="icon ni ni-swap"></em></span>
-                                    <span class="nk-menu-text">My business</span>
+                                    <span class="nk-menu-text">{{ __('My business') }}</span>
                                 </a>
                             </li>
                             @endif
@@ -108,15 +108,15 @@
                     <div class="nk-header-wrap">
                         <div class="nk-header-logo ms-n1">
                             <div class="nk-sidebar-toggle">
-                                <button class="btn btn-sm btn-icon btn-zoom sidebar-toggle d-sm-none" aria-label="Menu"><em class="icon ni ni-menu"></em></button>
-                                <button class="btn btn-md btn-icon btn-zoom sidebar-toggle d-none d-sm-inline-flex" aria-label="Menu"><em class="icon ni ni-menu"></em></button>
+                                <button class="btn btn-sm btn-icon btn-zoom sidebar-toggle d-sm-none" aria-label="{{ __('Menu') }}"><em class="icon ni ni-menu"></em></button>
+                                <button class="btn btn-md btn-icon btn-zoom sidebar-toggle d-none d-sm-inline-flex" aria-label="{{ __('Menu') }}"><em class="icon ni ni-menu"></em></button>
                             </div>
                         </div>
                         <div class="nk-header-tools">
                             <ul class="nk-quick-nav ms-2">
                                 <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                 <li>
-                                    <a href="{{ route('notifications.index') }}" class="btn btn-icon btn-md btn-zoom position-relative" aria-label="Notifications">
+                                    <a href="{{ route('notifications.index') }}" class="btn btn-icon btn-md btn-zoom position-relative" aria-label="{{ __('Notifications') }}">
                                         <em class="icon ni ni-bell"></em>
                                         @if($unread)<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:.6rem">{{ $unread > 99 ? '99+' : $unread }}</span>@endif
                                     </a>
@@ -129,11 +129,11 @@
                                     <div class="dropdown-menu dropdown-menu-md dropdown-menu-end">
                                         <div class="dropdown-content dropdown-content-x-lg py-3">
                                             <ul class="link-list">
-                                                <li><a href="{{ route('notifications.preferences') }}"><em class="icon ni ni-setting-alt"></em><span>Notification preferences</span></a></li>
-                                                <li><a href="{{ route('profile.edit') }}"><em class="icon ni ni-user"></em><span>My profile</span></a></li>
+                                                <li><a href="{{ route('notifications.preferences') }}"><em class="icon ni ni-setting-alt"></em><span>{{ __('Notification preferences') }}</span></a></li>
+                                                <li><a href="{{ route('profile.edit') }}"><em class="icon ni ni-user"></em><span>{{ __('My profile') }}</span></a></li>
                                                 <li>
                                                     <form method="POST" action="{{ route('logout') }}">@csrf
-                                                        <button type="submit" class="btn btn-link p-0 text-reset"><em class="icon ni ni-signout"></em> <span>Log out</span></button>
+                                                        <button type="submit" class="btn btn-link p-0 text-reset"><em class="icon ni ni-signout"></em> <span>{{ __('Log out') }}</span></button>
                                                     </form>
                                                 </li>
                                             </ul>

@@ -7,12 +7,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Add Sales & Income</h1>
+                                            <h2 class="nk-block-title">{{ __('Add Sales & Income') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('sales.index') }}">Manage</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Add new</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('sales.index') }}">{{ __('Manage') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Add new') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -42,7 +42,7 @@
         <!-- Transaction Date -->
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-label">Transaction date</label>
+                <label class="form-label">{{ __('Transaction date') }}</label>
                 <div class="form-control-wrap">
                     <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" required="">
                 </div>
@@ -52,7 +52,7 @@
         <!-- Due Date -->
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-label">Due date</label>
+                <label class="form-label">{{ __('Due date') }}</label>
                 <div class="form-control-wrap">
                     <input type="date" name="duedate" class="form-control" value="{{ date('Y-m-d') }}" required="">
                 </div>
@@ -62,10 +62,10 @@
         <!-- Customer -->
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-label">Customer</label>
+                <label class="form-label">{{ __('Customer') }}</label>
                 <div class="form-control-wrap">
                     <select name="customerid" class="js-select" data-search="true" data-sort="false" required="">
-                        <option value="">Choose customer</option>
+                        <option value="">{{ __('Choose customer') }}</option>
                         @foreach ($Customers as $customer)
                             <option value="{{ $customer->id }}">{{ $customer->name }}</option>
                         @endforeach
@@ -77,11 +77,11 @@
         <!-- Delivery Status -->
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-label">Delivery</label>
+                <label class="form-label">{{ __('Delivery') }}</label>
                 <div class="form-control-wrap">
                     <select name="delivery" class="js-select" data-search="true" data-sort="false" required="">
-                        <option value="Done" selected>Done</option>
-                        <option value="Pending">Pending</option>
+                        <option value="Done" selected>{{ __('Done') }}</option>
+                        <option value="Pending">{{ __('Pending') }}</option>
                     </select>
                 </div>
             </div>
@@ -89,14 +89,14 @@
 
         <!-- Add Sold Items Section -->
         <div class="col-lg-12">
-            <h5 class="title">Add Sold Items</h5>
+            <h5 class="title">{{ __('Add Sold Items') }}</h5>
             <div class="table-responsive">
                 <table class="table table-middle table-sm mb-0 full-width-table" style="width: 100% !important;">
                     <thead class="table-light table-head-sm ">
                         <tr>
-                            <th class="tb-col" style="width: 50% !important;">Item</th>
-                            <th class="tb-col" style="width: 23% !important;">Qnty</th>
-                            <th class="tb-col" style="width: 25% !important;">Amount</th>
+                            <th class="tb-col" style="width: 50% !important;">{{ __('Item') }}</th>
+                            <th class="tb-col" style="width: 23% !important;">{{ __('Qnty') }}</th>
+                            <th class="tb-col" style="width: 25% !important;">{{ __('Amount') }}</th>
                             <th class="tb-col tb-col-end tb-col-sm1" style="width: 2% !important;"><em class="icon ni ni-cross"></em></th>
                         </tr>
                     </thead>
@@ -105,20 +105,20 @@
                     </tbody>
                 </table>
             </div>
-            <button type="button" class="btn btn-sm btn-primary mt-2" id="add-item">Add Item</button>
-            <h5 class="pt-1">Total sales: <span id="total-sales">0</span></h5>
+            <button type="button" class="btn btn-sm btn-primary mt-2" id="add-item">{{ __('Add Item') }}</button>
+            <h5 class="pt-1">{{ __('Total sales:') }} <span id="total-sales">0</span></h5>
         </div>
 
         <!-- Add Other Services Section -->
         <div class="col-lg-12">
-            <h5 class="title">Add Other Services</h5>
+            <h5 class="title">{{ __('Add Other Services') }}</h5>
             <div class="table-responsive">
                 <table class="table table-middle table-sm mb-0 full-width-table" style="width: 100% !important;">
                     <thead class="table-light table-head-sm ">
                         <tr>
-                            <th class="tb-col" style="width: 50% !important;">Service</th>
-                            <th class="tb-col" style="width: 23% !important;">Qnty</th>
-                            <th class="tb-col" style="width: 25% !important;">Amount</th>
+                            <th class="tb-col" style="width: 50% !important;">{{ __('Service') }}</th>
+                            <th class="tb-col" style="width: 23% !important;">{{ __('Qnty') }}</th>
+                            <th class="tb-col" style="width: 25% !important;">{{ __('Amount') }}</th>
                             <th class="tb-col tb-col-end tb-col-sm1" style="width: 2% !important;"><em class="icon ni ni-cross"></em></th>
                         </tr>
                     </thead>
@@ -127,19 +127,19 @@
                     </tbody>
                 </table>
             </div>
-            <button type="button" class="btn btn-sm btn-primary mt-2" id="add-service">Add Service</button>
-            <h5 class="pt-2">Total income: <span id="total-income">0</span></h5>
+            <button type="button" class="btn btn-sm btn-primary mt-2" id="add-service">{{ __('Add Service') }}</button>
+            <h5 class="pt-2">{{ __('Total income:') }} <span id="total-income">0</span></h5>
         </div>
 
         <!-- Total Amounts -->
         <div class="col-lg-12">
-            <h4 class="text-color-primary"><b>Total amount: <span id="total-amount">0</span></b></h4>
+            <h4 class="text-color-primary"><b>{{ __('Total amount:') }} <span id="total-amount">0</span></b></h4>
         </div>
 
         <!-- Amount Total and Paid -->
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-label">Total Amount</label>
+                <label class="form-label">{{ __('Total Amount') }}</label>
                 <div class="form-control-wrap">
                     <input type="number" name="amounttotal" class="form-control" required="">
                 </div>
@@ -147,7 +147,7 @@
         </div>
         <div class="col-lg-6">
             <div class="form-group">
-                <label class="form-label">Amount Paid</label>
+                <label class="form-label">{{ __('Amount Paid') }}</label>
                 <div class="form-control-wrap">
                     <input type="number" name="amountpaid" class="form-control" required="">
                 </div>
@@ -158,7 +158,7 @@
         <!-- Remarks -->
         <div class="col-lg-12">
             <div class="form-group">
-                <label class="form-label">Remarks</label>
+                <label class="form-label">{{ __('Remarks') }}</label>
                 <div class="form-control-wrap">
                     <textarea class="form-control" rows="2" name="remarks"></textarea>
                 </div>
@@ -167,7 +167,7 @@
 
         <!-- Submit Button -->
         <div class="col-lg-12">
-            <button type="submit" class="btn btn-primary">Save Record</button>
+            <button type="submit" class="btn btn-primary">{{ __('Save Record') }}</button>
         </div>
     </div>
 </form>
@@ -321,10 +321,10 @@
                                             <div class="card-body flex-grow-0 py-2">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">System Input Data</h5>
+                                                        <h5 class="title">{{ __('System Input Data') }}</h5>
                                                     </div>
                                                     <div class="card-tools d-none d-sm-inline-block">
-                                                        <a href="{{ route('product.index') }}" class="btn btn-sm btn-soft btn-secondary"><span>See all</span> <em class="icon ni ni-chevron-right"></em></a>
+                                                        <a href="{{ route('product.index') }}" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('See all') }}</span> <em class="icon ni ni-chevron-right"></em></a>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                             </div><!-- .card-body -->
@@ -338,7 +338,7 @@
                                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="{{ route('product.index') }}" class="title">Products (Sold Items)</a>
+                                                                        <a href="{{ route('product.index') }}" class="title">{{ __('Products (Sold Items)') }}</a>
                                                                         <span class="text smaller">{{ number_format($productCount, 0) }}</span>
                                                                     </div>
                                                                 </div>
@@ -352,10 +352,10 @@
                                                                         <div class="dropdown-content py-1">
                                                                             <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                                 <li>
-                                                                                    <a href="{{ route('product.index') }}"><em class="icon ni ni-edit"></em><span>Add new</span></a>
+                                                                                    <a href="{{ route('product.index') }}"><em class="icon ni ni-edit"></em><span>{{ __('Add new') }}</span></a>
                                                                                 </li>
                                                                                 <li>
-                                                                                    <a href="{{ route('product.index') }}"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                                    <a href="{{ route('product.index') }}"><em class="icon ni ni-eye"></em><span>{{ __('View Details') }}</span></a>
                                                                                 </li>
                                                                             </ul>
                                                                         </div>
@@ -370,7 +370,7 @@
                                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="{{ route('dropdown.index') }}" class="title">Services (Non-inventory)</a>
+                                                                        <a href="{{ route('dropdown.index') }}" class="title">{{ __('Services (Non-inventory)') }}</a>
                                                                         <span class="text smaller">{{ number_format($dropdownCount, 0) }}</span>
                                                                     </div>
                                                                 </div>
@@ -384,10 +384,10 @@
                                                                         <div class="dropdown-content py-1">
                                                                             <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                                 <li>
-                                                                                    <a href="{{ route('dropdown.index') }}"><em class="icon ni ni-edit"></em><span>Add new</span></a>
+                                                                                    <a href="{{ route('dropdown.index') }}"><em class="icon ni ni-edit"></em><span>{{ __('Add new') }}</span></a>
                                                                                 </li>
                                                                                 <li>
-                                                                                    <a href="{{ route('dropdown.index') }}"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                                    <a href="{{ route('dropdown.index') }}"><em class="icon ni ni-eye"></em><span>{{ __('View Details') }}</span></a>
                                                                                 </li>
                                                                             </ul>
                                                                         </div>
@@ -402,7 +402,7 @@
                                                                         <img src="{{ asset('backend/images/avatar/aa.jpg') }}" alt="">
                                                                     </div>
                                                                     <div class="media-text">
-                                                                        <a href="{{ route('customer.index') }}" class="title">Customers</a>
+                                                                        <a href="{{ route('customer.index') }}" class="title">{{ __('Customers') }}</a>
                                                                         <span class="text smaller">{{ number_format($customerCount, 0) }}</span>
                                                                     </div>
                                                                 </div>
@@ -416,10 +416,10 @@
                                                                         <div class="dropdown-content py-1">
                                                                             <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                                 <li>
-                                                                                    <a href="{{ route('customer.index') }}"><em class="icon ni ni-edit"></em><span>Add new</span></a>
+                                                                                    <a href="{{ route('customer.index') }}"><em class="icon ni ni-edit"></em><span>{{ __('Add new') }}</span></a>
                                                                                 </li>
                                                                                 <li>
-                                                                                    <a href="{{ route('customer.index') }}"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                                    <a href="{{ route('customer.index') }}"><em class="icon ni ni-eye"></em><span>{{ __('View Details') }}</span></a>
                                                                                 </li>
                                                                             </ul>
                                                                         </div>

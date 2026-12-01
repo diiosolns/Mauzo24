@@ -35,7 +35,7 @@
     .foot { position: fixed; bottom: -10mm; left: 0; right: 0; font-size: 6.8pt; color: #667085; }
 </style></head>
 <body>
-<div class="foot">Generated {{ $h->generatedAt }} by {{ $h->generatedBy }} · {{ $h->organisation }} · Mauzo24</div>
+<div class="foot">{{ __('Generated') }} {{ $h->generatedAt }} {{ __('by') }} {{ $h->generatedBy }} · {{ $h->organisation }} {{ __('· Mauzo24') }}</div>
 <table class="head"><tr>
     <td style="width: 60%;">
         @if ($h->logo)<img src="{{ $h->logo }}" alt="" style="max-height: 38px; max-width: 150px;"><br>@endif
@@ -46,7 +46,7 @@
     <td style="width: 40%;">
         <table class="filters">
             @foreach ($h->filters as $k => $v)<tr><td class="k">{{ $k }}</td><td>{{ $v }}</td></tr>@endforeach
-            <tr><td class="k">Currency</td><td>{{ $h->currency }}</td></tr>
+            <tr><td class="k">{{ __('Currency') }}</td><td>{{ $h->currency }}</td></tr>
         </table>
     </td>
 </tr></table>
@@ -57,7 +57,7 @@
 </tr></table>
 @endif
 @if ($h->note)<div class="note">{{ $h->note }}</div>@endif
-@if ($truncated)<div class="warn">This PDF shows the first {{ number_format($max) }} of {{ number_format($total) }} rows. Totals cover all rows. Export to Excel or CSV for the complete list.</div>@endif
+@if ($truncated)<div class="warn">{{ __('This PDF shows the first') }} {{ number_format($max) }} {{ __('of') }} {{ number_format($total) }} {{ __('rows. Totals cover all rows. Export to Excel or CSV for the complete list.') }}</div>@endif
 
 <table class="grid">
     <thead><tr>@foreach ($columns as $col)<th class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $col->label }}</th>@endforeach</tr></thead>
@@ -80,7 +80,7 @@
             @foreach ($columns as $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $fmt($col, $row[$col->key] ?? null) }}</td>@endforeach
         </tr>
     @empty
-        <tr><td colspan="{{ count($columns) }}" class="muted" style="text-align: center; padding: 14px;">No data for these filters.</td></tr>
+        <tr><td colspan="{{ count($columns) }}" class="muted" style="text-align: center; padding: 14px;">{{ __('No data for these filters.') }}</td></tr>
     @endforelse
     @if ($sub && $group !== null)
         <tr class="sub">@foreach ($columns as $i => $col)<td class="{{ $col->isNumeric() ? 'num' : '' }}">{{ $i === 0 ? 'Subtotal: '.$group : ($col->total ? number_format($sums[$col->key] ?? 0, 2) : '') }}</td>@endforeach</tr>

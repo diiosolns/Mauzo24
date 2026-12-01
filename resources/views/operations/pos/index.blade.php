@@ -1,10 +1,10 @@
 @extends('layouts.business')
-@section('title', 'Point of sale')
-@section('subtitle', 'Scan or search products, take payment, print the receipt.')
+@section('title', __('Point of sale'))
+@section('subtitle', __('Scan or search products, take payment, print the receipt.'))
 @section('actions')
     <div class="d-flex gap-2 flex-wrap">
-        @if ($canApprove)<a href="{{ route('ops.sales.approvals') }}" class="btn btn-light btn-sm"><em class="icon ni ni-check-circle"></em><span>Approvals</span></a>@endif
-        <a href="{{ route('sales.index') }}" class="btn btn-light btn-sm"><em class="icon ni ni-list"></em><span>Sales history</span></a>
+        @if ($canApprove)<a href="{{ route('ops.sales.approvals') }}" class="btn btn-light btn-sm"><em class="icon ni ni-check-circle"></em><span>{{ __('Approvals') }}</span></a>@endif
+        <a href="{{ route('sales.index') }}" class="btn btn-light btn-sm"><em class="icon ni ni-list"></em><span>{{ __('Sales history') }}</span></a>
     </div>
 @endsection
 
@@ -26,27 +26,27 @@
 <div class="pos-grid" id="pos">
     <div class="card"><div class="card-body">
         <div class="input-group mb-2">
-            <input type="search" id="posSearch" class="form-control form-control-lg" placeholder="Scan barcode or type product name…" autocomplete="off" autofocus aria-label="Search products">
-            <button class="btn btn-light" type="button" id="posCamera" title="Scan with camera"><em class="icon ni ni-scan"></em></button>
+            <input type="search" id="posSearch" class="form-control form-control-lg" placeholder="{{ __('Scan barcode or type product name…') }}" autocomplete="off" autofocus aria-label="{{ __('Search products') }}">
+            <button class="btn btn-light" type="button" id="posCamera" title="{{ __('Scan with camera') }}"><em class="icon ni ni-scan"></em></button>
         </div>
         <div id="posScanner" class="mb-2 d-none"></div>
-        <div class="small text-soft mb-2" id="posHint">Press Enter after scanning a barcode to add it straight to the cart.</div>
+        <div class="small text-soft mb-2" id="posHint">{{ __('Press Enter after scanning a barcode to add it straight to the cart.') }}</div>
         <div class="pos-results" id="posResults" aria-live="polite"></div>
     </div></div>
 
     <div class="card"><div class="card-body">
         <div class="row g-2 mb-2">
             <div class="col-sm-7">
-                <label class="form-label small mb-1" for="posCustomer">Customer</label>
+                <label class="form-label small mb-1" for="posCustomer">{{ __('Customer') }}</label>
                 <select id="posCustomer" class="form-select">
-                    <option value="">Walk-in customer (cash)</option>
+                    <option value="">{{ __('Walk-in customer (cash)') }}</option>
                     @foreach ($customers as $c)
                         <option value="{{ $c->id }}" data-limit="{{ $c->credit_limit }}" data-discount="{{ $c->discount_rate }}">{{ $c->name }}{{ $c->phone ? ' · '.$c->phone : '' }}</option>
                     @endforeach
                 </select>
             </div>
             <div class="col-sm-5">
-                <label class="form-label small mb-1" for="posLocation">Sell from</label>
+                <label class="form-label small mb-1" for="posLocation">{{ __('Sell from') }}</label>
                 <select id="posLocation" class="form-select">
                     @foreach ($locations as $l)<option value="{{ $l->id }}">{{ $l->name }}</option>@endforeach
                 </select>
@@ -55,35 +55,35 @@
 
         <div class="table-responsive">
             <table class="table table-sm pos-cart mb-2">
-                <thead><tr><th>Item</th><th style="width:90px">Qty</th><th style="width:110px">Price</th><th style="width:100px">Discount</th><th class="text-end">Total</th><th></th></tr></thead>
-                <tbody id="posCart"><tr class="pos-empty"><td colspan="6" class="text-center text-soft py-4">Cart is empty — scan or pick a product.</td></tr></tbody>
+                <thead><tr><th>{{ __('Item') }}</th><th style="width:90px">{{ __('Qty') }}</th><th style="width:110px">{{ __('Price') }}</th><th style="width:100px">{{ __('Discount') }}</th><th class="text-end">{{ __('Total') }}</th><th></th></tr></thead>
+                <tbody id="posCart"><tr class="pos-empty"><td colspan="6" class="text-center text-soft py-4">{{ __('Cart is empty — scan or pick a product.') }}</td></tr></tbody>
             </table>
         </div>
 
         <div class="row g-2 align-items-end mb-2">
             <div class="col-sm-5">
-                <label class="form-label small mb-1" for="posInvoiceDiscount">Invoice discount</label>
+                <label class="form-label small mb-1" for="posInvoiceDiscount">{{ __('Invoice discount') }}</label>
                 <input type="number" id="posInvoiceDiscount" class="form-control" min="0" step="any" value="0">
             </div>
             <div class="col-sm-7 text-sm-end">
-                <div class="small text-soft">Subtotal <span id="posGross">0</span> · Discount <span id="posDiscount">0</span>@if ($settings['tax.enabled']) · {{ $settings['tax.name'] }} {{ rtrim(rtrim(number_format($settings['tax.rate'], 2), '0'), '.') }}%{{ $settings['tax.prices_include_tax'] ? ' incl.' : '' }} <span id="posTax">0</span>@endif</div>
-                <div class="pos-total">Total <span id="posTotal">0</span></div>
+                <div class="small text-soft">{{ __('Subtotal') }} <span id="posGross">0</span> {{ __('· Discount') }} <span id="posDiscount">0</span>@if ($settings['tax.enabled']) · {{ $settings['tax.name'] }} {{ rtrim(rtrim(number_format($settings['tax.rate'], 2), '0'), '.') }}%{{ $settings['tax.prices_include_tax'] ? ' incl.' : '' }} <span id="posTax">0</span>@endif</div>
+                <div class="pos-total">{{ __('Total') }} <span id="posTotal">0</span></div>
             </div>
         </div>
 
-        <h6 class="mt-3 mb-2">Payment</h6>
+        <h6 class="mt-3 mb-2">{{ __('Payment') }}</h6>
         <div id="posPayments"></div>
-        <button type="button" class="btn btn-sm btn-light mb-2" id="posAddPayment"><em class="icon ni ni-plus"></em><span>Split payment</span></button>
+        <button type="button" class="btn btn-sm btn-light mb-2" id="posAddPayment"><em class="icon ni ni-plus"></em><span>{{ __('Split payment') }}</span></button>
         <div class="d-flex justify-content-between small mb-2">
-            <span>Paid <strong id="posPaid">0</strong></span>
-            <span id="posChangeWrap">Change <strong id="posChange">0</strong></span>
-            <span id="posCreditWrap" class="text-danger d-none">On credit <strong id="posCredit">0</strong></span>
+            <span>{{ __('Paid') }} <strong id="posPaid">0</strong></span>
+            <span id="posChangeWrap">{{ __('Change') }} <strong id="posChange">0</strong></span>
+            <span id="posCreditWrap" class="text-danger d-none">{{ __('On credit') }} <strong id="posCredit">0</strong></span>
         </div>
         <div class="alert alert-warning small py-2 d-none" id="posWarning"></div>
-        <div class="mb-2"><input type="text" id="posRemarks" class="form-control form-control-sm" maxlength="500" placeholder="Note on the receipt (optional)"></div>
+        <div class="mb-2"><input type="text" id="posRemarks" class="form-control form-control-sm" maxlength="500" placeholder="{{ __('Note on the receipt (optional)') }}"></div>
         <div class="d-flex gap-2">
-            <button type="button" class="btn btn-light" id="posClear">Clear</button>
-            <button type="button" class="btn btn-primary flex-grow-1 btn-lg" id="posComplete" disabled>Complete sale</button>
+            <button type="button" class="btn btn-light" id="posClear">{{ __('Clear') }}</button>
+            <button type="button" class="btn btn-primary flex-grow-1 btn-lg" id="posComplete" disabled>{{ __('Complete sale') }}</button>
         </div>
     </div></div>
 </div>
@@ -91,12 +91,12 @@
 <div class="m24-modal-backdrop" id="posDone" role="dialog" aria-modal="true" aria-labelledby="posDoneTitle">
     <div class="card m24-modal shadow"><div class="card-body text-center">
         <em class="icon ni ni-check-circle-fill text-success" style="font-size:2.5rem"></em>
-        <h5 class="mt-2" id="posDoneTitle">Sale completed</h5>
+        <h5 class="mt-2" id="posDoneTitle">{{ __('Sale completed') }}</h5>
         <p id="posDoneText" class="mb-3"></p>
         <div class="d-flex gap-2 justify-content-center">
-            <a href="#" class="btn btn-light" id="posDoneReceipt" target="_blank" rel="noopener"><em class="icon ni ni-printer"></em><span>Print receipt</span></a>
-            <a href="#" class="btn btn-light" id="posDoneShow">View sale</a>
-            <button type="button" class="btn btn-primary" id="posNew">New sale</button>
+            <a href="#" class="btn btn-light" id="posDoneReceipt" target="_blank" rel="noopener"><em class="icon ni ni-printer"></em><span>{{ __('Print receipt') }}</span></a>
+            <a href="#" class="btn btn-light" id="posDoneShow">{{ __('View sale') }}</a>
+            <button type="button" class="btn btn-primary" id="posNew">{{ __('New sale') }}</button>
         </div>
     </div></div>
 </div>

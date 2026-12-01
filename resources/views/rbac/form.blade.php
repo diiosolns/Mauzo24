@@ -1,8 +1,8 @@
 @extends($layout)
 @php $creating = ! $role->exists; @endphp
 @section('title', $creating ? 'New role' : 'Edit role: '.$role->name)
-@section('subtitle', 'Select permissions by module. You can only grant permissions you hold yourself.')
-@section('actions')<a href="{{ $creating ? $r('index') : $r('show', $role) }}" class="btn btn-light">Cancel</a>@endsection
+@section('subtitle', __('Select permissions by module. You can only grant permissions you hold yourself.'))
+@section('actions')<a href="{{ $creating ? $r('index') : $r('show', $role) }}" class="btn btn-light">{{ __('Cancel') }}</a>@endsection
 
 @section('content')
 <form method="POST" action="{{ $creating ? $r('store') : $r('update', $role) }}" id="roleForm">
@@ -10,18 +10,18 @@
     <div class="row g-gs">
         <div class="col-lg-4">
             <div class="card"><div class="card-body">
-                <div class="mb-3"><label class="form-label" for="name">Role name *</label><input id="name" name="name" class="form-control" required maxlength="100" value="{{ old('name', $role->name) }}"></div>
-                <div class="mb-3"><label class="form-label" for="description">Description</label><textarea id="description" name="description" rows="3" class="form-control" maxlength="500">{{ old('description', $role->description) }}</textarea></div>
-                <div class="small text-soft mb-3"><span id="selCount">0</span> permission(s) selected</div>
+                <div class="mb-3"><label class="form-label" for="name">{{ __('Role name *') }}</label><input id="name" name="name" class="form-control" required maxlength="100" value="{{ old('name', $role->name) }}"></div>
+                <div class="mb-3"><label class="form-label" for="description">{{ __('Description') }}</label><textarea id="description" name="description" rows="3" class="form-control" maxlength="500">{{ old('description', $role->description) }}</textarea></div>
+                <div class="small text-soft mb-3"><span id="selCount">0</span> {{ __('permission(s) selected') }}</div>
                 <button class="btn btn-primary w-100" type="submit">{{ $creating ? 'Create role' : 'Save changes' }}</button>
             </div></div>
         </div>
         <div class="col-lg-8">
             <div class="card"><div class="card-body">
                 <div class="d-flex gap-2 mb-3 flex-wrap">
-                    <input type="search" id="permSearch" class="form-control" placeholder="Search permissions (e.g. delete, sales, export)" aria-label="Search permissions" style="max-width:360px">
-                    <button type="button" class="btn btn-light btn-sm" id="selectAllVisible">Select all shown</button>
-                    <button type="button" class="btn btn-light btn-sm" id="clearAllVisible">Clear all shown</button>
+                    <input type="search" id="permSearch" class="form-control" placeholder="{{ __('Search permissions (e.g. delete, sales, export)') }}" aria-label="{{ __('Search permissions') }}" style="max-width:360px">
+                    <button type="button" class="btn btn-light btn-sm" id="selectAllVisible">{{ __('Select all shown') }}</button>
+                    <button type="button" class="btn btn-light btn-sm" id="clearAllVisible">{{ __('Clear all shown') }}</button>
                 </div>
                 <div id="permMatrix">
                 @foreach ($modules as $module => $perms)
@@ -37,7 +37,7 @@
                                         <input class="form-check-input perm-box" type="checkbox" name="permissions[]" value="{{ $p->key }}" id="p_{{ $p->id }}" @checked($checked) @disabled(! $allowed)>
                                         <label class="form-check-label small {{ $allowed ? '' : 'text-soft' }}" for="p_{{ $p->id }}">
                                             {{ $p->label }} <code class="small">{{ $p->key }}</code>
-                                            @unless ($allowed)<span class="badge text-bg-light" title="You do not hold this permission">locked</span>@endunless
+                                            @unless ($allowed)<span class="badge text-bg-light" title="{{ __('You do not hold this permission') }}">{{ __('locked') }}</span>@endunless
                                         </label>
                                     </div>
                                 </div>

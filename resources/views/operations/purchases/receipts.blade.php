@@ -1,11 +1,11 @@
 @extends('layouts.business')
 @php use App\Support\Money; @endphp
-@section('title', 'Goods received')
-@section('subtitle', 'Each delivery adds stock and creates the supplier invoice.')
-@section('actions')@can('purchases.receive')<a href="{{ route('ops.grn.create') }}" class="btn btn-primary btn-sm"><em class="icon ni ni-package"></em><span>Receive without order</span></a>@endcan @endsection
+@section('title', __('Goods received'))
+@section('subtitle', __('Each delivery adds stock and creates the supplier invoice.'))
+@section('actions')@can('purchases.receive')<a href="{{ route('ops.grn.create') }}" class="btn btn-primary btn-sm"><em class="icon ni ni-package"></em><span>{{ __('Receive without order') }}</span></a>@endcan @endsection
 @section('content')
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
-    <thead><tr><th>Receipt</th><th>Date</th><th>Supplier</th><th>Order</th><th>Supplier invoice</th><th class="text-end">Total</th></tr></thead>
+    <thead><tr><th>{{ __('Receipt') }}</th><th>{{ __('Date') }}</th><th>{{ __('Supplier') }}</th><th>{{ __('Order') }}</th><th>{{ __('Supplier invoice') }}</th><th class="text-end">{{ __('Total') }}</th></tr></thead>
     <tbody>
     @forelse ($receipts as $g)
         <tr><td><a href="{{ route('ops.grn.show', $g->id) }}">{{ $g->grn_number }}</a></td><td>{{ $g->received_date->format('d M Y') }}</td><td>{{ $g->supplier?->name }}</td>

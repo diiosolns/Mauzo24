@@ -6,9 +6,9 @@
         <p style="font-size: 16px; font-weight: bold; margin: 0 0 16px;">{{ $businessName }}</p>
         <div style="font-size: 14px; line-height: 1.55; white-space: pre-line;">{{ $body }}</div>
         <p style="margin: 22px 0;">
-            <a href="{{ $link }}" style="background: #1f3a68; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 4px; font-size: 14px;">Download {{ $document->displayNumber() }} (PDF)</a>
+            <a href="{{ $link }}" style="background: #1f3a68; color: #fff; text-decoration: none; padding: 10px 18px; border-radius: 4px; font-size: 14px;">{{ __('Download') }} {{ $document->displayNumber() }} {{ __('(PDF)') }}</a>
         </p>
-        <p style="font-size: 12px; color: #667085; margin: 0;">The download link is personal and expires automatically. The PDF is also attached.</p>
+        <p style="font-size: 12px; color: #667085; margin: 0;">{{ __('The download link is personal and expires automatically. The PDF is also attached.') }}</p>
     </td></tr>
 </table>
 </body></html>

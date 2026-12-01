@@ -108,13 +108,13 @@
                                 <!-- QR Scanner -->
                                 <!-- ========================= -->
 
-                                    <!-- <h5>Scan Item QR Code</h5> -->
+                                    <!-- <h5>{{ __('Scan Item QR Code') }}</h5> -->
 
                                     <div id="reader" ></div>
 
                                     <div class="mt-2">
                                         <small class="text-muted">
-                                            Scan product QR to add item
+                                            {{ __('Scan product QR to add item') }}
                                         </small>
                                     </div>
 
@@ -138,7 +138,7 @@
                             <div class="card-body flex-grow-0 py-2">
                                 <div class="card-title-group">
                                     <div class="card-title">
-                                        <h5 class="title">Order Items</h5>
+                                        <h5 class="title">{{ __('Order Items') }}</h5>
                                     </div>
                                     <div class="card-tools d-none1 d-sm-inline-block">
                                         <span id="grand-total" class="amount h1 text-primary">0</span>
@@ -159,14 +159,14 @@
                             </div>
                             
                             <div class=" pt-2 pl-2 pr-2 pb-2" style="margin-left: 20px;">
-                                <button type="button" class="btn btn-warning btn-md"onclick="clearCart()">Clear Cart </button>
+                                <button type="button" class="btn btn-warning btn-md"onclick="clearCart()">{{ __('Clear Cart') }} </button>
                             </div>
 
                             <div class="row g-gs p-2 pt-3 mb-3">
                                 <!-- Transaction Date -->
                                 <div class="col-lg-6">
                                     <div class="form-group">
-                                        <label class="form-label">Transaction Date</label>
+                                        <label class="form-label">{{ __('Transaction Date') }}</label>
                                         <div class="form-control-wrap">
                                             <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" required="">
                                         </div>
@@ -176,12 +176,12 @@
                                 <!-- Type -->
                                 <div class="col-lg-6">
                                     <div class="form-group">
-                                        <label class="form-label">Transaction Type</label>
+                                        <label class="form-label">{{ __('Transaction Type') }}</label>
                                         <div class="form-control-wrap">
                                             <select name="type" class="js-select" data-search="true" data-sort="false" required="">
-                                                <option value="">Choose type</option>
-                                                <option value="Income" selected>Income</option>
-                                                <option value="Purchase">Purchases</option>
+                                                <option value="">{{ __('Choose type') }}</option>
+                                                <option value="Income" selected>{{ __('Income') }}</option>
+                                                <option value="Purchase">{{ __('Purchases') }}</option>
                                             </select>
                                         </div>
                                     </div>
@@ -190,10 +190,10 @@
                                 <!-- Customer -->
                                 <div class="col-lg-6">
                                     <div class="form-group">
-                                        <label class="form-label">Customer/Supplier</label>
+                                        <label class="form-label">{{ __('Customer/Supplier') }}</label>
                                         <div class="form-control-wrap">
                                             <select name="customerid" class="js-select" data-search="true" data-sort="false" required="">
-                                                <option value="">Choose customer</option>
+                                                <option value="">{{ __('Choose customer') }}</option>
                                                 @foreach ($Customers as $customer)
                                                     <option value="{{ $customer->id }}">{{ $customer->name }}</option>
                                                 @endforeach
@@ -205,7 +205,7 @@
                                 <!-- Paid Amount -->
                                 <div class="col-lg-6">
                                     <div class="form-group">
-                                        <label class="form-label">Amount Paid</label>
+                                        <label class="form-label">{{ __('Amount Paid') }}</label>
                                         <div class="form-control-wrap">
                                             <input type="hidden" name="amounttotal" value="0" id="amount-total">
                                             <input type="number" name="amountpaid" value="0" class="form-control" id="amount-paid" required="">
@@ -217,7 +217,7 @@
 
                                 <!-- Submit Button -->
                                 <div class="col-lg-12 d-grid">
-                                    <button type="submit" class="btn btn-primary">Save Record</button>
+                                    <button type="submit" class="btn btn-primary">{{ __('Save Record') }}</button>
                                 </div>
                             </div>
 

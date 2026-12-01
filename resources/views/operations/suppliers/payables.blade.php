@@ -1,11 +1,11 @@
 @extends('layouts.business')
 @php use App\Support\Money; @endphp
-@section('title', 'Outstanding payables')
-@section('subtitle', 'Unpaid supplier invoices, oldest due first.')
+@section('title', __('Outstanding payables'))
+@section('subtitle', __('Unpaid supplier invoices, oldest due first.'))
 @section('content')
-<div class="card mb-3"><div class="card-body"><div class="small text-soft text-uppercase">Total owed to suppliers</div><div class="h4 mb-0">{{ Money::biz($total) }}</div></div></div>
+<div class="card mb-3"><div class="card-body"><div class="small text-soft text-uppercase">{{ __('Total owed to suppliers') }}</div><div class="h4 mb-0">{{ Money::biz($total) }}</div></div></div>
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm align-middle mb-0">
-    <thead><tr><th>Invoice</th><th>Supplier</th><th>Supplier ref.</th><th>Date</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Paid</th><th class="text-end">Balance</th></tr></thead>
+    <thead><tr><th>{{ __('Invoice') }}</th><th>{{ __('Supplier') }}</th><th>{{ __('Supplier ref.') }}</th><th>{{ __('Date') }}</th><th>{{ __('Due') }}</th><th class="text-end">{{ __('Total') }}</th><th class="text-end">{{ __('Paid') }}</th><th class="text-end">{{ __('Balance') }}</th></tr></thead>
     <tbody>
     @forelse ($bills as $b)
         @php $due = \Carbon\Carbon::parse($b->duedate ?? $b->transdate); @endphp

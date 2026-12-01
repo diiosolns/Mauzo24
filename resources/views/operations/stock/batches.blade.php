@@ -1,12 +1,12 @@
 @extends('layouts.business')
 @php use App\Support\Money; @endphp
-@section('title', 'Batches & expiry')
-@section('subtitle', 'Batch-tracked stock is sold first-expiry-first-out.')
+@section('title', __('Batches & expiry'))
+@section('subtitle', __('Batch-tracked stock is sold first-expiry-first-out.'))
 @section('actions')<a href="{{ route('ops.stock.batches', request()->boolean('all') ? [] : ['all' => 1]) }}" class="btn btn-light btn-sm">{{ request()->boolean('all') ? 'Hide used-up batches' : 'Show all batches' }}</a>@endsection
 @section('content')
 @include('operations.stock._nav')
 <div class="card"><div class="card-body"><div class="table-responsive"><table class="table table-sm mb-0">
-    <thead><tr><th>Product</th><th>Batch</th><th>Received</th><th>Expiry</th><th class="text-end">Received qty</th><th class="text-end">Remaining</th><th class="text-end">Unit cost</th><th>Location</th></tr></thead>
+    <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Batch') }}</th><th>{{ __('Received') }}</th><th>{{ __('Expiry') }}</th><th class="text-end">{{ __('Received qty') }}</th><th class="text-end">{{ __('Remaining') }}</th><th class="text-end">{{ __('Unit cost') }}</th><th>{{ __('Location') }}</th></tr></thead>
     <tbody>
     @forelse ($rows as $b)
         <tr><td><a href="{{ route('ops.stock.card', $b->product_id) }}">{{ $b->product?->name }}</a></td><td>{{ $b->batch_no }}</td><td>{{ $b->received_at?->format('d M Y') }}</td>

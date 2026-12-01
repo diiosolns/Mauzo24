@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Document verification</title>
+<title>{{ __('Document verification') }}</title>
 <style>
     :root { --bg: #f2f4f7; --card: #fff; --text: #1e2530; --soft: #667085; --ok: #067647; --okbg: #e3f8ec; --bad: #b42318; --badbg: #fee4e2; --line: #eaecf0; }
     @media (prefers-color-scheme: dark) { :root { --bg: #101318; --card: #1a1f27; --text: #e6e9ef; --soft: #98a2b3; --okbg: #0d3320; --ok: #6ce9a6; --badbg: #3e1512; --bad: #fda29b; --line: #2b313b; } }
@@ -21,24 +21,24 @@
 <main>
     <div class="card">
         @if ($doc->isVoid())
-            <div class="status bad">✕ This document has been VOIDED{{ $doc->cancelled_at ? ' on '.$doc->cancelled_at->format('d M Y') : '' }} and is no longer valid.</div>
+            <div class="status bad">{{ __('✕ This document has been VOIDED') }}{{ $doc->cancelled_at ? ' on '.$doc->cancelled_at->format('d M Y') : '' }} {{ __('and is no longer valid.') }}</div>
         @elseif (! $intact)
-            <div class="status bad">✕ This document's record does not match its fingerprint. Contact {{ $p['business']['name'] }}.</div>
+            <div class="status bad">{{ __('✕ This document\'s record does not match its fingerprint. Contact') }} {{ $p['business']['name'] }}.</div>
         @else
-            <div class="status ok">✓ Genuine document issued by {{ $p['business']['name'] }} through Mauzo24.</div>
+            <div class="status ok">{{ __('✓ Genuine document issued by') }} {{ $p['business']['name'] }} {{ __('through Mauzo24.') }}</div>
         @endif
         <h1>{{ $label }} {{ $p['number'] }}</h1>
-        <p class="soft">{{ $p['business']['name'] }}@if ($p['business']['tin']) · TIN {{ $p['business']['tin'] }}@endif</p>
+        <p class="soft">{{ $p['business']['name'] }}@if ($p['business']['tin']) {{ __('· TIN') }} {{ $p['business']['tin'] }}@endif</p>
         <hr>
         <dl>
-            <dt>Date issued</dt><dd>{{ \Carbon\Carbon::parse($p['issue_date'])->format('d M Y') }}</dd>
+            <dt>{{ __('Date issued') }}</dt><dd>{{ \Carbon\Carbon::parse($p['issue_date'])->format('d M Y') }}</dd>
             @if ($p['party']['name'])<dt>{{ $p['type'] === 'purchase_order' ? 'Supplier' : 'Customer' }}</dt><dd>{{ $p['party']['name'] }}</dd>@endif
-            @if (config('documents.types.'.$p['type'].'.priced'))<dt>Total</dt><dd>{{ $p['currency'] }} {{ number_format((float) $p['totals']['total'], 2) }}</dd>@endif
-            @if ($state && in_array($p['type'], ['invoice', 'sales_receipt'], true) && ! $doc->isVoid())<dt>Payment status</dt><dd>{{ ucfirst($state['state']) }}</dd>@endif
-            <dt>Fiscal status</dt><dd>{{ ($p['fiscal']['status'] ?? '') === 'fiscalized' ? 'Fiscalized · '.$p['fiscal']['reference'] : 'Not a TRA fiscal receipt' }}</dd>
+            @if (config('documents.types.'.$p['type'].'.priced'))<dt>{{ __('Total') }}</dt><dd>{{ $p['currency'] }} {{ number_format((float) $p['totals']['total'], 2) }}</dd>@endif
+            @if ($state && in_array($p['type'], ['invoice', 'sales_receipt'], true) && ! $doc->isVoid())<dt>{{ __('Payment status') }}</dt><dd>{{ ucfirst($state['state']) }}</dd>@endif
+            <dt>{{ __('Fiscal status') }}</dt><dd>{{ ($p['fiscal']['status'] ?? '') === 'fiscalized' ? 'Fiscalized · '.$p['fiscal']['reference'] : 'Not a TRA fiscal receipt' }}</dd>
         </dl>
         <hr>
-        <p class="soft">This page confirms that the document exists in the issuer's records. Line items are shown only on the document itself.@if ($doc->content_hash) Fingerprint {{ substr($doc->content_hash, 0, 12) }}.@endif</p>
+        <p class="soft">{{ __('This page confirms that the document exists in the issuer\'s records. Line items are shown only on the document itself.') }}@if ($doc->content_hash) {{ __('Fingerprint') }} {{ substr($doc->content_hash, 0, 12) }}.@endif</p>
     </div>
 </main>
 </body>

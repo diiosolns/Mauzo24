@@ -462,6 +462,10 @@ Route::prefix('api/v1')->name('api.')->middleware(['force.json', 'auth', 'busine
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
+    // Phase 8: interface preferences
+    Route::get('/preferences', [\App\Http\Controllers\PreferenceController::class, 'edit'])->name('preferences.edit');
+    Route::put('/preferences', [\App\Http\Controllers\PreferenceController::class, 'update'])->name('preferences.update');
+    Route::post('/preferences/theme', [\App\Http\Controllers\PreferenceController::class, 'theme'])->middleware('throttle:60,1')->name('preferences.theme');
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/preferences', [\App\Http\Controllers\NotificationController::class, 'preferences'])->name('notifications.preferences');
     Route::put('/notifications/preferences', [\App\Http\Controllers\NotificationController::class, 'updatePreferences'])->name('notifications.preferences.update');
@@ -628,3 +632,6 @@ Route::middleware('throttle:30,1')->group(function () {
     Route::get('/d/{token}', [\App\Http\Controllers\Documents\PublicDocumentController::class, 'verify'])->where('token', '[A-Za-z0-9]{40,64}')->name('documents.public.verify');
     Route::get('/d/{token}/pdf', [\App\Http\Controllers\Documents\PublicDocumentController::class, 'pdf'])->where('token', '[A-Za-z0-9]{40,64}')->middleware('signed')->name('documents.public.pdf');
 });
+
+// Phase 8: language switcher — works for guests (session) and signed-in users (saved).
+Route::post('/language/{locale}', [\App\Http\Controllers\PreferenceController::class, 'language'])->middleware('throttle:30,1')->where('locale', '[a-z]{2}')->name('language.switch');

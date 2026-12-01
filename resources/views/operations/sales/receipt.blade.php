@@ -1,6 +1,6 @@
 @php use App\Support\Money; $cur = $business?->currency ?: 'TZS'; $m = fn ($v) => Money::format((float) $v, $cur); @endphp
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Receipt #{{ $sale->transid }}</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ __('Receipt #') }}{{ $sale->transid }}</title>
 <style>
     body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #111; background: #fff; margin: 0; }
     .r { max-width: 320px; margin: 12px auto; padding: 12px; font-size: 13px; }
@@ -24,15 +24,15 @@
     </table>
     <div class="line"></div>
     <table>
-        @if ((float) $sale->discount)<tr><td>Discount</td><td class="n">{{ $m($sale->discount) }}</td></tr>@endif
+        @if ((float) $sale->discount)<tr><td>{{ __('Discount') }}</td><td class="n">{{ $m($sale->discount) }}</td></tr>@endif
         @if ((float) $sale->tax)<tr><td>{{ $settings['tax.name'] }}{{ $settings['tax.prices_include_tax'] ? ' (included)' : '' }}</td><td class="n">{{ $m($sale->tax) }}</td></tr>@endif
-        <tr class="tot"><td>Total</td><td class="n">{{ $m($sale->amounttotal) }}</td></tr>
+        <tr class="tot"><td>{{ __('Total') }}</td><td class="n">{{ $m($sale->amounttotal) }}</td></tr>
         @foreach ($payments as $p)<tr><td>{{ config('operations.payment_methods')[$p->method] ?? ucfirst(str_replace('_', ' ', $p->method)) }}{{ $p->reference ? ' ('.$p->reference.')' : '' }}</td><td class="n">{{ $m($p->amount) }}</td></tr>@endforeach
         @php $bal = (float) $sale->amounttotal - (float) $sale->amountpaid; @endphp
         @if (abs($bal) > 0.009)<tr><td>{{ $bal > 0 ? 'Balance due' : 'Credit' }}</td><td class="n">{{ $m(abs($bal)) }}</td></tr>@endif
     </table>
     <div class="line"></div>
     <div class="c s">{{ $settings['sales.receipt_footer'] }}</div>
-    <div class="c np" style="margin-top:12px"><button onclick="window.print()">Print</button> <button onclick="window.close()">Close</button></div>
+    <div class="c np" style="margin-top:12px"><button onclick="window.print()">{{ __('Print') }}</button> <button onclick="window.close()">{{ __('Close') }}</button></div>
 </div>
 </body></html>

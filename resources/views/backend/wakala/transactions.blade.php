@@ -8,12 +8,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Wakala Transactions</h1>
+                                            <h2 class="nk-block-title">{{ __('Wakala Transactions') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('wakala.info') }}">Details</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Transactions</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('wakala.info') }}">{{ __('Details') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Transactions') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -22,13 +22,13 @@
                                                 <li>
                                                     <a href="#" class="btn btn-md d-md-none btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add</span>
+                                                        <span>{{ __('Add') }}</span>
                                                     </a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ route('wakala.transaction.add') }}" class="btn btn-primary d-none d-md-inline-flex" data-bs-toggle="modal" data-bs-target="#addModal">
                                                         <em class="icon ni ni-plus"></em>
-                                                        <span>Add Record</span>
+                                                        <span>{{ __('Add Record') }}</span>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -59,16 +59,16 @@
                                             <thead class="table-light">
                                                 <tr>
                                                     <th class="tb-col">
-                                                        <span class="overline-title">Services</span>
+                                                        <span class="overline-title">{{ __('Services') }}</span>
                                                     </th>
                                                     <th class="tb-col">
-                                                        <span class="overline-title">Amount</span>
+                                                        <span class="overline-title">{{ __('Amount') }}</span>
                                                     </th>
                                                     <th class="tb-col">
-                                                        <span class="overline-title">Type</span>
+                                                        <span class="overline-title">{{ __('Type') }}</span>
                                                     </th>
                                                     <th class="tb-col tb-col-xl">
-                                                        <span class="overline-title">Date</span>
+                                                        <span class="overline-title">{{ __('Date') }}</span>
                                                     </th>
                                                     <th class="tb-col tb-col-end">
                                                         <span class="overline-title"><em class="icon ni ni-more-v"></em></span>
@@ -101,10 +101,10 @@
                                                                 <div class="dropdown-content py-1">
                                                                     <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                         <li>
-                                                                            <a data-bs-toggle="modal" data-bs-target="#editModal{{ $transaction->id }}"><em class="icon ni ni-edit"></em><span>Edit</span></a>
+                                                                            <a data-bs-toggle="modal" data-bs-target="#editModal{{ $transaction->id }}"><em class="icon ni ni-edit"></em><span>{{ __('Edit') }}</span></a>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this transaction?')) { document.getElementById('delete-form-{{ $transaction->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
+                                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this transaction?')) { document.getElementById('delete-form-{{ $transaction->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>{{ __('Delete') }}</span></a>
                                                                             <!-- Hidden Delete Form -->
                                                                             <form id="delete-form-{{ $transaction->id }}" action="{{ route('wakala.transaction.destroy', $transaction->id) }}" method="POST" style="display: none;">
                                                                                 @csrf
@@ -112,7 +112,7 @@
                                                                             </form>
                                                                         </li>
                                                                         <li>
-                                                                            <a href="#"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                            <a href="#"><em class="icon ni ni-eye"></em><span>{{ __('View Details') }}</span></a>
                                                                         </li>
                                                                     </ul>
                                                                 </div>
@@ -128,8 +128,8 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">TZS</span>{{ number_format($Capital,0) }}</div>
-                                                                <span class="smaller">Cash in hand TZS {{ number_format($Capital-$TotalFloat, 0) }}</span>
+                                                                <div class="amount h2 mb-0 fw-bold"><span class="smaller">{{ __('TZS') }}</span>{{ number_format($Capital,0) }}</div>
+                                                                <span class="smaller">{{ __('Cash in hand TZS') }} {{ number_format($Capital-$TotalFloat, 0) }}</span>
                                                             </div>
                                                             <ul class="nk-data-list-group d-flex flex-column flex-sm-row flex-md-column gap g-4">
                                                                 <li class="nk-data-list-item">
@@ -138,7 +138,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($Capital-$TotalFloat, 0) }}</div>
-                                                                        <span class="smaller">Total Cash</span>
+                                                                        <span class="smaller">{{ __('Total Cash') }}</span>
                                                                     </div>
                                                                 </li>
                                                                 @foreach ($wakalainfos as $wakalainfo)
@@ -154,7 +154,7 @@
                                                                 @endforeach 
                                                             </ul>
                                                             <div class="pt-5">
-                                                                <a href="{{ route('wakala.info') }}" class="btn btn-primary">View Details</a>
+                                                                <a href="{{ route('wakala.info') }}" class="btn btn-primary">{{ __('View Details') }}</a>
                                                             </div>
                                                             <ul class="nk-data-list-group d-flex flex-column flex-sm-row flex-md-column gap g-4 pt-5">
                                                                 <li class="nk-data-list-item">
@@ -163,7 +163,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($totalCashIn, 0) }}</div>
-                                                                        <span class="smaller">Cash-In</span>
+                                                                        <span class="smaller">{{ __('Cash-In') }}</span>
                                                                     </div>
                                                                 </li>
                                                                 <li class="nk-data-list-item">
@@ -172,7 +172,7 @@
                                                                     </div>
                                                                     <div class="amount-wrap">
                                                                         <div class="amount h3 mb-0">{{ number_format($totalCashOut, 0) }}</div>
-                                                                        <span class="smaller">Cash-Out</span>
+                                                                        <span class="smaller">{{ __('Cash-Out') }}</span>
                                                                     </div>
                                                                 </li>
                                                             </ul>
@@ -199,24 +199,24 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Add Transaction</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Add Transaction') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-gs">
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Transaction Date</label>
+                                <label class="form-label">{{ __('Transaction Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" placeholder="Transaction date" required="">
+                                    <input type="date" name="transdate" class="form-control" value="{{ date('Y-m-d') }}" placeholder="{{ __('Transaction date') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label>Agent Service (<a href="{{ route('wakala.info') }}">Add agent</a>)</label>
+                                <label>{{ __('Agent Service (') }}<a href="{{ route('wakala.info') }}">{{ __('Add agent') }}</a>)</label>
                                 <select class="form-control input-lg" name="agentid" id="agentid" required="">
-                                    <option value="">Select Service</option>
+                                    <option value="">{{ __('Select Service') }}</option>
                                     @foreach ($wakalainfos as $info)
                                         <option value="{{ $info->id }}">{{ $info->service }}</option>
                                     @endforeach
@@ -225,43 +225,43 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Phone Number</label>
+                                <label class="form-label">{{ __('Phone Number') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="text" name="phone" class="form-control" placeholder="Enter phone #">
+                                    <input type="text" name="phone" class="form-control" placeholder="{{ __('Enter phone #') }}">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Transaction Amount</label>
+                                <label class="form-label">{{ __('Transaction Amount') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="number" name="amount" class="form-control" placeholder="Enter Amount (TZS)" required="">
+                                    <input type="number" name="amount" class="form-control" placeholder="{{ __('Enter Amount (TZS)') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Transaction type</label>
+                                <label class="form-label">{{ __('Transaction type') }}</label>
                                 <select class="form-control input-lg" name="type" id="type" required="">
-                                    <option value="">Choose type</option>
-                                    <option value="Cash-In">Cash In/ Kuweka</option>
-                                    <option value="Cash-Out">Cash Out/ Kutoa</option>
+                                    <option value="">{{ __('Choose type') }}</option>
+                                    <option value="Cash-In">{{ __('Cash In/ Kuweka') }}</option>
+                                    <option value="Cash-Out">{{ __('Cash Out/ Kutoa') }}</option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <label class="form-label">Remarks</label>
+                                <label class="form-label">{{ __('Remarks') }}</label>
                                 <div class="form-control-wrap">
-                                    <textarea class="form-control input-lg" rows="2" name="remarks" placeholder="Write remarks here (if any)"></textarea>
+                                    <textarea class="form-control input-lg" rows="2" name="remarks" placeholder="{{ __('Write remarks here (if any)') }}"></textarea>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-md btn-primary">Save Record</button>
+                    <button type="button" class="btn btn-md btn-secondary" data-bs-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="submit" class="btn btn-md btn-primary">{{ __('Save Record') }}</button>
                 </div>
             </div>
         </div>
@@ -277,8 +277,8 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Advanced Search</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Advanced Search') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 @if (Auth::user()->role == "Owner")
                 <form action="{{ route('wakala.filter') }}" method="POST">
@@ -287,25 +287,25 @@
                     <div class="row g-gs">
                         <div class="col-lg-9">
                             <div class="form-group">
-                                <label class="form-label">Time Range</label>
+                                <label class="form-label">{{ __('Time Range') }}</label>
                                 <select class="form-control input-lg" name="period" id="period" required="">
-                                    <option value="">Choose Period</option>
-                                    <option value="TD">Today</option>
-                                    <option value="LD">Yesterday</option>
-                                    <option value="CW">This Week</option>
-                                    <option value="LW">Last Week</option>
-                                    <option value="CM">Current Month</option>
-                                    <option value="LM">Previous Month</option>
-                                    <option value="CY">Current Year</option>
-                                    <option value="LY">Previous Year</option>
-                                    <option value="LT">Life Time</option>
+                                    <option value="">{{ __('Choose Period') }}</option>
+                                    <option value="TD">{{ __('Today') }}</option>
+                                    <option value="LD">{{ __('Yesterday') }}</option>
+                                    <option value="CW">{{ __('This Week') }}</option>
+                                    <option value="LW">{{ __('Last Week') }}</option>
+                                    <option value="CM">{{ __('Current Month') }}</option>
+                                    <option value="LM">{{ __('Previous Month') }}</option>
+                                    <option value="CY">{{ __('Current Year') }}</option>
+                                    <option value="LY">{{ __('Previous Year') }}</option>
+                                    <option value="LT">{{ __('Life Time') }}</option>
                                 </select>
                              </div>
                         </div>
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>
@@ -317,24 +317,24 @@
                     <div class="row mb-3">
                     <div class="col-lg-5">
                             <div class="form-group">
-                                <label class="form-label">Start Date</label>
+                                <label class="form-label">{{ __('Start Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="stdate" class="form-control" placeholder="Eg. Vodacom" required="">
+                                    <input type="date" name="stdate" class="form-control" placeholder="{{ __('Eg. Vodacom') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-4">
                             <div class="form-group">
-                                <label class="form-label">End Date</label>
+                                <label class="form-label">{{ __('End Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="endate" class="form-control" placeholder="Enter agent code" required="">
+                                    <input type="date" name="endate" class="form-control" placeholder="{{ __('Enter agent code') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>
@@ -347,7 +347,7 @@
                     <div class="row mb-3">
                         <div class="col-lg-8">
                             <div class="form-group">
-                                <label class="form-label">Transaction Date</label>
+                                <label class="form-label">{{ __('Transaction Date') }}</label>
                                 <div class="form-control-wrap">
                                     <input type="date" name="transdate" class="form-control" placeholder="" required="">
                                 </div>
@@ -356,7 +356,7 @@
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>

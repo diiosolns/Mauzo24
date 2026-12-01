@@ -39,13 +39,13 @@
                                                         <div class="d-flex flex-column flex-sm-row-reverse align-items-sm-center justify-content-sm-between">
                                                             <div class="d-none d-sm-inline-block nk-chart-project-active js-pureknob" data-readonly="true" data-size="110" data-angle-offset="0.4" data-angle-start="1" data-angle-end="1" data-value="{{ $percentageOfMonth }}" data-track-width="0.15"></div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Sales & income</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Sales & income') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalSalesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> +2.7%
                                                                     </div>
-                                                                    <span class="text-light"> Income this month</span>
+                                                                    <span class="text-light"> {{ __('Income this month') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -62,13 +62,13 @@
                                                                 <canvas data-nk-chart="bar" id="earningsChart"></canvas>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Expenses</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Expenses') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalExpensesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 10.5%
                                                                     </div>
-                                                                    <span class="text-light">From last Week</span>
+                                                                    <span class="text-light">{{ __('From last Week') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -85,13 +85,13 @@
                                                                 <canvas data-nk-chart="line" id="totalClientsChart"></canvas>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Purchases</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Purchases') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 2%
                                                                     </div>
-                                                                    <span class="text-light">Than last month</span>
+                                                                    <span class="text-light">{{ __('Than last month') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -105,16 +105,16 @@
                                                     <div class="card-body">
                                                         <div class="d-flex flex-column flex-sm-row-reverse align-items-sm-center justify-content-sm-between gx-xl-5">
                                                             <div class="d-none d-sm-inline-block nk-chart-project-done js-pureknob" data-readonly="true" data-size="136" data-angle-offset="-.5" data-angle-start=".7" data-angle-end=".7" data-value="65" data-color-fg="#F24A8B" data-track-width="0.15">
-                                                                <span class="knob-title small text-light">Profit / Loss</span>
+                                                                <span class="knob-title small text-light">{{ __('Profit / Loss') }}</span>
                                                             </div>
                                                             <div class="card-title mb-0 mt-4 mt-sm-0">
-                                                                <h5 class="title mb-3 mb-xl-5">Total Profit</h5>
+                                                                <h5 class="title mb-3 mb-xl-5">{{ __('Total Profit') }}</h5>
                                                                 <div class="amount h1">{{ number_format($totalSalesAmountCurrentMonth-$totalExpensesAmountCurrentMonth, 0) }}</div>
                                                                 <div class="d-flex align-items-center smaller flex-wrap">
                                                                     <div class="change up">
                                                                         <em class="icon ni ni-upword-alt-fill"></em> 14.2%
                                                                     </div>
-                                                                    <span class="text-light">From last week</span>
+                                                                    <span class="text-light">{{ __('From last week') }}</span>
                                                                 </div>
                                                             </div>
                                                         </div><!-- .row -->
@@ -134,10 +134,10 @@
                                             <div class="card-body py-2 flex-grow-0">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">Business Overview</h5>
+                                                        <h5 class="title">{{ __('Business Overview') }}</h5>
                                                     </div>
                                                     <div class="card-tools d-none d-sm-inline-block">
-                                                        <a href="{{ route('dashboard.analytics') }}" class="btn btn-sm btn-soft btn-secondary">Business Overview</a>
+                                                        <a href="{{ route('dashboard.analytics') }}" class="btn btn-sm btn-soft btn-secondary">{{ __('Business Overview') }}</a>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                             </div><!-- .card-body -->
@@ -145,19 +145,19 @@
                                                 <div class="row g-gs text-center">
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-secondary">{{ number_format($totalSalesAmountCurrentMonth, 0) }}</div>
-                                                        <span class="smaller">Revenue</span>
+                                                        <span class="smaller">{{ __('Revenue') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-primary">{{ number_format($totalPurchasesAmountCurrentMonth, 0) }}</div>
-                                                        <span class="smaller">Purchases</span>
+                                                        <span class="smaller">{{ __('Purchases') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-danger">{{ number_format($totalExpensesAmountCurrentMonth, 0) }}</div>
-                                                        <span class="smaller">Expenses</span>
+                                                        <span class="smaller">{{ __('Expenses') }}</span>
                                                     </div>
                                                     <div class="col-6 col-sm-3">
                                                         <div class="amount h2 mb-0 text-success">{{ number_format($totalSalesAmountCurrentMonth-$totalExpensesAmountCurrentMonth, 0) }}</div>
-                                                        <span class="smaller">Profit</span>
+                                                        <span class="smaller">{{ __('Profit') }}</span>
                                                     </div>
                                                 </div><!-- .row -->
                                                 <div class="nk-chart-project-overview mt-3">
@@ -179,10 +179,10 @@
                                             <div class="card-body py-2 flex-grow-0">
                                                 <div class="card-title-group">
                                                     <div class="card-title">
-                                                        <h5 class="title">My Employees</h5>
+                                                        <h5 class="title">{{ __('My Employees') }}</h5>
                                                     </div>
                                                     <div class="card-tools d-none d-sm-inline-block">
-                                                        <a href="{{ route('employee.index', Auth::user()->id) }}" class="btn btn-sm btn-soft btn-secondary"><span>Add Member</span></a>
+                                                        <a href="{{ route('employee.index', Auth::user()->id) }}" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('Add Member') }}</span></a>
                                                     </div>
                                                 </div><!-- .card-title-group -->
                                             </div><!-- .card-body -->
@@ -191,16 +191,16 @@
                                                     <thead class="table-light table-head-sm">
                                                         <tr>
                                                             <th class="tb-col">
-                                                                <span class="overline-title">members</span>
+                                                                <span class="overline-title">{{ __('members') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">Role</span>
+                                                                <span class="overline-title">{{ __('Role') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">E-mail</span>
+                                                                <span class="overline-title">{{ __('E-mail') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end">
-                                                                <span class="overline-title">Expire Date</span>
+                                                                <span class="overline-title">{{ __('Expire Date') }}</span>
                                                             </th>
                                                             <th class="tb-col tb-col-end tb-col-sm">
                                                                 <span class="overline-title"><em class="icon ni ni-more-v"></em></span>
@@ -241,23 +241,23 @@
                                                                                 <li>
                                                                                     <a href="{{ route('employee.show', $employee->id) }}">
                                                                                         <em class="icon ni ni-eye"></em>
-                                                                                        <span>View Profile</span>
+                                                                                        <span>{{ __('View Profile') }}</span>
                                                                                     </a>
                                                                                 </li>
                                                                                 <li>
                                                                                     <a href="{{ route('employee.edit', $employee->id) }}">
                                                                                         <em class="icon ni ni-edit"></em>
-                                                                                        <span>Edit Profile</span>
+                                                                                        <span>{{ __('Edit Profile') }}</span>
                                                                                     </a>
                                                                                 </li>
                                                                                 <li>
                                                                                     <a href="{{ route('employee.edit', $employee->id) }}">
                                                                                         <em class="icon ni ni-edit"></em>
-                                                                                        <span>Change Password</span>
+                                                                                        <span>{{ __('Change Password') }}</span>
                                                                                     </a>
                                                                                 </li>
                                                                                 <li>
-                                                                                    <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this employee?')) { document.getElementById('delete-form-{{ $employee->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
+                                                                                    <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this employee?')) { document.getElementById('delete-form-{{ $employee->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>{{ __('Delete') }}</span></a>
                                                                                     <!-- Hidden Delete Form -->
                                                                                     <form id="delete-form-{{ $employee->id }}" action="{{ route('employee.destroy', $employee->id) }}" method="POST" style="display: none;">
                                                                                         @csrf
@@ -289,8 +289,8 @@
         <div class="modal-dialog modal-dialog-top">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="scrollableLabel">Advanced Search</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="scrollableLabel">{{ __('Advanced Search') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Close') }}"></button>
                 </div>
                 @if (Auth::user()->role == "Owner")
                 <form action="{{ route('dashboard.filter') }}" method="POST">
@@ -299,25 +299,25 @@
                     <div class="row g-gs">
                         <div class="col-lg-9">
                             <div class="form-group">
-                                <label class="form-label">Time Range</label>
+                                <label class="form-label">{{ __('Time Range') }}</label>
                                 <select class="form-control input-lg" name="period" id="period" required="">
-                                    <option value="">Choose Period</option>
-                                    <option value="TD">Today</option>
-                                    <option value="LD">Yesterday</option>
-                                    <option value="CW">This Week</option>
-                                    <option value="LW">Last Week</option>
-                                    <option value="CM">Current Month</option>
-                                    <option value="LM">Previous Month</option>
-                                    <option value="CY">Current Year</option>
-                                    <option value="LY">Previous Year</option>
-                                    <option value="LT">Life Time</option>
+                                    <option value="">{{ __('Choose Period') }}</option>
+                                    <option value="TD">{{ __('Today') }}</option>
+                                    <option value="LD">{{ __('Yesterday') }}</option>
+                                    <option value="CW">{{ __('This Week') }}</option>
+                                    <option value="LW">{{ __('Last Week') }}</option>
+                                    <option value="CM">{{ __('Current Month') }}</option>
+                                    <option value="LM">{{ __('Previous Month') }}</option>
+                                    <option value="CY">{{ __('Current Year') }}</option>
+                                    <option value="LY">{{ __('Previous Year') }}</option>
+                                    <option value="LT">{{ __('Life Time') }}</option>
                                 </select>
                              </div>
                         </div>
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>
@@ -329,24 +329,24 @@
                     <div class="row mb-3">
                     <div class="col-lg-5">
                             <div class="form-group">
-                                <label class="form-label">Start Date</label>
+                                <label class="form-label">{{ __('Start Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="stdate" class="form-control" placeholder="Eg. Vodacom" required="">
+                                    <input type="date" name="stdate" class="form-control" placeholder="{{ __('Eg. Vodacom') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-4">
                             <div class="form-group">
-                                <label class="form-label">End Date</label>
+                                <label class="form-label">{{ __('End Date') }}</label>
                                 <div class="form-control-wrap">
-                                    <input type="date" name="endate" class="form-control" placeholder="Enter agent code" required="">
+                                    <input type="date" name="endate" class="form-control" placeholder="{{ __('Enter agent code') }}" required="">
                                 </div>
                             </div>
                         </div>
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>
@@ -359,7 +359,7 @@
                     <div class="row mb-3">
                         <div class="col-lg-8">
                             <div class="form-group">
-                                <label class="form-label">Transaction Date</label>
+                                <label class="form-label">{{ __('Transaction Date') }}</label>
                                 <div class="form-control-wrap">
                                     <input type="date" name="transdate" class="form-control" placeholder="" required="">
                                 </div>
@@ -368,7 +368,7 @@
                         <div class="col-lg-3">
                             <label class="form-label" style="color: #fff;">|</label>
                             <div class="form-control-wrap">
-                                <button type="submit" class="btn btn-soft btn-primary">Search</button>
+                                <button type="submit" class="btn btn-soft btn-primary">{{ __('Search') }}</button>
                             </div>
                         </div>
                     </div>

@@ -8,11 +8,11 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Upadting : {{ $trans->transid }}</h1>
+                                            <h2 class="nk-block-title">{{ __('Upadting :') }} {{ $trans->transid }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('transaction.index') }}">Transactions</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('transaction.index') }}">{{ __('Transactions') }}</a></li>
                                                         <li class="breadcrumb-item active" aria-current="page">{{ $trans->transid }}</li>
                                                     </ol>
                                                 </nav>
@@ -20,7 +20,7 @@
                                         <div class="nk-block-head-content">
                                             <ul class="d-flex">
                                                 <li>
-                                                    <h2> <span class="text-bg-success-soft">TZS {{ number_format(($totalAmount),0) }}</span> </h2>
+                                                    <h2> <span class="text-bg-success-soft">{{ __('TZS') }} {{ number_format(($totalAmount),0) }}</span> </h2>
                                                 </li>
                                             </ul>
                                         </div>
@@ -54,7 +54,7 @@
                                                     <!-- Transaction Date -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Transaction Date</label>
+                                                            <label class="form-label">{{ __('Transaction Date') }}</label>
 
                                                             <input type="date"
                                                                    name="transdate"
@@ -66,7 +66,7 @@
                                                     <!-- Due Date -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Due Date</label>
+                                                            <label class="form-label">{{ __('Due Date') }}</label>
 
                                                             <input type="date"
                                                                    name="duedate"
@@ -78,7 +78,7 @@
                                                     <!-- Transaction Name -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Transaction Name</label>
+                                                            <label class="form-label">{{ __('Transaction Name') }}</label>
 
                                                             <input type="text"
                                                                    name="transname"
@@ -91,7 +91,7 @@
                                                     <!-- Transaction Type -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Transaction Type</label>
+                                                            <label class="form-label">{{ __('Transaction Type') }}</label>
 
                                                             <select name="type"
                                                                     class="js-select"
@@ -99,17 +99,17 @@
 
                                                                 <option value="Sales"
                                                                     {{ $trans->type == 'Sales' ? 'selected' : '' }}>
-                                                                    Sales
+                                                                    {{ __('Sales') }}
                                                                 </option>
 
                                                                 <option value="Purchase"
                                                                     {{ $trans->type == 'Purchase' ? 'selected' : '' }}>
-                                                                    Purchase
+                                                                    {{ __('Purchase') }}
                                                                 </option>
 
                                                                 <option value="Income"
                                                                     {{ $trans->type == 'Income' ? 'selected' : '' }}>
-                                                                    Income
+                                                                    {{ __('Income') }}
                                                                 </option>
 
                                                             </select>
@@ -119,24 +119,24 @@
                                                     <!-- Payment Method -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Payment Method</label>
+                                                            <label class="form-label">{{ __('Payment Method') }}</label>
 
                                                             <select name="payment"
                                                                     class="js-select">
 
                                                                 <option value="Paid"
                                                                     {{ $trans->payment == 'Paid' ? 'selected' : '' }}>
-                                                                    Paid
+                                                                    {{ __('Paid') }}
                                                                 </option>
 
                                                                 <option value="Pending"
                                                                     {{ $trans->payment == 'Pending' ? 'selected' : '' }}>
-                                                                    Pending
+                                                                    {{ __('Pending') }}
                                                                 </option>
 
                                                                 <option value="Mobile"
                                                                     {{ $trans->payment == 'Mobile' ? 'selected' : '' }}>
-                                                                    Mobile
+                                                                    {{ __('Mobile') }}
                                                                 </option>
 
                                                             </select>
@@ -146,7 +146,7 @@
                                                     <!-- Amount Paid -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Amount Paid</label>
+                                                            <label class="form-label">{{ __('Amount Paid') }}</label>
 
                                                             <input type="number"
                                                                    name="amountpaid"
@@ -160,7 +160,7 @@
                                                     <!-- Tax -->
                                                     <div class="col-lg-6">
                                                         <div class="form-group">
-                                                            <label class="form-label">Tax</label>
+                                                            <label class="form-label">{{ __('Tax') }}</label>
 
                                                             <input type="number"
                                                                    name="tax"
@@ -172,7 +172,7 @@
                                                     <!-- Remarks -->
                                                     <div class="col-lg-12">
                                                         <div class="form-group">
-                                                            <label class="form-label">Remarks</label>
+                                                            <label class="form-label">{{ __('Remarks') }}</label>
 
                                                             <textarea name="remarks"
                                                                       class="form-control"
@@ -184,7 +184,7 @@
                                                     <div class="col-lg-12">
                                                         <button type="submit"
                                                                 class="btn btn-primary">
-                                                            Update Transaction
+                                                            {{ __('Update Transaction') }}
                                                         </button>
                                                     </div>
 
@@ -200,7 +200,7 @@
                                                     <div class="card-body d-flex flex-column justify-content-center">
                                                         <div class="total-profit-data">
                                                             <div class="amount-wrap pb-4">
-                                                                <h5 class="title">Transaction Items</h5>
+                                                                <h5 class="title">{{ __('Transaction Items') }}</h5>
                                                             </div>
                                                         </div>
                                                     </div><!-- .card-body -->
@@ -229,13 +229,13 @@
                                                                                     <div class="dropdown-content py-1">
                                                                                         <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                                             <li>
-                                                                                                <a href="{{ route('transactionitem.show', $detail->id) }}"><em class="icon ni ni-edit"></em><span>View</span></a>
+                                                                                                <a href="{{ route('transactionitem.show', $detail->id) }}"><em class="icon ni ni-edit"></em><span>{{ __('View') }}</span></a>
                                                                                             </li>
                                                                                             <li>
-                                                                                                <a href="{{ route('transactionitem.edit', $detail->id) }}"><em class="icon ni ni-eye"></em><span>Edit</span></a>
+                                                                                                <a href="{{ route('transactionitem.edit', $detail->id) }}"><em class="icon ni ni-eye"></em><span>{{ __('Edit') }}</span></a>
                                                                                             </li>
                                                                                             <li>
-                                                                                                <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this record?')) { document.getElementById('delete-form-{{ $detail->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
+                                                                                                <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this record?')) { document.getElementById('delete-form-{{ $detail->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>{{ __('Delete') }}</span></a>
                                                                                                 <!-- Hidden Delete Form -->
                                                                                                 <form id="delete-form-{{ $detail->id }}" action="{{ route('transactionitem.destroy', $detail->id) }}" method="POST" style="display: none;">
                                                                                                     @csrf

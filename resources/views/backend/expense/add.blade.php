@@ -7,12 +7,12 @@
                                 <div class="nk-block-head">
                                     <div class="nk-block-head-between flex-wrap gap g-2">
                                         <div class="nk-block-head-content">
-                                            <h2 class="nk-block-title">Add Expense</h1>
+                                            <h2 class="nk-block-title">{{ __('Add Expense') }}</h1>
                                                 <nav>
                                                     <ol class="breadcrumb breadcrumb-arrow mb-0">
-                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                                                        <li class="breadcrumb-item"><a href="{{ route('expense.index') }}">Manage</a></li>
-                                                        <li class="breadcrumb-item active" aria-current="page">Add new</li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('Dashboard') }}</a></li>
+                                                        <li class="breadcrumb-item"><a href="{{ route('expense.index') }}">{{ __('Manage') }}</a></li>
+                                                        <li class="breadcrumb-item active" aria-current="page">{{ __('Add new') }}</li>
                                                     </ol>
                                                 </nav>
                                         </div>
@@ -39,7 +39,7 @@
                                                         <!-- Date-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Expense Date</label>
+                                                                <label class="form-label">{{ __('Expense Date') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <input type="date" name="date" class="form-control" value="{{ date('Y-m-d') }}" required="">
                                                                 </div>
@@ -49,12 +49,12 @@
                                                         <!-- Category -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Category</label>
+                                                                <label class="form-label">{{ __('Category') }}</label>
                                                                 <select name="category" class="js-select" data-search="true" data-sort="false" required="">
-                                                                    <option value="">Choose category</option>
-                                                                    <option value="1">Sales expense</option>
-                                                                    <option value="2">Store expense</option>
-                                                                    <option value="3">Purchases expense</option>
+                                                                    <option value="">{{ __('Choose category') }}</option>
+                                                                    <option value="1">{{ __('Sales expense') }}</option>
+                                                                    <option value="2">{{ __('Store expense') }}</option>
+                                                                    <option value="3">{{ __('Purchases expense') }}</option>
                                                                 </select>
                                                             </div>
                                                         </div>
@@ -62,9 +62,9 @@
                                                         <!-- expensename -->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Expense Reason</label>
+                                                                <label class="form-label">{{ __('Expense Reason') }}</label>
                                                                 <select name="expensename" class="js-select" data-search="true" data-sort="false" required="">
-                                                                    <option value="">Choose reason</option>
+                                                                    <option value="">{{ __('Choose reason') }}</option>
                                                                     @foreach ($Dropdowns as $reason)
                                                                         <option value="{{ $reason->keyword }}">{{ $reason->keyword }}</option>
                                                                     @endforeach
@@ -75,9 +75,9 @@
                                                         <!-- qnty-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Quantity</label>
+                                                                <label class="form-label">{{ __('Quantity') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="number" name="qnty" class="form-control" placeholder="Enter quantity" required="">
+                                                                    <input type="number" name="qnty" class="form-control" placeholder="{{ __('Enter quantity') }}" required="">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -85,9 +85,9 @@
                                                         <!-- Amount-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Amount</label>
+                                                                <label class="form-label">{{ __('Amount') }}</label>
                                                                 <div class="form-control-wrap">
-                                                                    <input type="number" name="amount" class="form-control" placeholder="Enter amount" required="">
+                                                                    <input type="number" name="amount" class="form-control" placeholder="{{ __('Enter amount') }}" required="">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -97,7 +97,7 @@
                                                         <!-- Registerd by-->
                                                         <div class="col-lg-6">
                                                             <div class="form-group">
-                                                                <label class="form-label">Registered by</label>
+                                                                <label class="form-label">{{ __('Registered by') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <input type="text" name="user" class="form-control" value="{{ Auth::user()->name }}" disabled >
                                                                 </div>
@@ -107,7 +107,7 @@
                                                         <!-- Remarks -->
                                                         <div class="col-lg-12">
                                                             <div class="form-group">
-                                                                <label class="form-label">Remarks</label>
+                                                                <label class="form-label">{{ __('Remarks') }}</label>
                                                                 <div class="form-control-wrap">
                                                                     <textarea class="form-control" rows="2" name="remarks"></textarea>
                                                                 </div>
@@ -116,7 +116,7 @@
 
                                                         <!-- Submit Button -->
                                                         <div class="col-lg-12">
-                                                            <button type="submit" class="btn btn-primary">Save Record</button>
+                                                            <button type="submit" class="btn btn-primary">{{ __('Save Record') }}</button>
                                                         </div>
                                                     </div>
                                                 </form>
@@ -126,10 +126,10 @@
                                                     <div class="card-body flex-grow-0 py-2">
                                                         <div class="card-title-group">
                                                             <div class="card-title">
-                                                                <h5 class="title">Expense Reasons</h5>
+                                                                <h5 class="title">{{ __('Expense Reasons') }}</h5>
                                                             </div>
                                                             <div class="card-tools d-none d-sm-inline-block">
-                                                                <a href="{{ route('service.index', Auth::user()->id) }}" class="btn btn-sm btn-soft btn-secondary"><span>See all</span> <em class="icon ni ni-chevron-right"></em></a>
+                                                                <a href="{{ route('service.index', Auth::user()->id) }}" class="btn btn-sm btn-soft btn-secondary"><span>{{ __('See all') }}</span> <em class="icon ni ni-chevron-right"></em></a>
                                                             </div>
                                                         </div><!-- .card-title-group -->
                                                     </div><!-- .card-body -->
@@ -158,13 +158,13 @@
                                                                                 <div class="dropdown-content py-1">
                                                                                     <ul class="link-list link-list-hover-bg-primary link-list-md">
                                                                                         <li>
-                                                                                            <a href="{{ route('service.index', $cat->id) }}"><em class="icon ni ni-edit"></em><span>Add new</span></a>
+                                                                                            <a href="{{ route('service.index', $cat->id) }}"><em class="icon ni ni-edit"></em><span>{{ __('Add new') }}</span></a>
                                                                                         </li>
                                                                                         <li>
-                                                                                            <a href="{{ route('service.index', $cat->id) }}"><em class="icon ni ni-eye"></em><span>View Details</span></a>
+                                                                                            <a href="{{ route('service.index', $cat->id) }}"><em class="icon ni ni-eye"></em><span>{{ __('View Details') }}</span></a>
                                                                                         </li>
                                                                                         <li>
-                                                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this cat?')) { document.getElementById('delete-form-{{ $cat->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>Delete</span></a>
+                                                                                            <a href="#" onclick="event.preventDefault(); if(confirm('Are you sure you want to delete this cat?')) { document.getElementById('delete-form-{{ $cat->id }}').submit(); }"><em class="icon ni ni-trash"></em><span>{{ __('Delete') }}</span></a>
                                                                                             <!-- Hidden Delete Form -->
                                                                                             <form id="delete-form-{{ $cat->id }}" action="{{ route('service.destroy', $cat->id) }}" method="POST" style="display: none;">
                                                                                                 @csrf
