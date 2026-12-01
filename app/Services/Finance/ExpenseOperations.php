@@ -37,7 +37,7 @@ class ExpenseOperations
         return DB::transaction(function () use ($expense, $user, $reason) {
             $expense = Expense::where('businessid', $expense->businessid)->whereKey($expense->id)->lockForUpdate()->firstOrFail();
             if ($expense->status === 'Reversed') {
-                throw new RuntimeException('This expense has already been reversed.');
+                throw new RuntimeException(__('This expense has already been reversed.'));
             }
             $this->accounts->reverseReference($expense->businessid, 'expense', $expense->id);
             $old = $expense->only(['status', 'approval']);

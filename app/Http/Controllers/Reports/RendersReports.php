@@ -44,13 +44,13 @@ trait RendersReports
         }
         if ($export->status === 'completed') {
             return redirect()->route($historyRoute, $historyParams + ['ready' => $export->uuid])
-                ->with('success', $report->title.' is ready ('.number_format((int) $export->row_count).' rows).');
+                ->with('success', __(':v1 is ready (:v2 rows).', ['v1' => $report->title, 'v2' => number_format((int)$export->row_count)]));
         }
         if ($export->status === 'failed') {
-            return back()->with('error', 'The export failed: '.$export->error);
+            return back()->with('error', __('The export failed: :v1', ['v1' => $export->error]));
         }
 
-        return redirect()->route($historyRoute, $historyParams)->with('success', 'The export is being prepared in the background. It will appear here when ready.');
+        return redirect()->route($historyRoute, $historyParams)->with('success', __('The export is being prepared in the background. It will appear here when ready.'));
     }
 
     protected function streamExport(ReportExport $export, User $user)

@@ -72,7 +72,7 @@ class InvoiceService
     public function void(SubscriptionInvoice $invoice, string $reason): void
     {
         if ((float) $invoice->amount_paid > 0) {
-            throw new RuntimeException('An invoice with collected payments cannot be voided. Refund the payments first.');
+            throw new RuntimeException(__('An invoice with collected payments cannot be voided. Refund the payments first.'));
         }
         $invoice->update([
             'status' => SubscriptionInvoice::VOID,

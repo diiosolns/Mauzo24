@@ -130,7 +130,7 @@ class PlatformAccess
     {
         $roleModel = \App\Models\Rbac\Role::where('scope', 'platform')->whereNull('businessid')->where('key', $role)->first();
         if (! $roleModel && ! array_key_exists($role, config('platform.roles'))) {
-            throw new \InvalidArgumentException('Unknown platform role.');
+            throw new \InvalidArgumentException(__('Unknown platform role.'));
         }
         $this->assertCanManage($actor, $role);
         if ($target->id === $actor->id) {

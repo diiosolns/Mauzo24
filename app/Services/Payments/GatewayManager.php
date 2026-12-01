@@ -11,7 +11,7 @@ class GatewayManager
     {
         $class = config("platform.gateways.$key");
         if (! $class || ! is_subclass_of($class, PaymentGateway::class)) {
-            throw new InvalidArgumentException("Payment gateway [$key] is not configured.");
+            throw new InvalidArgumentException(__('Payment gateway [:v1] is not configured.', ['v1' => $key]));
         }
 
         return app($class);

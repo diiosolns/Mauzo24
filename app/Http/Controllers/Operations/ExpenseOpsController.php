@@ -23,7 +23,7 @@ class ExpenseOpsController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $e = Expense::where('businessid', $this->businessId())->findOrFail($expense);
 
-        return $this->attempt(fn () => $this->ops->reverse($e, $request->user(), $data['reason']), 'Expense '.$e->orderno.' reversed; any account payment was returned.');
+        return $this->attempt(fn () => $this->ops->reverse($e, $request->user(), $data['reason']), __('Expense :v1 reversed; any account payment was returned.', ['v1' => $e->orderno]));
     }
 
     public function recurring()
@@ -49,7 +49,7 @@ class ExpenseOpsController extends Controller
         ]);
         RecurringExpense::create($data + ['businessid' => $bid, 'is_active' => true, 'user_id' => $request->user()->id]);
 
-        return back()->with('success', 'Recurring expense "'.$data['expensename'].'" scheduled.');
+        return back()->with('success', __('Recurring expense ":v1" scheduled.', ['v1' => $data['expensename']]));
     }
 
     public function toggleRecurring(string $template)

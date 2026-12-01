@@ -32,7 +32,7 @@ class CatalogController extends Controller
         $type = BusinessType::create(['type' => $data['type'], 'remarks' => (string) ($data['remarks'] ?? ''), 'status' => $data['status']]);
         $this->audit->log('platform.catalog_type_created', $type, new: $type->toArray(), businessid: '');
 
-        return back()->with('success', 'Business type added.');
+        return back()->with('success', __('Business type added.'));
     }
 
     public function updateType(Request $request, BusinessType $type)
@@ -42,18 +42,18 @@ class CatalogController extends Controller
         $type->update(['type' => $data['type'], 'remarks' => (string) ($data['remarks'] ?? ''), 'status' => $data['status']]);
         $this->audit->log('platform.catalog_type_updated', $type, $old, $type->toArray(), businessid: '');
 
-        return back()->with('success', 'Business type updated.');
+        return back()->with('success', __('Business type updated.'));
     }
 
     public function destroyType(BusinessType $type)
     {
         if (Business::where('type', $type->id)->exists() || BusinessCategory::where('typeid', $type->id)->exists()) {
-            return back()->with('error', 'This type is used by businesses or categories. Set it Inactive instead.');
+            return back()->with('error', __('This type is used by businesses or categories. Set it Inactive instead.'));
         }
         $type->delete();
         $this->audit->log('platform.catalog_type_deleted', $type, $type->toArray(), businessid: '');
 
-        return back()->with('success', 'Business type deleted.');
+        return back()->with('success', __('Business type deleted.'));
     }
 
     public function storeCategory(Request $request)
@@ -62,7 +62,7 @@ class CatalogController extends Controller
         $cat = BusinessCategory::create($data);
         $this->audit->log('platform.catalog_category_created', $cat, new: $cat->toArray(), businessid: '');
 
-        return back()->with('success', 'Category added.');
+        return back()->with('success', __('Category added.'));
     }
 
     public function updateCategory(Request $request, BusinessCategory $category)
@@ -71,7 +71,7 @@ class CatalogController extends Controller
         $category->update($this->validateCategory($request));
         $this->audit->log('platform.catalog_category_updated', $category, $old, $category->toArray(), businessid: '');
 
-        return back()->with('success', 'Category updated.');
+        return back()->with('success', __('Category updated.'));
     }
 
     public function destroyCategory(BusinessCategory $category)
@@ -79,7 +79,7 @@ class CatalogController extends Controller
         $category->delete();
         $this->audit->log('platform.catalog_category_deleted', $category, $category->toArray(), businessid: '');
 
-        return back()->with('success', 'Category deleted.');
+        return back()->with('success', __('Category deleted.'));
     }
 
     private function validateCategory(Request $request): array

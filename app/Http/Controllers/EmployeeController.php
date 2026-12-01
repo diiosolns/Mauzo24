@@ -65,17 +65,16 @@ class EmployeeController extends Controller
 
         // Phase 3: the legacy 'Owner' position maps to Business Administrator — only the owner may grant it.
         if ($request->role === 'Owner' && ! $this->context()->isOwner($businessid)) {
-            return back()->withInput()->withErrors(['role' => 'Only the business owner can create Administrator (Owner) employees.']);
+            return back()->withInput()->withErrors(['role' => __('Only the business owner can create Administrator (Owner) employees.')]);
         }
         if ($request->filled('access_role_id') && ! $this->can('roles.manage')) {
-            return back()->withInput()->withErrors(['access_role_id' => 'You are not allowed to assign roles.']);
+            return back()->withInput()->withErrors(['access_role_id' => __('You are not allowed to assign roles.')]);
         }
 
         // Phase 2: plan limit on users per business
         $members = \App\Models\BusinessMembership::where('businessid', $businessid)->where('status', 'Active')->count();
         if (! app(\App\Services\Subscriptions\FeatureGate::class)->canAdd($businessid, 'limit.users', $members)) {
-            return back()->withInput()->with('error', 'Your plan allows '.app(\App\Services\Subscriptions\FeatureGate::class)->limit($businessid, 'limit.users')
-                .' user(s). Upgrade the subscription to add more employees.');
+            return back()->withInput()->with('error', __('Your plan allows :v1 user(s). Upgrade the subscription to add more employees.', ['v1' => app(\App\Services\Subscriptions\FeatureGate::class)->limit($businessid,'limit.users')]));
         }
 
         $employee = DB::transaction(function () use ($request, $businessid, $owner) {
@@ -124,13 +123,13 @@ class EmployeeController extends Controller
                 app(\App\Services\Rbac\RoleManager::class)->assign($businessid, User::findOrFail($employee->id),
                     \App\Models\Rbac\Role::availableToBusiness($businessid)->findOrFail($request->access_role_id), Auth::user());
             } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
-                return redirect()->route('employee.access', $employee->id)->with('error', 'Employee created, but the role was not assigned: '.$e->getMessage());
+                return redirect()->route('employee.access', $employee->id)->with('error', __('Employee created, but the role was not assigned: :v1', ['v1' => $e->getMessage()]));
             }
         }
 
         return redirect()
             ->route('employee.index')
-            ->with('success', 'Employee created successfully with default access rights.');
+            ->with('success', __('Employee created successfully with default access rights.'));
     }
 
     /**
@@ -200,10 +199,10 @@ class EmployeeController extends Controller
         $actorIsOwner = $this->context()->isOwner($businessid);
         if ($request->role !== $employee->role && ! $actorIsOwner
             && ($request->role === 'Owner' || $employee->role === 'Owner' || $employee->id === Auth::id())) {
-            return back()->withInput()->withErrors(['role' => 'Only the business owner can change this position.']);
+            return back()->withInput()->withErrors(['role' => __('Only the business owner can change this position.')]);
         }
         if ($isBusinessOwner && $request->role !== 'Owner') {
-            return back()->withErrors(['role' => 'The business owner\'s role cannot be changed.'])->withInput();
+            return back()->withErrors(['role' => __('The business owner\'s role cannot be changed.')])->withInput();
         }
 
         $old = $employee->only(['name', 'phone', 'email', 'role', 'expdate']);
@@ -234,7 +233,7 @@ class EmployeeController extends Controller
 
         return redirect()
             ->route('employee.index')
-            ->with('success', 'Employee updated successfully.');
+            ->with('success', __('Employee updated successfully.'));
     }
 
     /**
@@ -255,13 +254,13 @@ class EmployeeController extends Controller
         if ($employee->id == Auth::id()) {
             return redirect()
                 ->route('employee.index')
-                ->with('error', 'You cannot delete your own account.');
+                ->with('error', __('You cannot delete your own account.'));
         }
 
         if (Business::where('businessid', $businessid)->where('userid', $employee->id)->exists()) {
             return redirect()
                 ->route('employee.index')
-                ->with('error', 'The business owner cannot be deleted.');
+                ->with('error', __('The business owner cannot be deleted.'));
         }
 
         // Delete employee
@@ -275,7 +274,7 @@ class EmployeeController extends Controller
 
         return redirect()
             ->route('employee.index')
-            ->with('success', 'Employee deleted successfully.');
+            ->with('success', __('Employee deleted successfully.'));
     }
 
     /** Roles the current user may hand out (active, available to the business, within their own permissions). */

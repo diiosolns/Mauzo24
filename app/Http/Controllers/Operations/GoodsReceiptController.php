@@ -62,7 +62,7 @@ class GoodsReceiptController extends Controller
                     'location_id' => $data['location_id'] ?? null, 'notes' => $data['notes'] ?? null, 'payment' => $payment], $request->user(), $po)->id);
 
             return GoodsReceipt::find($id);
-        }, fn ($grn) => 'Goods received ('.$grn->grn_number.'); supplier invoice #'.$grn->transid.' created.', fn ($grn) => route('ops.grn.show', $grn->id));
+        }, fn ($grn) => __('Goods received (:v1); supplier invoice #:v2 created.', ['v1' => $grn->grn_number, 'v2' => $grn->transid]), fn ($grn) => route('ops.grn.show', $grn->id));
     }
 
     public function show(string $grn)

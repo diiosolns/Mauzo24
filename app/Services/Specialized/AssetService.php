@@ -54,7 +54,7 @@ class AssetService
     {
         $target = self::depreciatedValue($asset);
         if ($target === null) {
-            throw new RuntimeException('Set the useful life (years) to depreciate this asset.');
+            throw new RuntimeException(__('Set the useful life (years) to depreciate this asset.'));
         }
 
         return $this->changeValue($asset, $target, 'depreciated', 'Straight-line depreciation', $user);
@@ -71,7 +71,7 @@ class AssetService
         return DB::transaction(function () use ($asset, $proceeds, $reason, $user, $accountId, $date) {
             $asset = Asset::where('businessid', $asset->businessid)->whereKey($asset->id)->lockForUpdate()->firstOrFail();
             if ($asset->status === 'Disposed') {
-                throw new RuntimeException('This asset has already been disposed of.');
+                throw new RuntimeException(__('This asset has already been disposed of.'));
             }
             $book = self::bookValue($asset);
             $asset->forceFill(['status' => 'Disposed', 'disposed_at' => $date ?? now()->toDateString(), 'disposal_value' => $proceeds,
@@ -92,10 +92,10 @@ class AssetService
     private function changeValue(Asset $asset, float $value, string $event, string $note, User $user): AssetEvent
     {
         if ($asset->status === 'Disposed') {
-            throw new RuntimeException('Disposed assets cannot be revalued.');
+            throw new RuntimeException(__('Disposed assets cannot be revalued.'));
         }
         if ($value < 0) {
-            throw new RuntimeException('Value cannot be negative.');
+            throw new RuntimeException(__('Value cannot be negative.'));
         }
 
         return DB::transaction(function () use ($asset, $value, $event, $note, $user) {

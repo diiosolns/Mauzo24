@@ -53,7 +53,7 @@ class ItemFamilyController extends Controller
             DB::commit();
 
             // Step 6: Redirect with success message
-            return redirect()->route('product.index')->with('success', 'Item category added successfully!');
+            return redirect()->route('product.index')->with('success', __('Item category added successfully!'));
 
         } catch (\Exception $e) {
             // Rollback the transaction in case of any failure
@@ -72,6 +72,6 @@ class ItemFamilyController extends Controller
         $family = ItemFamily::forCurrentBusiness()->findOrFail($id);
         $family->delete();
 
-        return redirect()->route('product.index')->with('success', 'Item category deleted.');
+        return redirect()->route('product.index')->with('success', __('Item category deleted.'));
     }
 }

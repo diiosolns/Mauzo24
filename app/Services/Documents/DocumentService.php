@@ -67,7 +67,7 @@ class DocumentService
     public function createDraft(string $businessid, string $type, array $data, User $user): Document
     {
         if (! in_array($type, self::DRAFT_TYPES, true)) {
-            throw new RuntimeException('This document type is generated from existing records, not typed in.');
+            throw new RuntimeException(__('This document type is generated from existing records, not typed in.'));
         }
 
         return DB::transaction(function () use ($businessid, $type, $data, $user) {
@@ -86,7 +86,7 @@ class DocumentService
         return DB::transaction(function () use ($doc, $data, $user) {
             $doc = $this->lock($doc);
             if (! $doc->isDraft()) {
-                throw new RuntimeException('Only drafts can be edited. Issued documents are never overwritten: void it, or issue a credit note.');
+                throw new RuntimeException(__('Only drafts can be edited. Issued documents are never overwritten: void it, or issue a credit note.'));
             }
             $old = ['total' => $doc->total, 'lines' => $doc->lines()->count()];
             $this->fill($doc, $data, $user);
@@ -110,7 +110,7 @@ class DocumentService
             $transid = $data['source_transid'] ?? $doc->source_id;
             $sale = $transid ? Transaction::where('businessid', $bid)->where('transid', $transid)->first() : null;
             if (! $sale || TransactionTypes::normalise($sale->type) !== 'sale' || $sale->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($sale->status)) {
-                throw new RuntimeException('Choose an active sale or invoice for this '.str_replace('_', ' ', $type).'.');
+                throw new RuntimeException(__('Choose an active sale or invoice for this :v1.', ['v1' => str_replace('_',' ',$type)]));
             }
             $doc->source_type = 'sale';
             $doc->source_id = $sale->transid;
@@ -122,15 +122,15 @@ class DocumentService
         $partyId = (int) ($data['party_id'] ?? $doc->party_id ?? 0);
         $party = $partyId ? Customer::where('businessid', $bid)->where('type', $partyType === 'supplier' ? 'Supplier' : 'Customer')->find($partyId) : null;
         if (! $party && ! ($type === 'delivery_note' && $sale) && ! ($type === 'credit_note' && $sale && ! $sale->customerid)) {
-            throw new RuntimeException('Choose a '.($partyType === 'supplier' ? 'supplier' : 'customer').'.');
+            throw new RuntimeException(__('Choose a :v1.', ['v1' => ($partyType==='supplier'?'supplier':'customer')]));
         }
         if ($type === 'credit_note' && $sale && ! $sale->customerid) {
-            throw new RuntimeException('Credit notes need a sale made to a registered customer.');
+            throw new RuntimeException(__('Credit notes need a sale made to a registered customer.'));
         }
 
         // Template.
         if (! empty($data['template_id']) && ! DocumentTemplate::availableTo($bid)->whereKey($data['template_id'])->exists()) {
-            throw new RuntimeException('Template not found.');
+            throw new RuntimeException(__('Template not found.'));
         }
 
         $issue = CarbonImmutable::parse($data['issue_date'] ?? $doc->issue_date ?? now());
@@ -168,34 +168,34 @@ class DocumentService
     {
         $raw = array_values(array_filter($data['lines'] ?? [], fn ($l) => ! empty($l['product_id']) || (float) ($l['qty'] ?? 0) > 0));
         if (! $raw) {
-            throw new RuntimeException('Add at least one item.');
+            throw new RuntimeException(__('Add at least one item.'));
         }
         $products = Product::where('businessid', $doc->businessid)->whereIn('id', collect($raw)->pluck('product_id')->filter())->get()->keyBy('id');
         $calc = [];
         foreach ($raw as $i => $l) {
-            $product = $products[$l['product_id'] ?? 0] ?? throw new RuntimeException('Line '.($i + 1).': choose a product or service from this business.');
+            $product = $products[$l['product_id'] ?? 0] ?? throw new RuntimeException(__('Line :v1: choose a product or service from this business.', ['v1' => ($i+1)]));
             $qty = round((float) ($l['qty'] ?? 0), 4);
             $price = round((float) ($l['unit_price'] ?? 0), 2);
             $discount = round((float) ($l['discount'] ?? 0), 2);
             if ($qty <= 0) {
-                throw new RuntimeException('Line '.($i + 1).': quantity must be greater than zero.');
+                throw new RuntimeException(__('Line :v1: quantity must be greater than zero.', ['v1' => ($i+1)]));
             }
             if ($price < 0 || $discount < 0) {
-                throw new RuntimeException('Line '.($i + 1).': prices and discounts cannot be negative.');
+                throw new RuntimeException(__('Line :v1: prices and discounts cannot be negative.', ['v1' => ($i+1)]));
             }
             if ($discount > round($qty * $price, 2) + 0.009) {
-                throw new RuntimeException('Line '.($i + 1).': the discount is larger than the line amount.');
+                throw new RuntimeException(__('Line :v1: the discount is larger than the line amount.', ['v1' => ($i+1)]));
             }
             $calc[$i] = ['qty' => $qty, 'unit_price' => $price, 'discount' => $discount, 'tax_exempt' => (bool) $product->tax_exempt, 'product' => $product,
                 'description' => trim((string) ($l['description'] ?? '')) ?: $product->name, 'unit' => ($l['unit'] ?? null) ?: $product->unit];
         }
         $invoiceDiscount = round((float) ($data['invoice_discount'] ?? 0), 2);
         if ($invoiceDiscount < 0) {
-            throw new RuntimeException('The invoice discount cannot be negative.');
+            throw new RuntimeException(__('The invoice discount cannot be negative.'));
         }
         $p = SalePricing::calculate($calc, $invoiceDiscount, $doc->tax_enabled, $doc->tax_rate, $doc->prices_include_tax);
         if ($invoiceDiscount > 0 && round($p['discount'] - array_sum(array_column($calc, 'discount')), 2) + 0.009 < $invoiceDiscount) {
-            throw new RuntimeException('The invoice discount is larger than the total.');
+            throw new RuntimeException(__('The invoice discount is larger than the total.'));
         }
         $doc->fill(['subtotal' => $p['gross'], 'invoice_discount' => $invoiceDiscount, 'discount_total' => $p['discount'], 'tax_total' => $p['tax'], 'total' => $p['total']]);
 
@@ -225,10 +225,10 @@ class DocumentService
                 if ($qty <= 0) {
                     continue;
                 }
-                $line = $saleLines[$l['source_line_id'] ?? 0] ?? throw new RuntimeException('Returned item is not on sale #'.$sale->transid.'.');
+                $line = $saleLines[$l['source_line_id'] ?? 0] ?? throw new RuntimeException(__('Returned item is not on sale #:v1.', ['v1' => $sale->transid]));
                 $available = round((float) $line->qnty - (float) $line->returned_qty, 4);
                 if ($qty > $available + 1e-9) {
-                    throw new RuntimeException("Only {$available} of {$line->name} can still be returned.");
+                    throw new RuntimeException(__('Only :v1 of :v2 can still be returned.', ['v1' => $available, 'v2' => $line->name]));
                 }
                 $share = $qty / (float) $line->qnty;
                 $net = round((float) $line->total_amount * $share, 2);
@@ -244,7 +244,7 @@ class DocumentService
                     continue;
                 }
                 if ($amount <= 0) {
-                    throw new RuntimeException('Line '.($i + 1).': the credit amount must be greater than zero.');
+                    throw new RuntimeException(__('Line :v1: the credit amount must be greater than zero.', ['v1' => ($i+1)]));
                 }
                 $tax = round($amount * $taxShare, 2);
                 $out[] = ['product_id' => null, 'description' => mb_substr(trim((string) ($l['description'] ?? '')) ?: 'Price adjustment', 0, 255), 'unit' => null, 'qty' => 1,
@@ -258,7 +258,7 @@ class DocumentService
         $total = round(array_sum(array_column($out, 'total')), 2);
         $creditable = round((float) $sale->amounttotal - $this->sales->creditedAmount($sale), 2);
         if ($total > $creditable + 0.009) {
-            throw new RuntimeException('The credit of '.number_format($total, 2).' is more than the '.number_format(max(0, $creditable), 2).' still creditable on #'.$sale->transid.'.');
+            throw new RuntimeException(__('The credit of :v1 is more than the :v2 still creditable on #:v3.', ['v1' => number_format($total,2), 'v2' => number_format(max(0,$creditable),2), 'v3' => $sale->transid]));
         }
         $doc->fill(['subtotal' => $total, 'invoice_discount' => 0, 'discount_total' => 0, 'tax_total' => round(array_sum(array_column($out, 'tax_amount')), 2), 'total' => $total,
             'tax_enabled' => (float) $sale->tax != 0.0]);
@@ -276,15 +276,15 @@ class DocumentService
             if ($qty <= 0) {
                 continue;
             }
-            $r = $remaining[$l['source_line_id'] ?? 0] ?? throw new RuntimeException('Item is not a deliverable line of sale #'.$sale->transid.'.');
+            $r = $remaining[$l['source_line_id'] ?? 0] ?? throw new RuntimeException(__('Item is not a deliverable line of sale #:v1.', ['v1' => $sale->transid]));
             if ($qty > $r['remaining'] + 1e-9) {
-                throw new RuntimeException('Only '.rtrim(rtrim(number_format($r['remaining'], 4, '.', ''), '0'), '.')." of {$r['name']} remain to be delivered.");
+                throw new RuntimeException(__('Only :v1 of :v2 remain to be delivered.', ['v1' => rtrim(rtrim(number_format($r['remaining'],4,'.',''),'0'),'.'), 'v2' => $r['name']]));
             }
             $out[] = ['product_id' => $r['product_id'], 'description' => $r['name'], 'unit' => $r['unit'], 'qty' => $qty, 'unit_price' => 0, 'discount' => 0,
                 'discount_share' => 0, 'tax_exempt' => true, 'tax_amount' => 0, 'net_amount' => 0, 'total' => 0, 'source_line_id' => $r['line_id']];
         }
         if (! $out) {
-            throw new RuntimeException('Enter the quantity delivered for at least one item.');
+            throw new RuntimeException(__('Enter the quantity delivered for at least one item.'));
         }
         $doc->fill(['subtotal' => 0, 'invoice_discount' => 0, 'discount_total' => 0, 'tax_total' => 0, 'total' => 0]);
 
@@ -326,13 +326,13 @@ class DocumentService
         return DB::transaction(function () use ($doc, $user) {
             $doc = $this->lock($doc);
             if (! $doc->isDraft()) {
-                throw new RuntimeException('Only drafts can be issued.');
+                throw new RuntimeException(__('Only drafts can be issued.'));
             }
             if (! in_array($doc->doc_type, self::DRAFT_TYPES, true)) {
-                throw new RuntimeException('This document type is issued from its source record.');
+                throw new RuntimeException(__('This document type is issued from its source record.'));
             }
             if ($doc->doc_type === 'credit_note' && ! $this->authorizer->has($user, 'sales.refund', $doc->businessid)) {
-                throw new RuntimeException('Issuing a credit note needs the "Reverse / remove lines from a recorded sale" permission (sales.refund).');
+                throw new RuntimeException(__('Issuing a credit note needs the "Reverse / remove lines from a recorded sale" permission (sales.refund).'));
             }
             // Re-validate against current stock / balances / tax settings before posting.
             $this->fill($doc, $this->dataFrom($doc), $user);
@@ -349,7 +349,7 @@ class DocumentService
                     'remarks' => 'Invoice '.$number.($doc->reference ? ' · Ref '.$doc->reference : ''), 'source' => 'document',
                 ], $user);
                 if (abs((float) $sale->amounttotal - $doc->total) > 0.01) {
-                    throw new RuntimeException('Invoice total does not match the posted sale ('.$sale->amounttotal.' vs '.$doc->total.'). Nothing was saved.');
+                    throw new RuntimeException(__('Invoice total does not match the posted sale (:v1 vs :v2). Nothing was saved.', ['v1' => $sale->amounttotal, 'v2' => $doc->total]));
                 }
                 $doc->transid = $sale->transid;
             } elseif ($doc->doc_type === 'credit_note') {
@@ -416,13 +416,13 @@ class DocumentService
     {
         $reason = trim($reason);
         if ($reason === '') {
-            throw new RuntimeException('Give a reason.');
+            throw new RuntimeException(__('Give a reason.'));
         }
 
         return DB::transaction(function () use ($doc, $user, $reason) {
             $doc = $this->lock($doc);
             if ($doc->isVoid()) {
-                throw new RuntimeException('This document is already '.$doc->status.'.');
+                throw new RuntimeException(__('This document is already :v1.', ['v1' => $doc->status]));
             }
             $from = $doc->status;
             if ($doc->isDraft()) {
@@ -522,11 +522,11 @@ class DocumentService
         return DB::transaction(function () use ($doc, $receivedBy, $user) {
             $doc = $this->lock($doc);
             if ($doc->doc_type !== 'delivery_note' || $doc->status !== 'issued') {
-                throw new RuntimeException('Only issued delivery notes can be marked as delivered.');
+                throw new RuntimeException(__('Only issued delivery notes can be marked as delivered.'));
             }
             $receivedBy = trim($receivedBy);
             if ($receivedBy === '') {
-                throw new RuntimeException('Enter who received the goods.');
+                throw new RuntimeException(__('Enter who received the goods.'));
             }
             $doc->fill(['status' => 'delivered', 'received_by' => mb_substr($receivedBy, 0, 150), 'delivered_at' => now()])->save();
             $this->event($doc, 'delivered', 'issued', 'delivered', $user, ['received_by' => $receivedBy]);
@@ -540,7 +540,7 @@ class DocumentService
     public function duplicate(Document $doc, User $user): Document
     {
         if (! in_array($doc->doc_type, self::DUPLICABLE, true)) {
-            throw new RuntimeException('Only quotations, proforma invoices and invoices can be duplicated.');
+            throw new RuntimeException(__('Only quotations, proforma invoices and invoices can be duplicated.'));
         }
 
         return DB::transaction(function () use ($doc, $user) {
@@ -557,15 +557,15 @@ class DocumentService
         return DB::transaction(function () use ($doc, $target, $user) {
             $doc = $this->lock($doc);
             if (! in_array($target, (array) $doc->typeConfig('convert'), true)) {
-                throw new RuntimeException('A '.str_replace('_', ' ', $doc->doc_type).' cannot be converted to a '.str_replace('_', ' ', $target).'.');
+                throw new RuntimeException(__('A :v1 cannot be converted to a :v2.', ['v1' => str_replace('_',' ',$doc->doc_type), 'v2' => str_replace('_',' ',$target)]));
             }
             if (! in_array($doc->status, ['issued', 'converted'], true)) {
-                throw new RuntimeException('Issue the '.str_replace('_', ' ', $doc->doc_type).' before converting it.');
+                throw new RuntimeException(__('Issue the :v1 before converting it.', ['v1' => str_replace('_',' ',$doc->doc_type)]));
             }
             $existing = DocumentRelation::where('from_document_id', $doc->id)->where('relation', 'converted')
                 ->whereHas('to', fn ($q) => $q->where('doc_type', $target)->whereNotIn('status', ['void', 'cancelled']))->with('to')->first();
             if ($existing) {
-                throw new RuntimeException('Already converted to '.$existing->to->displayNumber().'.');
+                throw new RuntimeException(__('Already converted to :v1.', ['v1' => $existing->to->displayNumber()]));
             }
             $data = $this->copyData($doc);
             $data['reference'] = $doc->reference ?: $doc->number;

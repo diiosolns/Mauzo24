@@ -54,7 +54,7 @@ class BankInfoController extends Controller
             'status' => 'Active',
         ]);
 
-        return redirect()->back()->with('success', 'Bank account added successfully.');
+        return redirect()->back()->with('success', __('Bank account added successfully.'));
     }
 
     /**
@@ -65,7 +65,7 @@ class BankInfoController extends Controller
         $BankInfo = BankInfo::forCurrentBusiness()->find($id); // was unscoped: any business's account
 
         if (!$BankInfo) {
-            return redirect()->back()->with('error', 'Bank account not found.');
+            return redirect()->back()->with('error', __('Bank account not found.'));
         }
 
         //return view('backend.banking.edit', compact('BankInfo'));
@@ -83,7 +83,7 @@ class BankInfoController extends Controller
         $BankInfo = BankInfo::forCurrentBusiness()->find($id); // was unscoped: any business's account
 
         if (!$BankInfo) {
-            return redirect()->back()->with('error', 'Bank account not found.');
+            return redirect()->back()->with('error', __('Bank account not found.'));
         }
 
         // Update the existing BankInfo record
@@ -101,7 +101,7 @@ class BankInfoController extends Controller
         // Direct balance edits bypass the ledger, so they are always audited.
         app(AuditLogger::class)->log('bank.account_updated', $BankInfo, $old, $BankInfo->only(array_keys($old)));
 
-        return redirect()->back()->with('success', 'Bank account updated successfully.');
+        return redirect()->back()->with('success', __('Bank account updated successfully.'));
     }
 
     /**
@@ -112,12 +112,12 @@ class BankInfoController extends Controller
         $BankInfo = BankInfo::forCurrentBusiness()->find($id); // was unscoped: any business's account
 
         if (!$BankInfo) {
-            return redirect()->back()->with('error', 'Bank account not found.');
+            return redirect()->back()->with('error', __('Bank account not found.'));
         }
 
         $BankInfo->delete();
         app(AuditLogger::class)->log('bank.account_deleted', $BankInfo, $BankInfo->toArray());
 
-        return redirect()->route('banking.info')->with('success', 'Bank account deleted successfully.');
+        return redirect()->route('banking.info')->with('success', __('Bank account deleted successfully.'));
     }
 }

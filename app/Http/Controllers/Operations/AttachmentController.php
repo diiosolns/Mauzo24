@@ -44,7 +44,7 @@ class AttachmentController extends Controller
         abort_unless($resolve((string) $data['id']), 404);
         $ops->attach($this->businessId(), $data['type'], (string) $data['id'], $request->file('file'), $request->user());
 
-        return back()->with('success', 'Attachment uploaded.');
+        return back()->with('success', __('Attachment uploaded.'));
     }
 
     private function attachment(string $id): Attachment
@@ -71,6 +71,6 @@ class AttachmentController extends Controller
         $this->requirePermission($permission);
         $ops->detach($a);
 
-        return back()->with('success', 'Attachment removed.');
+        return back()->with('success', __('Attachment removed.'));
     }
 }

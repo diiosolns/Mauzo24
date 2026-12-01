@@ -88,13 +88,13 @@ class BusinessAdministration
 
     public function changeStatus(Business $business, string $action, ?string $reason, User $actor): void
     {
-        $rule = self::TRANSITIONS[$action] ?? throw new RuntimeException('Unknown action.');
+        $rule = self::TRANSITIONS[$action] ?? throw new RuntimeException(__('Unknown action.'));
         $from = (string) $business->status;
         if (! in_array($from, $rule['from'], true)) {
             throw new RuntimeException("Cannot {$action} a business that is {$from}.");
         }
         if (in_array($action, ['suspend', 'archive'], true) && trim((string) $reason) === '') {
-            throw new RuntimeException('A reason is required.');
+            throw new RuntimeException(__('A reason is required.'));
         }
 
         $business->update(['status' => $rule['to']]);
@@ -112,10 +112,10 @@ class BusinessAdministration
     {
         $previous = $business->owner;
         if ($previous && $previous->id === $newOwner->id) {
-            throw new RuntimeException('This user already owns the business.');
+            throw new RuntimeException(__('This user already owns the business.'));
         }
         if (app(PlatformAccess::class)->isPlatformUser($newOwner) && $newOwner->businesses()->count() === 0 && $newOwner->role === 'admin') {
-            throw new RuntimeException('Legacy platform administrator accounts cannot own businesses.');
+            throw new RuntimeException(__('Legacy platform administrator accounts cannot own businesses.'));
         }
 
         DB::transaction(function () use ($business, $newOwner, $previous, $keepPreviousAsMember) {

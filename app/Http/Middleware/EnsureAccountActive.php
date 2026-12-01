@@ -21,7 +21,7 @@ class EnsureAccountActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['phone' => 'Your account has been suspended. Please contact support.']);
+            return redirect()->route('login')->withErrors(['phone' => __('Your account has been suspended. Please contact support.')]);
         }
 
         return $next($request);

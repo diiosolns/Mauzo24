@@ -46,10 +46,10 @@ class StockService
     public function assertAvailable(Product $product, float $qnty): void
     {
         if ($qnty <= 0) {
-            throw new RuntimeException('Quantity can not be zero: '.$product->name);
+            throw new RuntimeException(__('Quantity can not be zero: :v1', ['v1' => $product->name]));
         }
         if ($qnty > (float) $product->qnty && ! $this->settings->get($product->businessid, 'stock.allow_negative')) {
-            throw new RuntimeException('Quantity exceeds available stock for product: '.$product->name);
+            throw new RuntimeException(__('Quantity exceeds available stock for product: :v1', ['v1' => $product->name]));
         }
     }
 }

@@ -241,7 +241,7 @@ class TransactionController extends Controller
 
         $this->audit->log('sale.created', $transaction, new: $transaction->only(['transid', 'amounttotal', 'amountpaid', 'customerid']));
 
-        return redirect()->route('sales.index')->with('success', 'Transaction recorded successfully!');
+        return redirect()->route('sales.index')->with('success', __('Transaction recorded successfully!'));
     }
 
     /**
@@ -308,7 +308,7 @@ class TransactionController extends Controller
 
         $this->audit->log('sale.created', $transaction, new: $transaction->only(['transid', 'amounttotal']) + ['mode' => 'easy']);
 
-        return redirect()->back()->with('success', 'Transaction recorded successfully!');
+        return redirect()->back()->with('success', __('Transaction recorded successfully!'));
     }
 
     /**
@@ -407,7 +407,7 @@ class TransactionController extends Controller
 
         return redirect()
             ->route('transaction.edit', $transid)
-            ->with('success', 'Transaction updated successfully.');
+            ->with('success', __('Transaction updated successfully.'));
     }
 
     /**
@@ -430,7 +430,7 @@ class TransactionController extends Controller
 
         try {
             if ($transaction->category === \App\Support\Operations\DocumentStatus::RETURN) {
-                throw new \RuntimeException('Returns cannot be deleted; record a new sale instead.');
+                throw new \RuntimeException(__('Returns cannot be deleted; record a new sale instead.'));
             }
             if ($isPurchase) {
                 app(\App\Services\Purchases\PurchaseService::class)->cancelBill($transaction, $request->user(), $reason);
@@ -443,7 +443,7 @@ class TransactionController extends Controller
             return redirect()->back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('transaction.index')->with('success', 'Transaction #'.$transid.' cancelled: stock and payments were reversed and the record kept for audit.');
+        return redirect()->route('transaction.index')->with('success', __('Transaction #:v1 cancelled: stock and payments were reversed and the record kept for audit.', ['v1' => $transid]));
     }
 
     /**

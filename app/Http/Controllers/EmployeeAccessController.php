@@ -63,7 +63,7 @@ class EmployeeAccessController extends Controller
             abort(404);
         }
 
-        return $this->attempt(fn () => $this->roles->assign($bid, $this->employee($id), $role, $request->user()), "Role \"{$role->name}\" assigned.");
+        return $this->attempt(fn () => $this->roles->assign($bid, $this->employee($id), $role, $request->user()), __('Role ":v1" assigned.', ['v1' => $role->name]));
     }
 
     public function revoke(Request $request, $id, $role)
@@ -71,7 +71,7 @@ class EmployeeAccessController extends Controller
         $bid = $this->businessId();
         $role = Role::availableToBusiness($bid)->findOrFail($role);
 
-        return $this->attempt(fn () => $this->roles->revoke($bid, $this->employee($id), $role, $request->user()), "Role \"{$role->name}\" revoked.");
+        return $this->attempt(fn () => $this->roles->revoke($bid, $this->employee($id), $role, $request->user()), __('Role ":v1" revoked.', ['v1' => $role->name]));
     }
 
     /** Employees of the current business only (members or legacy pointer). */

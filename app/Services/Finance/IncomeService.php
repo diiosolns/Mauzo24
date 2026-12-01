@@ -25,10 +25,10 @@ class IncomeService
     public function record(string $businessid, array $data, User $user): IncomeEntry
     {
         if ((float) $data['amount'] <= 0) {
-            throw new RuntimeException('Amount must be greater than zero.');
+            throw new RuntimeException(__('Amount must be greater than zero.'));
         }
         if (! empty($data['category_id']) && ! Dropdown::where('businessid', $businessid)->where('cat', self::CATEGORY)->whereKey($data['category_id'])->exists()) {
-            throw new RuntimeException('Income category not found.');
+            throw new RuntimeException(__('Income category not found.'));
         }
 
         return DB::transaction(function () use ($businessid, $data, $user) {
@@ -56,7 +56,7 @@ class IncomeService
         return DB::transaction(function () use ($entry, $user, $reason) {
             $entry = IncomeEntry::whereKey($entry->id)->lockForUpdate()->firstOrFail();
             if ($entry->status !== 'active') {
-                throw new RuntimeException('This income entry has already been reversed.');
+                throw new RuntimeException(__('This income entry has already been reversed.'));
             }
             $this->accounts->reverseReference($entry->businessid, 'income', $entry->id);
             $entry->update(['status' => 'reversed', 'reversed_by' => $user->id, 'reversed_at' => now(), 'reversal_reason' => $reason]);

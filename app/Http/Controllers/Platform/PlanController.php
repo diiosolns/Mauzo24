@@ -45,7 +45,7 @@ class PlanController extends Controller
         });
         $this->audit->log('platform.plan_created', $plan, new: $plan->toArray(), businessid: '');
 
-        return redirect()->route('platform.plans.index')->with('success', "Plan {$plan->name} created.");
+        return redirect()->route('platform.plans.index')->with('success', __('Plan :v1 created.', ['v1' => $plan->name]));
     }
 
     public function edit(SubscriptionPlan $plan)
@@ -62,7 +62,7 @@ class PlanController extends Controller
         });
         $this->audit->log('platform.plan_updated', $plan, $old, $plan->fresh(['prices', 'features'])->toArray(), businessid: '');
 
-        return redirect()->route('platform.plans.index')->with('success', "Plan {$plan->name} updated. New prices apply to new invoices.");
+        return redirect()->route('platform.plans.index')->with('success', __('Plan :v1 updated. New prices apply to new invoices.', ['v1' => $plan->name]));
     }
 
     private function planData(PlanRequest $r): array

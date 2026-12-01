@@ -42,8 +42,7 @@ class EnsureSubscriptionAllows
             if ($mode === 'enforce' && ! $sub->isUsable() && ! $request->isMethodSafe()) {
                 $target = $this->context->canManage() ? route('billing.index') : route('dashboard');
 
-                return redirect($target)->with('error',
-                    'Your subscription is '.$sub->status.'. The account is read-only until the subscription is renewed.');
+                return redirect($target)->with('error', __('Your subscription is :v1. The account is read-only until the subscription is renewed.', ['v1' => $sub->status]));
             }
         }
 

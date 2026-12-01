@@ -28,7 +28,7 @@ class ElectricityService
     public function buyToken(Electricity $meter, float $amount, float $units, User $user, ?string $token = null, ?int $accountId = null, ?string $date = null, ?string $remarks = null): ElectricityExpense
     {
         if ($amount <= 0 || $units <= 0) {
-            throw new RuntimeException('Amount and units must be greater than zero.');
+            throw new RuntimeException(__('Amount and units must be greater than zero.'));
         }
 
         return DB::transaction(function () use ($meter, $amount, $units, $user, $token, $accountId, $date, $remarks) {
@@ -64,7 +64,7 @@ class ElectricityService
         DB::transaction(function () use ($purchase, $user, $reason) {
             $purchase = ElectricityExpense::where('businessid', $purchase->businessid)->whereKey($purchase->id)->lockForUpdate()->firstOrFail();
             if ($purchase->status === 'Reversed') {
-                throw new RuntimeException('Already reversed.');
+                throw new RuntimeException(__('Already reversed.'));
             }
             if ($purchase->expense_id && ($expense = Expense::find($purchase->expense_id)) && $expense->status !== 'Reversed') {
                 $this->expenses->reverse($expense, $user, 'Electricity token reversed: '.$reason);

@@ -46,7 +46,7 @@ class BusinessController extends Controller
         $gate = app(\App\Services\Subscriptions\FeatureGate::class);
         $active = $this->context()->id();
         if ($active && ! $gate->canAdd($active, 'limit.businesses', Business::where('userid', $user->id)->count())) {
-            return redirect()->route('business.index')->with('error', 'Your plan allows '.$gate->limit($active, 'limit.businesses').' business(es). Upgrade to add more.');
+            return redirect()->route('business.index')->with('error', __('Your plan allows :v1 business(es). Upgrade to add more.', ['v1' => $gate->limit($active,'limit.businesses')]));
         }
 
         $business = DB::transaction(function () use ($request, $ids, $user) {
@@ -81,7 +81,7 @@ class BusinessController extends Controller
         app(\App\Services\Notifications\Notifier::class)->toPlatform('businesses.view', new \App\Notifications\BusinessRegistered($business, 'owner (additional business)'));
         $this->audit->log('business.created', $business, new: $business->only(['businessid', 'name']), businessid: $business->businessid);
 
-        return redirect()->route('business.index')->with('success', 'Business added successfully');
+        return redirect()->route('business.index')->with('success', __('Business added successfully'));
     }
 
     public function update(BusinessRequest $request, $id)
@@ -89,7 +89,7 @@ class BusinessController extends Controller
         $business = Business::find($id);
 
         if (! $business) {
-            return redirect()->back()->with('error', 'Business not found.');
+            return redirect()->back()->with('error', __('Business not found.'));
         }
 
         $this->authorize('update', $business);
@@ -110,7 +110,7 @@ class BusinessController extends Controller
 
         $this->audit->log('business.updated', $business, $old, $business->only(array_keys($old)), businessid: $business->businessid);
 
-        return redirect()->back()->with('success', 'Business updated successfully.');
+        return redirect()->back()->with('success', __('Business updated successfully.'));
     }
 
     /**
@@ -125,7 +125,7 @@ class BusinessController extends Controller
 
         if ((string) $business->businessid === (string) $this->context()->id()) {
             return redirect()->route('business.index')
-                ->with('error', 'Switch to another business before deleting this one.');
+                ->with('error', __('Switch to another business before deleting this one.'));
         }
 
         DB::transaction(function () use ($business) {
@@ -136,6 +136,6 @@ class BusinessController extends Controller
 
         $this->audit->log('business.deleted', $business, $business->toArray(), businessid: $business->businessid);
 
-        return redirect()->route('business.index')->with('success', 'Business deleted successfully.');
+        return redirect()->route('business.index')->with('success', __('Business deleted successfully.'));
     }
 }

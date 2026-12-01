@@ -102,14 +102,14 @@ trait ManagesRoles
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->to(route($this->routeName('show'), $role))->with('success', "Role \"{$role->name}\" created.");
+        return redirect()->to(route($this->routeName('show'), $role))->with('success', __('Role ":v1" created.', ['v1' => $role->name]));
     }
 
     public function edit($role)
     {
         $role = $this->findRole($role);
         if ($role->is_system) {
-            return redirect()->to(route($this->routeName('show'), $role))->with('error', 'System roles cannot be edited. Use "Copy" to create an editable version.');
+            return redirect()->to(route($this->routeName('show'), $role))->with('error', __('System roles cannot be edited. Use "Copy" to create an editable version.'));
         }
 
         return view('rbac.form', $this->viewData(['role' => $role, 'selected' => old('permissions', $role->permissionKeys())]));
@@ -124,7 +124,7 @@ trait ManagesRoles
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->to(route($this->routeName('show'), $role))->with('success', 'Role updated.');
+        return redirect()->to(route($this->routeName('show'), $role))->with('success', __('Role updated.'));
     }
 
     public function copy(Request $request, $role)
@@ -137,7 +137,7 @@ trait ManagesRoles
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->to(route($this->routeName('edit'), $copy))->with('success', "Copied to \"{$copy->name}\". Adjust its permissions below.");
+        return redirect()->to(route($this->routeName('edit'), $copy))->with('success', __('Copied to ":v1". Adjust its permissions below.', ['v1' => $copy->name]));
     }
 
     public function toggle(Request $request, $role)
@@ -149,7 +149,7 @@ trait ManagesRoles
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Role '.($role->is_active ? 'enabled' : 'disabled').'.');
+        return back()->with('success', __('Role :v1.', ['v1' => ($role->is_active?'enabled':'disabled')]));
     }
 
     public function destroy(Request $request, $role)
@@ -161,7 +161,7 @@ trait ManagesRoles
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->to(route($this->routeName('index')))->with('success', "Role \"{$role->name}\" deleted.");
+        return redirect()->to(route($this->routeName('index')))->with('success', __('Role ":v1" deleted.', ['v1' => $role->name]));
     }
 
     public function history(Request $request)

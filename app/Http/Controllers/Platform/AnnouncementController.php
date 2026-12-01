@@ -57,6 +57,6 @@ class AnnouncementController extends Controller
         $announcement->update(['recipients_count' => $count, 'sent_at' => now()]);
         $audit->log('platform.announcement_sent', $announcement, new: $data + ['recipients' => $count], businessid: '');
 
-        return back()->with('success', "Announcement sent to {$count} user(s).");
+        return back()->with('success', __('Announcement sent to :v1 user(s).', ['v1' => $count]));
     }
 }

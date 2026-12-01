@@ -39,15 +39,15 @@ class PaymentService
     {
         $invoice = isset($data['invoice_id']) ? SubscriptionInvoice::findOrFail($data['invoice_id']) : null;
         if ($invoice && $invoice->businessid !== $data['businessid']) {
-            throw new RuntimeException('The invoice belongs to another business.');
+            throw new RuntimeException(__('The invoice belongs to another business.'));
         }
         if ($invoice && ! $invoice->isOutstanding()) {
-            throw new RuntimeException('This invoice is not awaiting payment.');
+            throw new RuntimeException(__('This invoice is not awaiting payment.'));
         }
         if (! empty($data['provider_reference']) && Payment::where('provider_reference', $data['provider_reference'])
             ->where('provider', $data['provider'] ?? null)
             ->whereNotIn('status', [Payment::REJECTED, Payment::FAILED])->exists()) {
-            throw new RuntimeException('A payment with this provider reference has already been recorded.');
+            throw new RuntimeException(__('A payment with this provider reference has already been recorded.'));
         }
 
         $payment = DB::transaction(function () use ($data, $actor, $source) {
@@ -91,7 +91,7 @@ class PaymentService
         DB::transaction(function () use ($payment, $actor, $note, &$becamePaid) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             if ($locked->status !== Payment::PENDING) {
-                throw new RuntimeException('Only pending payments can be verified.');
+                throw new RuntimeException(__('Only pending payments can be verified.'));
             }
             $locked->update([
                 'status' => Payment::VERIFIED,
@@ -121,7 +121,7 @@ class PaymentService
     public function reject(Payment $payment, ?User $actor, string $reason): Payment
     {
         if ($payment->status !== Payment::PENDING) {
-            throw new RuntimeException('Only pending payments can be rejected.');
+            throw new RuntimeException(__('Only pending payments can be rejected.'));
         }
         $payment->update(['status' => Payment::REJECTED, 'rejection_reason' => $reason, 'verified_by' => $actor?->id, 'verified_at' => now()]);
         $this->audit->log('payment.rejected', $payment, ['status' => Payment::PENDING], ['status' => Payment::REJECTED], ['reason' => $reason],
@@ -171,10 +171,10 @@ class PaymentService
         $refund = DB::transaction(function () use ($payment, $amount, $reason, $reference, $actor) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
             if (! in_array($locked->status, [Payment::VERIFIED, Payment::PARTIALLY_REFUNDED], true)) {
-                throw new RuntimeException('Only verified payments can be refunded.');
+                throw new RuntimeException(__('Only verified payments can be refunded.'));
             }
             if ($amount <= 0 || $amount > $locked->netAmount() + 0.001) {
-                throw new RuntimeException('Refund amount must be between 0 and the remaining paid amount (TZS '.number_format($locked->netAmount(), 2).').');
+                throw new RuntimeException(__('Refund amount must be between 0 and the remaining paid amount (TZS :v1).', ['v1' => number_format($locked->netAmount(),2)]));
             }
 
             $refund = PaymentRefund::create([
@@ -205,13 +205,13 @@ class PaymentService
     public function reconcile(Payment $payment, SubscriptionInvoice $invoice, ?User $actor): void
     {
         if (! in_array($payment->status, Payment::COLLECTED, true)) {
-            throw new RuntimeException('Only verified payments can be reconciled.');
+            throw new RuntimeException(__('Only verified payments can be reconciled.'));
         }
         if ($payment->businessid !== $invoice->businessid) {
-            throw new RuntimeException('Payment and invoice belong to different businesses.');
+            throw new RuntimeException(__('Payment and invoice belong to different businesses.'));
         }
         if ($invoice->status === SubscriptionInvoice::VOID) {
-            throw new RuntimeException('Cannot reconcile against a void invoice.');
+            throw new RuntimeException(__('Cannot reconcile against a void invoice.'));
         }
 
         $old = $payment->invoice;

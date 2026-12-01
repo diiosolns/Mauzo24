@@ -39,7 +39,7 @@ class AccountController extends Controller
             'opening_balance' => ['nullable', 'numeric', 'min:0'], 'opening_date' => ['nullable', 'date'], 'remarks' => ['nullable', 'string', 'max:500'],
         ]);
 
-        return $this->attempt(fn () => $this->banking->openAccount($this->businessId(), $data, $request->user()), fn ($a) => 'Account "'.$a->accname.'" opened.');
+        return $this->attempt(fn () => $this->banking->openAccount($this->businessId(), $data, $request->user()), fn ($a) => __('Account ":v1" opened.', ['v1' => $a->accname]));
     }
 
     public function show(Request $request, string $account)
@@ -65,8 +65,7 @@ class AccountController extends Controller
             'date' => ['nullable', 'date'], 'remarks' => ['nullable', 'string', 'max:500']]);
 
         return $this->attempt(fn () => $this->ledger->post($a->businessid, $a->id, $data['direction'], (float) $data['amount'],
-            ['category' => $data['category'], 'date' => $data['date'] ?? null, 'remarks' => $data['remarks'] ?? null]),
-            ($data['direction'] === 'in' ? 'Cash in' : 'Cash out').' of '.number_format((float) $data['amount'], 2).' recorded.');
+            ['category' => $data['category'], 'date' => $data['date'] ?? null, 'remarks' => $data['remarks'] ?? null]), __(':v1 of :v2 recorded.', ['v1' => ($data['direction']==='in'?'Cash in':'Cash out'), 'v2' => number_format((float)$data['amount'],2)]));
     }
 
     public function transfer(Request $request)
@@ -78,8 +77,7 @@ class AccountController extends Controller
             'amount' => ['required', 'numeric', 'gt:0'], 'date' => ['nullable', 'date'], 'remarks' => ['nullable', 'string', 'max:500'],
         ]);
 
-        return $this->attempt(fn () => $this->ledger->transfer($bid, (int) $data['from_account_id'], (int) $data['to_account_id'], (float) $data['amount'], $data['remarks'] ?? null, $data['date'] ?? null),
-            'Transferred '.number_format((float) $data['amount'], 2).'.');
+        return $this->attempt(fn () => $this->ledger->transfer($bid, (int) $data['from_account_id'], (int) $data['to_account_id'], (float) $data['amount'], $data['remarks'] ?? null, $data['date'] ?? null), __('Transferred :v1.', ['v1' => number_format((float)$data['amount'],2)]));
     }
 
     public function reconcile(Request $request, string $account)
@@ -95,10 +93,10 @@ class AccountController extends Controller
     {
         $row = BankTrans::where('businessid', $this->businessId())->findOrFail($entry);
         if ($row->reference_type && ! in_array($row->reference_type, ['opening'], true)) {
-            return back()->with('error', 'This entry belongs to a '.str_replace('_', ' ', $row->reference_type).'; reverse it from that document instead.');
+            return back()->with('error', __('This entry belongs to a :v1; reverse it from that document instead.', ['v1' => str_replace('_',' ',$row->reference_type)]));
         }
 
-        return $this->attempt(fn () => $this->ledger->reverse($row), 'Entry reversed.');
+        return $this->attempt(fn () => $this->ledger->reverse($row), __('Entry reversed.'));
     }
 
     public function cashFlow(Request $request)

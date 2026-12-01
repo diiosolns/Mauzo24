@@ -34,7 +34,7 @@ class DocumentPayments
     {
         $amount = round((float) $p['amount'], 2);
         if ($amount <= 0) {
-            throw new RuntimeException('Payment amount must be greater than zero.');
+            throw new RuntimeException(__('Payment amount must be greater than zero.'));
         }
         $isSale = TransactionTypes::normalise($doc->type) === 'sale';
         $isReturn = $doc->category === 'Return';
@@ -45,7 +45,7 @@ class DocumentPayments
             $locked = Transaction::where('businessid', $doc->businessid)->whereKey($doc->id)->lockForUpdate()->firstOrFail();
             $outstanding = abs((float) $locked->amounttotal) - abs((float) $locked->amountpaid);
             if (! ($p['allow_overpay'] ?? false) && ($p['update_cache'] ?? true) && $amount > round($outstanding, 2) + 0.009) {
-                throw new RuntimeException('Payment of '.number_format($amount, 2).' exceeds the balance of '.number_format(max(0, $outstanding), 2).' on #'.$locked->transid.'.');
+                throw new RuntimeException(__('Payment of :v1 exceeds the balance of :v2 on #:v3.', ['v1' => number_format($amount,2), 'v2' => number_format(max(0,$outstanding),2), 'v3' => $locked->transid]));
             }
 
             $payment = TransactionPayment::create([

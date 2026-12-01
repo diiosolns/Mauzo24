@@ -92,7 +92,7 @@ class BankTransController extends Controller
 
         $this->audit->log('bank.transaction_created', $trans, new: $trans->only(['accid', 'amount', 'type']));
 
-        return redirect()->route('banking.index')->with('success', 'Transaction added successfully');
+        return redirect()->route('banking.index')->with('success', __('Transaction added successfully'));
     }
 
     /**
@@ -106,10 +106,10 @@ class BankTransController extends Controller
     {
         $trans = BankTrans::forBusiness($this->businessId())->findOrFail($id);
         if ($trans->status === 'Reversed') {
-            return redirect()->back()->with('error', 'This transaction has already been reversed.');
+            return redirect()->back()->with('error', __('This transaction has already been reversed.'));
         }
         if ($trans->reference_type && $trans->reference_type !== 'opening') {
-            return redirect()->back()->with('error', 'This entry belongs to a '.str_replace('_', ' ', $trans->reference_type).'; reverse it from that record instead.');
+            return redirect()->back()->with('error', __('This entry belongs to a :v1; reverse it from that record instead.', ['v1' => str_replace('_',' ',$trans->reference_type)]));
         }
         try {
             $ledger->reverse($trans);
@@ -118,7 +118,7 @@ class BankTransController extends Controller
         }
         $this->audit->log('bank.transaction_reversed', $trans, ['status' => 'Active'], ['status' => 'Reversed']);
 
-        return redirect()->route('banking.index')->with('success', 'Transaction reversed; the balance was restored and the entry kept for audit.');
+        return redirect()->route('banking.index')->with('success', __('Transaction reversed; the balance was restored and the entry kept for audit.'));
     }
 
     /**

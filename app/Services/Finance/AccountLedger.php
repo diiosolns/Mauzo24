@@ -28,7 +28,7 @@ class AccountLedger
     public function lock(string $businessid, int|string $accountId): BankInfo
     {
         return BankInfo::forBusiness($businessid)->whereKey($accountId)->lockForUpdate()->first()
-            ?? throw new RuntimeException('Account not found in this business.');
+            ?? throw new RuntimeException(__('Account not found in this business.'));
     }
 
     /**
@@ -37,14 +37,14 @@ class AccountLedger
     public function post(string $businessid, int|string $accountId, string $direction, float $amount, array $opts = []): BankTrans
     {
         if ($amount <= 0) {
-            throw new RuntimeException('Amount must be greater than zero.');
+            throw new RuntimeException(__('Amount must be greater than zero.'));
         }
 
         return $this->inTransaction(function () use ($businessid, $accountId, $direction, $amount, $opts) {
             $account = $this->lock($businessid, $accountId);
             $in = $direction === 'in';
             if (! $in && ! ($opts['allow_overdraft'] ?? false) && (float) $account->balance + 1e-9 < $amount) {
-                throw new InsufficientBalance("Insufficient balance in {$account->accname}: ".number_format((float) $account->balance, 2).' available.');
+                throw new InsufficientBalance(__('Insufficient balance in :v1: :v2 available.', ['v1' => $account->accname, 'v2' => number_format((float)$account->balance,2)]));
             }
             $account->balance = LegacyMoney::round((float) $account->balance + ($in ? $amount : -$amount));
             $account->save();
@@ -64,7 +64,7 @@ class AccountLedger
     public function transfer(string $businessid, int $fromId, int $toId, float $amount, ?string $remarks = null, ?string $date = null): array
     {
         if ($fromId === $toId) {
-            throw new RuntimeException('Choose two different accounts.');
+            throw new RuntimeException(__('Choose two different accounts.'));
         }
 
         return $this->inTransaction(function () use ($businessid, $fromId, $toId, $amount, $remarks, $date) {
@@ -92,12 +92,12 @@ class AccountLedger
                     continue;
                 }
                 if ($row->reconciliation_id) {
-                    throw new RuntimeException('This transaction is part of a completed reconciliation and cannot be reversed.');
+                    throw new RuntimeException(__('This transaction is part of a completed reconciliation and cannot be reversed.'));
                 }
                 $account = $this->lock($row->businessid, $row->accid);
                 $wasIn = $row->type === self::IN || $row->type === 'Deposit';
                 if ($wasIn && (float) $account->balance + 1e-9 < (float) $row->amount) {
-                    throw new InsufficientBalance('Insufficient balance to reverse this deposit.');
+                    throw new InsufficientBalance(__('Insufficient balance to reverse this deposit.'));
                 }
                 $account->balance = LegacyMoney::round((float) $account->balance + ($wasIn ? -(float) $row->amount : (float) $row->amount));
                 $account->save();

@@ -44,7 +44,7 @@ class IncomeController extends Controller
             'received_date' => ['nullable', 'date'], 'reference' => ['nullable', 'string', 'max:100'],
         ]);
 
-        return $this->attempt(fn () => $this->income->record($bid, $data, $request->user()), fn ($e) => 'Income '.$e->income_number.' of '.number_format((float) $e->amount, 2).' recorded.');
+        return $this->attempt(fn () => $this->income->record($bid, $data, $request->user()), fn ($e) => __('Income :v1 of :v2 recorded.', ['v1' => $e->income_number, 'v2' => number_format((float)$e->amount,2)]));
     }
 
     public function storeCategory(Request $request)
@@ -52,7 +52,7 @@ class IncomeController extends Controller
         $data = $request->validate(['keyword' => ['required', 'string', 'max:200']]);
         Dropdown::firstOrCreate(['businessid' => $this->businessId(), 'cat' => IncomeService::CATEGORY, 'keyword' => $data['keyword']], ['userid' => $request->user()->id, 'rate' => 100]);
 
-        return back()->with('success', 'Income category "'.$data['keyword'].'" added.');
+        return back()->with('success', __('Income category ":v1" added.', ['v1' => $data['keyword']]));
     }
 
     public function reverse(Request $request, string $entry)
@@ -60,6 +60,6 @@ class IncomeController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $e = IncomeEntry::where('businessid', $this->businessId())->findOrFail($entry);
 
-        return $this->attempt(fn () => $this->income->reverse($e, $request->user(), $data['reason']), 'Income '.$e->income_number.' reversed.');
+        return $this->attempt(fn () => $this->income->reverse($e, $request->user(), $data['reason']), __('Income :v1 reversed.', ['v1' => $e->income_number]));
     }
 }

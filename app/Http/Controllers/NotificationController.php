@@ -41,7 +41,7 @@ class NotificationController extends Controller
     {
         $request->user()->notifications()->whereKey($id)->firstOrFail()->markAsRead();
 
-        return back()->with('success', 'Notification marked as read.');
+        return back()->with('success', __('Notification marked as read.'));
     }
 
     public function markUnread(Request $request, string $id)
@@ -55,7 +55,7 @@ class NotificationController extends Controller
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
-        return back()->with('success', 'All notifications marked as read.');
+        return back()->with('success', __('All notifications marked as read.'));
     }
 
     public function preferences(Request $request)
@@ -77,7 +77,7 @@ class NotificationController extends Controller
             );
         }
 
-        return back()->with('success', 'Notification preferences saved.');
+        return back()->with('success', __('Notification preferences saved.'));
     }
 
     private function catalogFor(Request $request): array

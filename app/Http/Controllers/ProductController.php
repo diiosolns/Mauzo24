@@ -110,7 +110,7 @@ class ProductController extends Controller
         $gate = app(\App\Services\Subscriptions\FeatureGate::class);
         $bid = $this->businessId();
         if (! $gate->canAdd($bid, 'limit.products', Product::where('businessid', $bid)->count())) {
-            return back()->withInput()->with('error', 'Your plan allows '.$gate->limit($bid, 'limit.products').' products. Upgrade the subscription to add more.');
+            return back()->withInput()->with('error', __('Your plan allows :v1 products. Upgrade the subscription to add more.', ['v1' => $gate->limit($bid,'limit.products')]));
         }
 
         DB::beginTransaction();
@@ -155,7 +155,7 @@ class ProductController extends Controller
 
             return redirect()
                 ->route('product.index')
-                ->with('success', 'Item recorded successfully!');
+                ->with('success', __('Item recorded successfully!'));
 
         } catch (\Exception $e) {
 
@@ -288,7 +288,7 @@ class ProductController extends Controller
 
         app(AuditLogger::class)->log('product.updated', $product, $old, $product->only(array_keys($old)));
 
-        return redirect()->route('product.index')->with('success', 'Product updated successfully.');
+        return redirect()->route('product.index')->with('success', __('Product updated successfully.'));
     }
 
     /**
@@ -305,7 +305,7 @@ class ProductController extends Controller
         $product->delete();
 
         // Redirect back with a success message
-        return redirect()->route('product.index')->with('success', 'Product deleted successfully.');
+        return redirect()->route('product.index')->with('success', __('Product deleted successfully.'));
     }
 
     public function printBarcodes()

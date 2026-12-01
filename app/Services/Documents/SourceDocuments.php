@@ -63,15 +63,15 @@ class SourceDocuments
     public function fromSale(Transaction $sale, User $user, ?string $type = null): Document
     {
         if (TransactionTypes::normalise($sale->type) !== 'sale') {
-            throw new RuntimeException('Not a sale.');
+            throw new RuntimeException(__('Not a sale.'));
         }
         if (! DocumentStatus::isPosted($sale->status)) {
-            throw new RuntimeException('Sale #'.$sale->transid.' is '.strtolower((string) $sale->status).'; documents are only produced for posted sales.');
+            throw new RuntimeException(__('Sale #:v1 is :v2; documents are only produced for posted sales.', ['v1' => $sale->transid, 'v2' => strtolower((string)$sale->status)]));
         }
         $isReturn = $sale->category === DocumentStatus::RETURN;
         $type = $isReturn ? 'credit_note' : ($type ?? ((float) $sale->amountpaid + 0.009 >= (float) $sale->amounttotal ? 'sales_receipt' : 'invoice'));
         if (! in_array($type, ['invoice', 'sales_receipt', 'credit_note'], true)) {
-            throw new RuntimeException('Unsupported document type.');
+            throw new RuntimeException(__('Unsupported document type.'));
         }
 
         return DB::transaction(function () use ($sale, $user, $type, $isReturn) {
@@ -138,20 +138,20 @@ class SourceDocuments
     public function recordPayment(Document $invoice, array $payment, User $user): Document
     {
         if (! in_array($invoice->doc_type, ['invoice', 'sales_receipt'], true) || ! $invoice->isIssued() || ! $invoice->transid) {
-            throw new RuntimeException('Payments are recorded against issued invoices.');
+            throw new RuntimeException(__('Payments are recorded against issued invoices.'));
         }
 
         return DB::transaction(function () use ($invoice, $payment, $user) {
             $sale = Transaction::where('businessid', $invoice->businessid)->where('transid', $invoice->transid)->lockForUpdate()->firstOrFail();
             if ($sale->status === DocumentStatus::PENDING) {
-                throw new RuntimeException('This invoice is awaiting approval; payments can be recorded once it is approved.');
+                throw new RuntimeException(__('This invoice is awaiting approval; payments can be recorded once it is approved.'));
             }
             if (! DocumentStatus::isPosted($sale->status)) {
-                throw new RuntimeException('The sale of this invoice is '.strtolower((string) $sale->status).'.');
+                throw new RuntimeException(__('The sale of this invoice is :v1.', ['v1' => strtolower((string)$sale->status)]));
             }
             $amount = round((float) $payment['amount'], 2);
             if ($amount <= 0) {
-                throw new RuntimeException('Enter an amount greater than zero.');
+                throw new RuntimeException(__('Enter an amount greater than zero.'));
             }
             $row = $this->payments->record($sale, ['method' => $payment['method'], 'amount' => $amount, 'account_id' => $payment['account_id'] ?? null,
                 'reference' => $payment['reference'] ?? null, 'paid_at' => $payment['paid_at'] ?? now()]);
@@ -173,11 +173,11 @@ class SourceDocuments
     {
         $payments = collect($payments)->filter();
         if ($payments->isEmpty()) {
-            throw new RuntimeException('No payments to receipt.');
+            throw new RuntimeException(__('No payments to receipt.'));
         }
         $bid = $payments->first()->businessid;
         if ($payments->contains(fn ($p) => $p->businessid !== $bid || $p->direction !== 'in' || $p->status !== 'active' || $p->method === 'credit_note')) {
-            throw new RuntimeException('Receipts are issued for active payments received from customers.');
+            throw new RuntimeException(__('Receipts are issued for active payments received from customers.'));
         }
 
         return DB::transaction(function () use ($payments, $bid, $user) {
@@ -186,12 +186,12 @@ class SourceDocuments
                 if ($allocated->count() === $payments->count() && $allocated->pluck('receipt_document_id')->unique()->count() === 1) {
                     return Document::findOrFail($allocated->first()->receipt_document_id);
                 }
-                throw new RuntimeException('Some of these payments already have a receipt.');
+                throw new RuntimeException(__('Some of these payments already have a receipt.'));
             }
             $sales = Transaction::where('businessid', $bid)->whereIn('transid', $payments->pluck('transid'))->get()->keyBy('transid');
             $customerIds = $sales->pluck('customerid')->filter()->unique();
             if ($customerIds->count() > 1) {
-                throw new RuntimeException('A receipt covers payments from one customer.');
+                throw new RuntimeException(__('A receipt covers payments from one customer.'));
             }
             $first = $payments->sortBy('paid_at')->first();
             $total = round($payments->sum('amount'), 2);
@@ -231,7 +231,7 @@ class SourceDocuments
     public function statement(string $businessid, Customer $customer, CarbonImmutable $from, CarbonImmutable $to, User $user): Document
     {
         if ($customer->businessid !== $businessid || $customer->type !== 'Customer') {
-            throw new RuntimeException('Customer not found.');
+            throw new RuntimeException(__('Customer not found.'));
         }
         $st = $this->statements->build($businessid, $customer, $from->startOfDay(), $to->endOfDay());
         $debits = round($st['rows']->sum('debit'), 2);

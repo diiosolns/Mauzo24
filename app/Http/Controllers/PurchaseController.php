@@ -169,7 +169,7 @@ class PurchaseController extends Controller
 
         $this->audit->log('purchase.created', $transaction, new: $transaction->only(['transid', 'amounttotal', 'amountpaid', 'customerid']));
 
-        return redirect()->route('purchases.index')->with('success', 'Transaction recorded successfully!');
+        return redirect()->route('purchases.index')->with('success', __('Transaction recorded successfully!'));
     }
 
     /**
@@ -236,7 +236,7 @@ class PurchaseController extends Controller
 
         $this->audit->log('purchase.created', $transaction, new: $transaction->only(['transid', 'amounttotal']) + ['mode' => 'easy']);
 
-        return redirect()->back()->with('success', 'Transaction recorded successfully!');
+        return redirect()->back()->with('success', __('Transaction recorded successfully!'));
     }
 
     /**

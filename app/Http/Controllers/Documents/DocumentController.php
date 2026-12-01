@@ -85,7 +85,7 @@ class DocumentController extends Controller
         if (in_array($type, ['credit_note', 'delivery_note'], true)) {
             $sale = $this->saleFor($request->query('sale'));
             if (! $sale) {
-                return redirect()->route('documents.index')->with('error', 'Open the invoice or sale first, then choose "'.($type === 'credit_note' ? 'Credit note' : 'Delivery note').'".');
+                return redirect()->route('documents.index')->with('error', __('Open the invoice or sale first, then choose ":v1".', ['v1' => ($type==='credit_note'?'Credit note':'Delivery note')]));
             }
             $doc->source_id = $sale->transid;
             $doc->party_id = $sale->customerid;
@@ -100,14 +100,14 @@ class DocumentController extends Controller
         $data = $this->validated($request, $type);
 
         return $this->attempt(fn () => $this->docs->createDraft($this->businessId(), $type, $data, $request->user()),
-            fn ($d) => ucfirst(str_replace('_', ' ', $type)).' draft saved.', fn ($d) => route('documents.show', $d->id));
+            fn ($d) => __(':v1 draft saved.', ['v1' => ucfirst(str_replace('_',' ',$type))]), fn ($d) => route('documents.show', $d->id));
     }
 
     public function edit(string $document)
     {
         $doc = $this->document($document);
         if (! $doc->isDraft()) {
-            return redirect()->route('documents.show', $doc->id)->with('error', 'Issued documents cannot be edited. Void it, duplicate it or issue a credit note.');
+            return redirect()->route('documents.show', $doc->id)->with('error', __('Issued documents cannot be edited. Void it, duplicate it or issue a credit note.'));
         }
         $sale = $doc->source_type === 'sale' ? $this->saleFor($doc->source_id) : null;
 
@@ -119,7 +119,7 @@ class DocumentController extends Controller
         $doc = $this->document($document);
         $data = $this->validated($request, $doc->doc_type);
 
-        return $this->attempt(fn () => $this->docs->updateDraft($doc, $data, $request->user()), 'Draft updated.', route('documents.show', $doc->id));
+        return $this->attempt(fn () => $this->docs->updateDraft($doc, $data, $request->user()), __('Draft updated.'), route('documents.show', $doc->id));
     }
 
     private function validated(Request $request, string $type): array
@@ -216,7 +216,7 @@ class DocumentController extends Controller
         $doc = $this->document($document);
 
         return $this->attempt(fn () => $this->docs->issue($doc, $request->user()),
-            fn ($d) => ucfirst(str_replace('_', ' ', $d->doc_type)).' '.$d->number.' issued.'.($d->doc_type === 'invoice' && $d->transaction()?->status === DocumentStatus::PENDING ? ' The sale is held for approval.' : ''));
+            fn ($d) => __(':v1 :v2 issued.:v3', ['v1' => ucfirst(str_replace('_',' ',$d->doc_type)), 'v2' => $d->number, 'v3' => ($d->doc_type==='invoice'&&$d->transaction()?->status===DocumentStatus::PENDING?' The sale is held for approval.':'')]));
     }
 
     public function void(Request $request, string $document)
@@ -234,7 +234,7 @@ class DocumentController extends Controller
     {
         $doc = $this->document($document);
 
-        return $this->attempt(fn () => $this->docs->duplicate($doc, $request->user()), 'Copied to a new draft.', fn ($d) => route('documents.edit', $d->id));
+        return $this->attempt(fn () => $this->docs->duplicate($doc, $request->user()), __('Copied to a new draft.'), fn ($d) => route('documents.edit', $d->id));
     }
 
     public function convert(Request $request, string $document)
@@ -243,7 +243,7 @@ class DocumentController extends Controller
         $data = $request->validate(['target' => ['required', Rule::in(['proforma', 'invoice'])]]);
 
         return $this->attempt(fn () => $this->docs->convert($doc, $data['target'], $request->user()),
-            fn ($d) => 'Converted to a '.str_replace('_', ' ', $d->doc_type).' draft. Review it and issue it.', fn ($d) => route('documents.show', $d->id));
+            fn ($d) => __('Converted to a :v1 draft. Review it and issue it.', ['v1' => str_replace('_',' ',$d->doc_type)]), fn ($d) => route('documents.show', $d->id));
     }
 
     public function payment(Request $request, string $document)
@@ -255,7 +255,7 @@ class DocumentController extends Controller
         ]);
 
         return $this->attempt(fn () => $this->source->recordPayment($doc, $data, $request->user()),
-            fn ($r) => 'Payment recorded. Receipt '.$r->number.' issued.', fn ($r) => route('documents.show', $r->id));
+            fn ($r) => __('Payment recorded. Receipt :v1 issued.', ['v1' => $r->number]), fn ($r) => route('documents.show', $r->id));
     }
 
     public function delivered(Request $request, string $document)
@@ -263,7 +263,7 @@ class DocumentController extends Controller
         $doc = $this->document($document);
         $data = $request->validate(['received_by' => ['required', 'string', 'max:150']]);
 
-        return $this->attempt(fn () => $this->docs->markDelivered($doc, $data['received_by'], $request->user()), 'Marked as delivered.');
+        return $this->attempt(fn () => $this->docs->markDelivered($doc, $data['received_by'], $request->user()), __('Marked as delivered.'));
     }
 
     // ───────────────────────── from existing records ─────────────────────────
@@ -274,7 +274,7 @@ class DocumentController extends Controller
         $sale = Transaction::where('businessid', $this->businessId())->where('transid', $transid)->firstOrFail();
         $data = $request->validate(['type' => ['nullable', Rule::in(['invoice', 'sales_receipt'])]]);
 
-        return $this->attempt(fn () => $this->source->fromSale($sale, $request->user(), $data['type'] ?? null), fn ($d) => $d->number.' ready.', fn ($d) => route('documents.show', $d->id));
+        return $this->attempt(fn () => $this->source->fromSale($sale, $request->user(), $data['type'] ?? null), fn ($d) => __(':v1 ready.', ['v1' => $d->number]), fn ($d) => route('documents.show', $d->id));
     }
 
     public function fromPayment(Request $request, string $payment)
@@ -282,7 +282,7 @@ class DocumentController extends Controller
         $this->requirePermission('sales.view');
         $p = TransactionPayment::where('businessid', $this->businessId())->findOrFail($payment);
 
-        return $this->attempt(fn () => $this->source->receiptFor([$p], $request->user()), fn ($d) => 'Receipt '.$d->number.' ready.', fn ($d) => route('documents.show', $d->id));
+        return $this->attempt(fn () => $this->source->receiptFor([$p], $request->user()), fn ($d) => __('Receipt :v1 ready.', ['v1' => $d->number]), fn ($d) => route('documents.show', $d->id));
     }
 
     public function statement(Request $request)
@@ -291,14 +291,14 @@ class DocumentController extends Controller
         $customer = Customer::where('businessid', $this->businessId())->where('type', 'Customer')->findOrFail($data['customer_id']);
 
         return $this->attempt(fn () => $this->source->statement($this->businessId(), $customer, CarbonImmutable::parse($data['from']), CarbonImmutable::parse($data['to']), $request->user()),
-            fn ($d) => 'Statement '.$d->number.' issued.', fn ($d) => route('documents.show', $d->id));
+            fn ($d) => __('Statement :v1 issued.', ['v1' => $d->number]), fn ($d) => route('documents.show', $d->id));
     }
 
     public function fromPurchaseOrder(Request $request, string $po)
     {
         $order = PurchaseOrder::where('businessid', $this->businessId())->findOrFail($po);
 
-        return $this->attempt(fn () => $this->source->fromPurchaseOrder($order, $request->user()), fn ($d) => 'Purchase order document '.$d->number.' ready.', fn ($d) => route('documents.show', $d->id));
+        return $this->attempt(fn () => $this->source->fromPurchaseOrder($order, $request->user()), fn ($d) => __('Purchase order document :v1 ready.', ['v1' => $d->number]), fn ($d) => route('documents.show', $d->id));
     }
 
     // ───────────────────────── output ─────────────────────────
@@ -345,7 +345,7 @@ class DocumentController extends Controller
     {
         $doc = $this->document($document);
         if ($doc->isDraft()) {
-            return back()->with('error', 'Issue the document before emailing it.');
+            return back()->with('error', __('Issue the document before emailing it.'));
         }
         $data = $request->validate(['to' => ['required', 'email:rfc', 'max:200'], 'cc' => ['nullable', 'email:rfc', 'max:200'],
             'subject' => ['required', 'string', 'max:200'], 'message' => ['nullable', 'string', 'max:3000'], 'attach' => ['nullable', 'boolean']]);
@@ -359,12 +359,12 @@ class DocumentController extends Controller
             report($e);
             $this->logDelivery($doc, 'email', $data['to'], $data['subject'], 'failed', $e->getMessage());
 
-            return back()->withInput()->with('error', 'The email could not be sent: '.$e->getMessage());
+            return back()->withInput()->with('error', __('The email could not be sent: :v1', ['v1' => $e->getMessage()]));
         }
         $this->logDelivery($doc, 'email', $data['to'].(! empty($data['cc']) ? ', '.$data['cc'] : ''), $data['subject'], 'sent', null, now()->addDays($days));
         $this->docs->event($doc, 'emailed', $doc->status, $doc->status, $request->user(), ['to' => $data['to']]);
 
-        return back()->with('success', 'Emailed to '.$data['to'].'.');
+        return back()->with('success', __('Emailed to :v1.', ['v1' => $data['to']]));
     }
 
     /** Secure link for WhatsApp / copy: logged, then sent to wa.me (WhatsApp) or shown. */
@@ -372,7 +372,7 @@ class DocumentController extends Controller
     {
         $doc = $this->document($document);
         if ($doc->isDraft()) {
-            return back()->with('error', 'Issue the document before sharing it.');
+            return back()->with('error', __('Issue the document before sharing it.'));
         }
         $data = $request->validate(['channel' => ['required', Rule::in(['whatsapp', 'link'])], 'phone' => ['nullable', 'string', 'max:30']]);
         $link = $this->renderer->downloadUrl($doc);
@@ -386,7 +386,7 @@ class DocumentController extends Controller
         }
         $this->logDelivery($doc, 'link', null, null, 'sent', null, now()->addDays($days));
 
-        return back()->with('success', 'Secure link (valid '.$days.' days): '.$link)->with('share_link', $link);
+        return back()->with('success', __('Secure link (valid :v1 days): :v2', ['v1' => $days, 'v2' => $link]))->with('share_link', $link);
     }
 
     /** Tanzanian numbers to international format for wa.me (0712… → 255712…). */

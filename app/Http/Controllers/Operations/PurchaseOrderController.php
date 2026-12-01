@@ -59,7 +59,7 @@ class PurchaseOrderController extends Controller
                 $data + ['submit' => ($data['action'] ?? 'order') === 'order'], $request->user())->id);
 
             return PurchaseOrder::find($id);
-        }, fn ($po) => 'Purchase order '.$po->po_number.' '.($po->status === 'draft' ? 'saved as draft.' : 'created.'), fn ($po) => route('ops.po.show', $po->id));
+        }, fn ($po) => __('Purchase order :v1 :v2', ['v1' => $po->po_number, 'v2' => ($po->status==='draft'?'saved as draft.':'created.')]), fn ($po) => route('ops.po.show', $po->id));
     }
 
     public function show(string $po)
@@ -71,7 +71,7 @@ class PurchaseOrderController extends Controller
     {
         $order = $this->order($po);
 
-        return $this->attempt(fn () => $this->purchases->submitOrder($order), 'Order '.$order->po_number.' sent to the supplier.');
+        return $this->attempt(fn () => $this->purchases->submitOrder($order), __('Order :v1 sent to the supplier.', ['v1' => $order->po_number]));
     }
 
     public function cancel(Request $request, string $po)
@@ -79,13 +79,13 @@ class PurchaseOrderController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $order = $this->order($po);
 
-        return $this->attempt(fn () => $this->purchases->cancelOrder($order, $data['reason']), 'Order '.$order->po_number.' cancelled.');
+        return $this->attempt(fn () => $this->purchases->cancelOrder($order, $data['reason']), __('Order :v1 cancelled.', ['v1' => $order->po_number]));
     }
 
     public function close(string $po)
     {
         $order = $this->order($po);
 
-        return $this->attempt(fn () => $this->purchases->closeOrder($order), 'Order '.$order->po_number.' closed; the remaining quantity is no longer expected.');
+        return $this->attempt(fn () => $this->purchases->closeOrder($order), __('Order :v1 closed; the remaining quantity is no longer expected.', ['v1' => $order->po_number]));
     }
 }

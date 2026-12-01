@@ -85,7 +85,7 @@ class SupplierController extends Controller
         $s->update($data);
         app(\App\Services\Audit\AuditLogger::class)->log('supplier.updated', $s, $old, $s->only(array_keys($data)));
 
-        return back()->with('success', 'Supplier profile updated.');
+        return back()->with('success', __('Supplier profile updated.'));
     }
 
     public function payment(Request $request, string $supplier)
@@ -98,7 +98,6 @@ class SupplierController extends Controller
 
         return $this->attempt(
             fn () => $this->purchases->paySupplier($this->businessId(), $s, (float) $data['amount'], ['method' => $data['method'], 'account_id' => $data['account_id'] ?? null, 'reference' => $data['reference'] ?? null]),
-            fn ($made) => 'Paid '.number_format((float) $data['amount'], 2).' to '.$s->name.' across '.count($made).' invoice(s).'
-        );
+            fn ($made) => __('Paid :v1 to :v2 across :v3 invoice(s).', ['v1' => number_format((float)$data['amount'],2), 'v2' => $s->name, 'v3' => count($made)]));
     }
 }

@@ -36,7 +36,7 @@ class ElectricityController extends Controller
         Electricity::create($data + ['businessid' => $this->businessId(), 'userid' => $request->user()->id, 'type' => 'LUKU', 'accumulative_units' => '0',
             'remarks' => $data['remarks'] ?? '', 'status' => 'Active']);
 
-        return back()->with('success', 'Meter '.$data['meter_no'].' added.');
+        return back()->with('success', __('Meter :v1 added.', ['v1' => $data['meter_no']]));
     }
 
     public function updateMeter(Request $request, string $meter)
@@ -46,7 +46,7 @@ class ElectricityController extends Controller
             'status' => ['required', Rule::in(['Active', 'Inactive'])], 'remarks' => ['nullable', 'string', 'max:500']]);
         $m->update($data + ['remarks' => $data['remarks'] ?? '']);
 
-        return back()->with('success', 'Meter updated.');
+        return back()->with('success', __('Meter updated.'));
     }
 
     public function storeToken(Request $request)
@@ -59,7 +59,7 @@ class ElectricityController extends Controller
         $meter = Electricity::where('businessid', $this->businessId())->findOrFail($data['electricity_id']);
 
         return $this->attempt(fn () => $this->electricity->buyToken($meter, (float) $data['amount'], (float) $data['units'], $request->user(), $data['token'] ?? null,
-            $data['account_id'] ?? null, $data['purchased_at'] ?? null, $data['remarks'] ?? null), 'Token recorded for meter '.$meter->meter_no.' and added to expenses.');
+            $data['account_id'] ?? null, $data['purchased_at'] ?? null, $data['remarks'] ?? null), __('Token recorded for meter :v1 and added to expenses.', ['v1' => $meter->meter_no]));
     }
 
     public function reverseToken(Request $request, string $purchase)
@@ -67,6 +67,6 @@ class ElectricityController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $p = ElectricityExpense::where('businessid', $this->businessId())->findOrFail($purchase);
 
-        return $this->attempt(fn () => $this->electricity->reverse($p, $request->user(), $data['reason']), 'Token purchase reversed.');
+        return $this->attempt(fn () => $this->electricity->reverse($p, $request->user(), $data['reason']), __('Token purchase reversed.'));
     }
 }

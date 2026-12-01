@@ -106,7 +106,7 @@ class ExpenseController extends Controller
 
         app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount', 'account_id']));
 
-        return redirect()->route('expense.index')->with('success', 'Expense recorded successfully!');
+        return redirect()->route('expense.index')->with('success', __('Expense recorded successfully!'));
     }
 
     public function store_easy(Request $request)
@@ -145,7 +145,7 @@ class ExpenseController extends Controller
 
         app(AuditLogger::class)->log('expense.created', $expense, new: $expense->only(['orderno', 'expensename', 'amount']) + ['mode' => 'easy']);
 
-        return redirect()->back()->with('success', 'Expense recorded successfully!');
+        return redirect()->back()->with('success', __('Expense recorded successfully!'));
     }
 
     /**
@@ -206,7 +206,7 @@ class ExpenseController extends Controller
 
         app(AuditLogger::class)->log('expense.updated', $expense, $old, $expense->only(array_keys($old)));
 
-        return redirect()->route('expense.index')->with('success', 'Expense updated successfully.');
+        return redirect()->route('expense.index')->with('success', __('Expense updated successfully.'));
     }
 
     /**
@@ -222,7 +222,7 @@ class ExpenseController extends Controller
             return redirect()->back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('expense.index')->with('success', 'Expense reversed; it is kept for audit and no longer counted.');
+        return redirect()->route('expense.index')->with('success', __('Expense reversed; it is kept for audit and no longer counted.'));
     }
 
     /**
@@ -351,16 +351,16 @@ class ExpenseController extends Controller
     {
         $expense = Expense::forCurrentBusiness()->findOrFail($id);
         if ($expense->approval === 'Accepted') {
-            return back()->with('success', 'Expense was already approved.');
+            return back()->with('success', __('Expense was already approved.'));
         }
         if ((int) $expense->userid === (int) Auth::id()) {
-            return back()->with('error', 'You cannot approve an expense you recorded yourself.');
+            return back()->with('error', __('You cannot approve an expense you recorded yourself.'));
         }
 
         $old = $expense->approval;
         $expense->update(['approval' => 'Accepted']);
         app(AuditLogger::class)->log('expense.approved', $expense, ['approval' => $old], ['approval' => 'Accepted']);
 
-        return back()->with('success', 'Expense approved.');
+        return back()->with('success', __('Expense approved.'));
     }
 }

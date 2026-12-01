@@ -43,7 +43,7 @@ class PurchaseService
     public function supplier(string $businessid, int $supplierId): Customer
     {
         return Customer::where('businessid', $businessid)->where('type', 'Supplier')->find($supplierId)
-            ?? throw new RuntimeException('Supplier not found.');
+            ?? throw new RuntimeException(__('Supplier not found.'));
     }
 
     /**
@@ -53,7 +53,7 @@ class PurchaseService
     {
         $supplier = $this->supplier($businessid, $supplierId);
         if (! $lines) {
-            throw new RuntimeException('Add at least one product to the order.');
+            throw new RuntimeException(__('Add at least one product to the order.'));
         }
         $products = Product::where('businessid', $businessid)->whereIn('id', collect($lines)->pluck('product_id'))->get()->keyBy('id');
 
@@ -67,7 +67,7 @@ class PurchaseService
             $this->numbers->assign($po, 'po_number', 'PO');
             $total = 0.0;
             foreach ($lines as $l) {
-                $product = $products[$l['product_id']] ?? throw new RuntimeException('Product not found in this business.');
+                $product = $products[$l['product_id']] ?? throw new RuntimeException(__('Product not found in this business.'));
                 if ((float) $l['qty'] <= 0 || (float) $l['unit_cost'] < 0) {
                     throw new RuntimeException("Enter a positive quantity and cost for {$product->name}.");
                 }
@@ -85,7 +85,7 @@ class PurchaseService
     public function submitOrder(PurchaseOrder $po): PurchaseOrder
     {
         if ($po->status !== 'draft') {
-            throw new RuntimeException('Only draft orders can be submitted.');
+            throw new RuntimeException(__('Only draft orders can be submitted.'));
         }
         $po->update(['status' => 'ordered', 'ordered_at' => now()]);
         $this->audit->log('purchase_order.ordered', $po);
@@ -96,7 +96,7 @@ class PurchaseService
     public function cancelOrder(PurchaseOrder $po, string $reason): PurchaseOrder
     {
         if (! in_array($po->status, ['draft', 'ordered'], true) || $po->lines()->where('qty_received', '>', 0)->exists()) {
-            throw new RuntimeException('Orders with received goods cannot be cancelled; close the remaining quantity instead.');
+            throw new RuntimeException(__('Orders with received goods cannot be cancelled; close the remaining quantity instead.'));
         }
         $po->update(['status' => 'cancelled', 'cancelled_at' => now(), 'notes' => trim(($po->notes ? $po->notes."\n" : '').'Cancelled: '.$reason)]);
         $this->audit->log('purchase_order.cancelled', $po, meta: ['reason' => $reason]);
@@ -108,7 +108,7 @@ class PurchaseService
     public function closeOrder(PurchaseOrder $po): PurchaseOrder
     {
         if ($po->status !== 'partially_received') {
-            throw new RuntimeException('Only partially received orders can be closed.');
+            throw new RuntimeException(__('Only partially received orders can be closed.'));
         }
         $po->update(['status' => 'received']);
         $this->audit->log('purchase_order.closed_short', $po);
@@ -127,17 +127,17 @@ class PurchaseService
         $supplier = $this->supplier($businessid, $supplierId);
         $lines = array_values(array_filter($lines, fn ($l) => (float) ($l['qty'] ?? 0) > 0));
         if (! $lines) {
-            throw new RuntimeException('Enter the quantity received for at least one product.');
+            throw new RuntimeException(__('Enter the quantity received for at least one product.'));
         }
 
         return DB::transaction(function () use ($businessid, $supplier, $lines, $meta, $user, $po) {
             if ($po) {
                 $po = PurchaseOrder::where('businessid', $businessid)->whereKey($po->id)->lockForUpdate()->firstOrFail();
                 if (! in_array($po->status, ['ordered', 'partially_received'], true)) {
-                    throw new RuntimeException('Goods can only be received against an open (ordered) purchase order.');
+                    throw new RuntimeException(__('Goods can only be received against an open (ordered) purchase order.'));
                 }
                 if ((int) $po->supplier_id !== $supplier->id) {
-                    throw new RuntimeException('The supplier does not match the purchase order.');
+                    throw new RuntimeException(__('The supplier does not match the purchase order.'));
                 }
             }
             // A full timestamp (like sales), so date-range filters behave the same on every database.
@@ -163,7 +163,7 @@ class PurchaseService
 
             $total = 0.0;
             foreach ($lines as $l) {
-                $product = Product::where('businessid', $businessid)->find($l['product_id']) ?? throw new RuntimeException('Product not found in this business.');
+                $product = Product::where('businessid', $businessid)->find($l['product_id']) ?? throw new RuntimeException(__('Product not found in this business.'));
                 $qty = round((float) $l['qty'], 4);
                 $cost = round((float) $l['unit_cost'], 4);
                 $poLine = null;
@@ -213,7 +213,7 @@ class PurchaseService
     {
         return DB::transaction(function () use ($bill, $payment) {
             if (TransactionTypes::normalise($bill->type) !== 'purchase' || $bill->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($bill->status)) {
-                throw new RuntimeException('Payments can only be made against an active supplier invoice.');
+                throw new RuntimeException(__('Payments can only be made against an active supplier invoice.'));
             }
             $pmt = $this->payments->record($bill, $payment);
             $this->syncFlag($bill->fresh());
@@ -229,7 +229,7 @@ class PurchaseService
             $open = $this->openBills($businessid, $supplier->id);
             $owed = round($open->sum(fn ($b) => (float) $b->amounttotal - (float) $b->amountpaid), 2);
             if ($amount <= 0 || $amount > $owed + 0.009) {
-                throw new RuntimeException('Enter an amount up to the '.number_format($owed, 2).' owed to '.$supplier->name.'.');
+                throw new RuntimeException(__('Enter an amount up to the :v1 owed to :v2.', ['v1' => number_format($owed,2), 'v2' => $supplier->name]));
             }
             $left = round($amount, 2);
             $made = [];
@@ -257,7 +257,7 @@ class PurchaseService
         return DB::transaction(function () use ($bill, $quantities, $user, $reason, $refund) {
             $bill = Transaction::where('businessid', $bill->businessid)->whereKey($bill->id)->lockForUpdate()->firstOrFail();
             if (TransactionTypes::normalise($bill->type) !== 'purchase' || $bill->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($bill->status)) {
-                throw new RuntimeException('Returns can only be made against an active supplier invoice.');
+                throw new RuntimeException(__('Returns can only be made against an active supplier invoice.'));
             }
             $lines = TransactionDetail::where('businessid', $bill->businessid)->where('transid', $bill->transid)->lockForUpdate()->get()->keyBy('id');
             $debit = Transaction::create([
@@ -274,10 +274,10 @@ class PurchaseService
                 if ($qty <= 0) {
                     continue;
                 }
-                $line = $lines[$lineId] ?? throw new RuntimeException('Line not found on this invoice.');
+                $line = $lines[$lineId] ?? throw new RuntimeException(__('Line not found on this invoice.'));
                 $available = (float) $line->qnty - (float) $line->returned_qty;
                 if ($qty > $available + 1e-9) {
-                    throw new RuntimeException("Only {$available} of {$line->name} can still be returned.");
+                    throw new RuntimeException(__('Only :v1 of :v2 can still be returned.', ['v1' => $available, 'v2' => $line->name]));
                 }
                 $unitCost = (float) $line->qnty > 0 ? (float) $line->total_amount / (float) $line->qnty : 0;
                 $amount = round($qty * $unitCost, 2);
@@ -293,7 +293,7 @@ class PurchaseService
                 $total += $amount;
             }
             if ($total <= 0) {
-                throw new RuntimeException('Choose at least one item to return.');
+                throw new RuntimeException(__('Choose at least one item to return.'));
             }
             $debit->update(['amounttotal' => -round($total, 2)]);
             if ($refund) {
@@ -311,18 +311,18 @@ class PurchaseService
         return DB::transaction(function () use ($bill, $user, $reason) {
             $bill = Transaction::where('businessid', $bill->businessid)->whereKey($bill->id)->lockForUpdate()->firstOrFail();
             if (! DocumentStatus::isPosted($bill->status) || $bill->category === DocumentStatus::RETURN) {
-                throw new RuntimeException('This invoice is not active.');
+                throw new RuntimeException(__('This invoice is not active.'));
             }
             if (TransactionPayment::where('businessid', $bill->businessid)->where('transid', $bill->transid)->where('status', 'active')->exists()
                 || Transaction::where('businessid', $bill->businessid)->where('reference_transid', $bill->transid)->where('status', DocumentStatus::CLOSED)->exists()) {
-                throw new RuntimeException('Reverse the payments and returns on this invoice before cancelling it.');
+                throw new RuntimeException(__('Reverse the payments and returns on this invoice before cancelling it.'));
             }
             if (StockMovement::where('businessid', $bill->businessid)->where('reference_type', 'purchase')->where('reference_id', $bill->transid)->exists()) {
                 // Taking received stock back out must not make stock negative.
                 foreach (StockMovement::where('businessid', $bill->businessid)->where('reference_type', 'purchase')->where('reference_id', $bill->transid)->get() as $m) {
                     $p = Product::find($m->product_id);
                     if ($p && (float) $p->qnty + 1e-9 < $m->quantity) {
-                        throw new RuntimeException("{$p->name} from this invoice has already been sold or used; record a return to supplier instead.");
+                        throw new RuntimeException(__(':v1 from this invoice has already been sold or used; record a return to supplier instead.', ['v1' => $p->name]));
                     }
                 }
                 $this->stock->reverse($bill->businessid, 'purchase', $bill->transid, 'Supplier invoice #'.$bill->transid.' cancelled');

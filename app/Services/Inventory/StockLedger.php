@@ -33,7 +33,7 @@ class StockLedger
     {
         $product = Product::where('businessid', $businessid)->whereKey($productId)->lockForUpdate()->first();
         if (! $product) {
-            throw new RuntimeException('Product not found in this business.');
+            throw new RuntimeException(__('Product not found in this business.'));
         }
 
         return $product;
@@ -52,7 +52,7 @@ class StockLedger
         }
 
         return StockLocation::where('businessid', $businessid)->whereKey($locationId)->where('is_active', true)->first()
-            ?? throw new RuntimeException('Stock location not found.');
+            ?? throw new RuntimeException(__('Stock location not found.'));
     }
 
     public static function averageCost(Product $product): float
@@ -69,7 +69,7 @@ class StockLedger
     public function receive(Product $product, float $qty, float $unitCost, string $type, ?string $refType = null, ?string $refId = null, array $opts = []): StockMovement
     {
         if ($qty <= 0) {
-            throw new RuntimeException('Quantity must be greater than zero.');
+            throw new RuntimeException(__('Quantity must be greater than zero.'));
         }
         $this->assertStockItem($product);
 
@@ -99,7 +99,7 @@ class StockLedger
     public function issue(Product $product, float $qty, string $type, ?string $refType = null, ?string $refId = null, array $opts = []): StockMovement
     {
         if ($qty <= 0) {
-            throw new RuntimeException('Quantity must be greater than zero.');
+            throw new RuntimeException(__('Quantity must be greater than zero.'));
         }
         $this->assertStockItem($product);
 
@@ -108,16 +108,16 @@ class StockLedger
             $location = $this->locationFor($p->businessid, $opts['location_id'] ?? null);
             $allowNegative = ($opts['allow_negative'] ?? false) || $this->settings->get($p->businessid, 'stock.allow_negative');
             if (! $allowNegative && $qty > (float) $p->qnty + 1e-9) {
-                throw new InsufficientStock("Not enough stock for {$p->name}: {$this->fmt((float) $p->qnty)} available, {$this->fmt($qty)} requested.");
+                throw new InsufficientStock(__('Not enough stock for :v1: :v2 available, :v3 requested.', ['v1' => $p->name, 'v2' => $this->fmt((float)$p->qnty), 'v3' => $this->fmt($qty)]));
             }
             $unitCost = $opts['unit_cost'] ?? self::averageCost($p);
             $value = round(-$qty * $unitCost, 4);
             if (! empty($opts['batch_id'])) {
                 // Write-off of one specific batch (e.g. expired).
                 $batch = StockBatch::where('businessid', $p->businessid)->where('product_id', $p->id)->whereKey($opts['batch_id'])->lockForUpdate()->first()
-                    ?? throw new RuntimeException('Batch not found for this product.');
+                    ?? throw new RuntimeException(__('Batch not found for this product.'));
                 if ($qty > (float) $batch->qty_remaining + 1e-9) {
-                    throw new InsufficientStock("Batch {$batch->batch_no} has only {$this->fmt((float) $batch->qty_remaining)} left.");
+                    throw new InsufficientStock(__('Batch :v1 has only :v2 left.', ['v1' => $batch->batch_no, 'v2' => $this->fmt((float)$batch->qty_remaining)]));
                 }
                 $batch->update(['qty_remaining' => round((float) $batch->qty_remaining - $qty, 4)]);
                 $batchId = $batch->id;
@@ -149,7 +149,7 @@ class StockLedger
     public function transfer(Product $product, float $qty, int $fromLocationId, int $toLocationId, ?string $note = null, ?int $userId = null): array
     {
         if ($fromLocationId === $toLocationId) {
-            throw new RuntimeException('Choose two different locations.');
+            throw new RuntimeException(__('Choose two different locations.'));
         }
 
         return $this->inTransaction(function () use ($product, $qty, $fromLocationId, $toLocationId, $note, $userId) {
@@ -286,7 +286,7 @@ class StockLedger
     private function assertStockItem(Product $product): void
     {
         if ($product->cat === 'Service') {
-            throw new RuntimeException("{$product->name} is a service and does not hold stock.");
+            throw new RuntimeException(__(':v1 is a service and does not hold stock.', ['v1' => $product->name]));
         }
     }
 

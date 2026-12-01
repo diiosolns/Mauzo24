@@ -236,7 +236,7 @@ class DashboardController extends Controller
             abort(403, 'You are not authorised to access this business.');
         }
 
-        return redirect()->route('dashboard')->with('success', 'Business switched successfully.');
+        return redirect()->route('dashboard')->with('success', __('Business switched successfully.'));
     }
 
     /**

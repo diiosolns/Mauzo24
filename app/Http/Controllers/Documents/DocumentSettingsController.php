@@ -59,7 +59,7 @@ class DocumentSettingsController extends Controller
         $this->settings->set($bid, $values, $request->user()->id);
         $this->audit->log('documents.settings_updated', null, array_intersect_key($old, $values), $values, businessid: $bid);
 
-        return back()->with('success', 'Document settings saved. Documents issued from now on use them; issued documents keep what they were issued with.');
+        return back()->with('success', __('Document settings saved. Documents issued from now on use them; issued documents keep what they were issued with.'));
     }
 
     public function uploadImage(Request $request)
@@ -67,14 +67,14 @@ class DocumentSettingsController extends Controller
         $data = $request->validate(['kind' => ['required', Rule::in(['logo', 'signature'])], 'image' => ['required', 'image', 'mimes:png,jpg,jpeg', 'max:1024', 'dimensions:max_width=3000,max_height=3000']]);
         $this->branding->storeImage($this->businessId(), $data['kind'], $request->file('image'));
 
-        return back()->with('success', ucfirst($data['kind']).' uploaded.');
+        return back()->with('success', __(':v1 uploaded.', ['v1' => ucfirst($data['kind'])]));
     }
 
     public function removeImage(string $kind)
     {
         $this->branding->removeImage($this->businessId(), $kind);
 
-        return back()->with('success', ucfirst($kind).' removed from new documents.');
+        return back()->with('success', __(':v1 removed from new documents.', ['v1' => ucfirst($kind)]));
     }
 
     public function numbering(Request $request)
@@ -95,7 +95,7 @@ class DocumentSettingsController extends Controller
         }
         $this->audit->log('documents.numbering_updated', null, [], $data['seq'], businessid: $bid);
 
-        return back()->with('success', 'Numbering saved. Numbers already used are never issued again.');
+        return back()->with('success', __('Numbering saved. Numbers already used are never issued again.'));
     }
 
     private function templateRules(): array
@@ -122,7 +122,7 @@ class DocumentSettingsController extends Controller
         $data = $request->validate($this->templateRules());
         $tpl = DocumentTemplate::create($this->templateAttrs($data, $request) + ['businessid' => $this->businessId(), 'code' => 'custom-'.Str::lower(Str::random(8)), 'is_system' => false]);
 
-        return back()->with('success', 'Template "'.$tpl->name.'" added. Choose it as the default above, or per document.');
+        return back()->with('success', __('Template ":v1" added. Choose it as the default above, or per document.', ['v1' => $tpl->name]));
     }
 
     private function ownTemplate(string $id): DocumentTemplate
@@ -136,7 +136,7 @@ class DocumentSettingsController extends Controller
         $data = $request->validate($this->templateRules());
         $tpl->update($this->templateAttrs($data, $request));
 
-        return back()->with('success', 'Template updated.');
+        return back()->with('success', __('Template updated.'));
     }
 
     public function destroyTemplate(string $template)
@@ -144,14 +144,14 @@ class DocumentSettingsController extends Controller
         $tpl = $this->ownTemplate($template);
         $bid = $this->businessId();
         if (Document::where('businessid', $bid)->where('template_id', $tpl->id)->exists()) {
-            return back()->with('error', 'This template is used by documents; it is kept so they keep their look.');
+            return back()->with('error', __('This template is used by documents; it is kept so they keep their look.'));
         }
         if (in_array($tpl->code, [$this->settings->get($bid, 'documents.template'), $this->settings->get($bid, 'documents.receipt_template')], true)) {
-            return back()->with('error', 'This template is a default; choose another default first.');
+            return back()->with('error', __('This template is a default; choose another default first.'));
         }
         $tpl->delete();
 
-        return back()->with('success', 'Template deleted.');
+        return back()->with('success', __('Template deleted.'));
     }
 
     /** Sample invoice rendered with a template (not saved). */

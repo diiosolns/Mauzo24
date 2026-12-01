@@ -71,8 +71,7 @@ class CustomerAccountController extends Controller
 
         return $this->attempt(
             fn () => $this->sales->receiveCustomerPayment($this->businessId(), $c, (float) $data['amount'], $data['method'], $data['account_id'] ?? null, $data['reference'] ?? null, $data['invoices'] ?? null),
-            fn ($made) => 'Payment of '.number_format((float) $data['amount'], 2).' received and allocated to '.count($made).' invoice(s).'
-        );
+            fn ($made) => __('Payment of :v1 received and allocated to :v2 invoice(s).', ['v1' => number_format((float)$data['amount'],2), 'v2' => count($made)]));
     }
 
     public function terms(Request $request, string $customer)
@@ -86,6 +85,6 @@ class CustomerAccountController extends Controller
         $c->update($data);
         app(\App\Services\Audit\AuditLogger::class)->log('customer.terms_updated', $c, $old, $c->only(array_keys($data)));
 
-        return back()->with('success', 'Credit terms updated for '.$c->name.'.');
+        return back()->with('success', __('Credit terms updated for :v1.', ['v1' => $c->name]));
     }
 }

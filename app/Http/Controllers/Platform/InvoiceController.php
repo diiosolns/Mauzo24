@@ -56,7 +56,7 @@ class InvoiceController extends Controller
         ], $request->user());
         $this->audit->log('platform.invoice_created', $invoice, new: $invoice->only(['invoice_number', 'amount', 'kind']), businessid: $invoice->businessid);
 
-        return redirect()->route('platform.invoices.show', $invoice)->with('success', 'Invoice '.$invoice->invoice_number.' created.');
+        return redirect()->route('platform.invoices.show', $invoice)->with('success', __('Invoice :v1 created.', ['v1' => $invoice->invoice_number]));
     }
 
     public function void(Request $request, SubscriptionInvoice $invoice)
@@ -69,6 +69,6 @@ class InvoiceController extends Controller
         }
         $this->audit->log('platform.invoice_voided', $invoice, meta: ['reason' => $data['reason']], businessid: $invoice->businessid);
 
-        return back()->with('success', 'Invoice voided.');
+        return back()->with('success', __('Invoice voided.'));
     }
 }

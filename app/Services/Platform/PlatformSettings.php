@@ -45,7 +45,7 @@ class PlatformSettings
     public function set(string $key, mixed $value, ?int $actorId = null): void
     {
         if (! array_key_exists($key, config('platform.settings'))) {
-            throw new \InvalidArgumentException("Unknown setting [$key].");
+            throw new \InvalidArgumentException(__('Unknown setting [:v1].', ['v1' => $key]));
         }
         $stored = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
         PlatformSetting::updateOrCreate(['key' => $key], ['value' => $stored, 'updated_by' => $actorId]);

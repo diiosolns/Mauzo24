@@ -88,6 +88,6 @@ class SettingsController extends Controller
         $audit->log('platform.settings_updated', 'platform_settings',
             array_intersect_key($old, array_flip($changed)), array_intersect_key($new, array_flip($changed)), businessid: '');
 
-        return back()->with('success', count($changed).' setting(s) updated.');
+        return back()->with('success', __(':v1 setting(s) updated.', ['v1' => count($changed)]));
     }
 }

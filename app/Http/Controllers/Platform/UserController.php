@@ -75,14 +75,14 @@ class UserController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', "{$user->name} has been suspended and signed out.");
+        return back()->with('success', __(':v1 has been suspended and signed out.', ['v1' => $user->name]));
     }
 
     public function reactivate(Request $request, User $user)
     {
         $this->admin->reactivate($user, $request->user());
 
-        return back()->with('success', "{$user->name} has been reactivated.");
+        return back()->with('success', __(':v1 has been reactivated.', ['v1' => $user->name]));
     }
 
     public function grantRole(Request $request, User $user)
@@ -96,7 +96,7 @@ class UserController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Granted '.$this->access->roleLabel($data['role']).'.');
+        return back()->with('success', __('Granted :v1.', ['v1' => $this->access->roleLabel($data['role'])]));
     }
 
     public function revokeRole(Request $request, User $user, string $role)
@@ -107,7 +107,7 @@ class UserController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Revoked '.$this->access->roleLabel($role).'.');
+        return back()->with('success', __('Revoked :v1.', ['v1' => $this->access->roleLabel($role)]));
     }
 
     public function resetAccess(Request $request, User $user)
@@ -118,6 +118,6 @@ class UserController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('reset_link', $link)->with('success', 'Access reset link generated. Previous unused links were invalidated.');
+        return back()->with('reset_link', $link)->with('success', __('Access reset link generated. Previous unused links were invalidated.'));
     }
 }

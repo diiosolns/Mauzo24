@@ -96,7 +96,7 @@ class WakalaTransController extends Controller
 
         $this->audit->log('wakala.transaction_created', $trans, new: $trans->only(['agentid', 'amount', 'type']));
 
-        return redirect()->route('wakala.transactions')->with('success', 'Transaction added successfully');
+        return redirect()->route('wakala.transactions')->with('success', __('Transaction added successfully'));
     }
 
     /**
@@ -111,7 +111,7 @@ class WakalaTransController extends Controller
             $trans = DB::transaction(function () use ($id, $balances, $businessid) {
                 $wakalaTrans = WakalaTrans::forBusiness($businessid)->lockForUpdate()->findOrFail($id);
                 if ($wakalaTrans->status === 'Reversed') {
-                    throw new \RuntimeException('This transaction has already been reversed.');
+                    throw new \RuntimeException(__('This transaction has already been reversed.'));
                 }
                 $wakalaInfo = $balances->lockAgent($businessid, $wakalaTrans->agentid);
 
@@ -136,7 +136,7 @@ class WakalaTransController extends Controller
 
         $this->audit->log('wakala.transaction_reversed', $trans, ['status' => 'Active'], ['status' => 'Reversed']);
 
-        return redirect()->route('wakala.transactions')->with('success', 'Transaction reversed; the float was restored and the entry kept for audit.');
+        return redirect()->route('wakala.transactions')->with('success', __('Transaction reversed; the float was restored and the entry kept for audit.'));
     }
 
     /**

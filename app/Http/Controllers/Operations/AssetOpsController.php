@@ -45,14 +45,14 @@ class AssetOpsController extends Controller
         $a->update(array_merge($data, ['buying_price' => (string) $data['buying_price'], 'acquired_date' => $data['acquired_date']]));
         app(\App\Services\Audit\AuditLogger::class)->log('asset.updated', $a, $old, $a->only(array_keys($data)));
 
-        return back()->with('success', 'Asset updated.');
+        return back()->with('success', __('Asset updated.'));
     }
 
     public function depreciate(Request $request, string $asset)
     {
         $a = $this->asset($asset);
 
-        return $this->attempt(fn () => $this->assets->depreciate($a, $request->user()), fn ($e) => 'Book value set to '.number_format($e->value_after, 2).' (straight-line).');
+        return $this->attempt(fn () => $this->assets->depreciate($a, $request->user()), fn ($e) => __('Book value set to :v1 (straight-line).', ['v1' => number_format($e->value_after,2)]));
     }
 
     public function revalue(Request $request, string $asset)
@@ -60,7 +60,7 @@ class AssetOpsController extends Controller
         $a = $this->asset($asset);
         $data = $request->validate(['value' => ['required', 'numeric', 'min:0'], 'note' => ['required', 'string', 'max:500']]);
 
-        return $this->attempt(fn () => $this->assets->revalue($a, (float) $data['value'], $data['note'], $request->user()), 'Asset revalued.');
+        return $this->attempt(fn () => $this->assets->revalue($a, (float) $data['value'], $data['note'], $request->user()), __('Asset revalued.'));
     }
 
     public function dispose(Request $request, string $asset)
@@ -70,6 +70,6 @@ class AssetOpsController extends Controller
             'account_id' => $this->accountRule(), 'date' => ['nullable', 'date']]);
 
         return $this->attempt(fn () => $this->assets->dispose($a, (float) $data['proceeds'], $data['reason'], $request->user(), $data['account_id'] ?? null, $data['date'] ?? null),
-            fn ($e) => 'Asset disposed: '.$e->note.'.');
+            fn ($e) => __('Asset disposed: :v1.', ['v1' => $e->note]));
     }
 }

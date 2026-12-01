@@ -86,7 +86,7 @@ class StockController extends Controller
 
         return $this->attempt(fn () => $this->inventory->adjust($p, $data['type'], (float) $data['qty'], isset($data['unit_cost']) ? (float) $data['unit_cost'] : null,
             $data['reason'], $data['location_id'] ?? null, $data['batch_id'] ?? null, ['batch_no' => $data['batch_no'] ?? null, 'expiry_date' => $data['expiry_date'] ?? null]),
-            fn ($m) => (config('operations.stock_movement_types')[$m->movement_type] ?? $m->movement_type).': '.rtrim(rtrim(number_format(abs($m->quantity), 2), '0'), '.').' '.$p->name.' recorded.');
+            fn ($m) => __(':v1: :v2 :v3 recorded.', ['v1' => (config('operations.stock_movement_types')[$m->movement_type]??$m->movement_type), 'v2' => rtrim(rtrim(number_format(abs($m->quantity),2),'0'),'.'), 'v3' => $p->name]));
     }
 
     public function transfer(Request $request)
@@ -99,8 +99,7 @@ class StockController extends Controller
         ]);
         $p = $this->product((string) $data['product_id']);
 
-        return $this->attempt(fn () => $this->ledger->transfer($p, (float) $data['qty'], (int) $data['from_location_id'], (int) $data['to_location_id'], $data['note'] ?? null),
-            'Transferred '.$data['qty'].' × '.$p->name.'.');
+        return $this->attempt(fn () => $this->ledger->transfer($p, (float) $data['qty'], (int) $data['from_location_id'], (int) $data['to_location_id'], $data['note'] ?? null), __('Transferred :v1 × :v2.', ['v1' => $data['qty'], 'v2' => $p->name]));
     }
 
     public function valuation(Request $request)

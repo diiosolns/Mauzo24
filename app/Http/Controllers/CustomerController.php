@@ -76,7 +76,7 @@ class CustomerController extends Controller
             DB::commit();
 
             // Step 6: Redirect with success message
-            return redirect()->route('customer.index')->with('success', 'Customer added successfully!');
+            return redirect()->route('customer.index')->with('success', __('Customer added successfully!'));
 
         } catch (\Exception $e) {
             // Rollback the transaction in case of any failure
@@ -146,7 +146,7 @@ class CustomerController extends Controller
         $customer = Customer::forCurrentBusiness()->find($id); // was unscoped
 
         if (! $customer) {
-            return redirect()->back()->with('error', 'Account not found.');
+            return redirect()->back()->with('error', __('Account not found.'));
         }
         // Phase 3: need the permission for the record's current AND new type.
         $this->requirePermission($this->permissionFor($customer->type));
@@ -161,7 +161,7 @@ class CustomerController extends Controller
             'location' => $request->input('location'),
         ]);
 
-        return redirect()->back()->with('success', 'Record updated successfully.');
+        return redirect()->back()->with('success', __('Record updated successfully.'));
     }
 
     /**
@@ -178,7 +178,7 @@ class CustomerController extends Controller
         app(AuditLogger::class)->log('customer.deleted', $customer, $customer->toArray());
 
         // Redirect with a success message
-        return redirect()->route('customer.index')->with('success', 'Record deleted successfully.');
+        return redirect()->route('customer.index')->with('success', __('Record deleted successfully.'));
     }
 
     private function permissionFor(?string $type): string

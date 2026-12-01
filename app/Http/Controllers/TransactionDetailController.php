@@ -70,6 +70,6 @@ class TransactionDetailController extends Controller
 
         return redirect()
             ->back()
-            ->with('success', 'Item deleted and total updated successfully.');
+            ->with('success', __('Item deleted and total updated successfully.'));
     }
 }

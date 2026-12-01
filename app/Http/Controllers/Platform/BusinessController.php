@@ -79,7 +79,7 @@ class BusinessController extends Controller
 
         $business = $this->admin->register($request->businessData(), $ownerId, $newOwner, $request->user(), $request->boolean('start_trial', true));
 
-        return redirect()->route('platform.businesses.show', $business)->with('success', "Business {$business->businessid} registered.");
+        return redirect()->route('platform.businesses.show', $business)->with('success', __('Business :v1 registered.', ['v1' => $business->businessid]));
     }
 
     public function show(Business $business, SubscriptionService $subs)
@@ -121,7 +121,7 @@ class BusinessController extends Controller
         app(\App\Services\Audit\AuditLogger::class)->log('platform.business_updated', $business, $old, $business->only(array_keys($old)),
             businessid: $business->businessid, userId: $request->user()->id);
 
-        return redirect()->route('platform.businesses.show', $business)->with('success', 'Business profile updated.');
+        return redirect()->route('platform.businesses.show', $business)->with('success', __('Business profile updated.'));
     }
 
     public function status(Request $request, Business $business)
@@ -137,7 +137,7 @@ class BusinessController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Business is now '.strtolower($business->fresh()->status).'.');
+        return back()->with('success', __('Business is now :v1.', ['v1' => strtolower($business->fresh()->status)]));
     }
 
     public function transfer(Request $request, Business $business)

@@ -73,7 +73,7 @@ class DropdownController extends Controller
             DB::commit();
 
             // Step 6: Redirect with success message
-            return redirect()->route('dropdown.index')->with('success', 'Record added successfully!');
+            return redirect()->route('dropdown.index')->with('success', __('Record added successfully!'));
 
         } catch (\Exception $e) {
             // Rollback the transaction in case of any failure
@@ -104,6 +104,6 @@ class DropdownController extends Controller
         // Redirect back with success message
         return redirect()
             ->route('dropdown.index')
-            ->with('success', 'Record deleted successfully.');
+            ->with('success', __('Record deleted successfully.'));
     }
 }

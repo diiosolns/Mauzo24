@@ -50,7 +50,7 @@ class DocumentNumberer
                 return $number;
             }
         }
-        throw new \RuntimeException('Could not allocate a document number; check the numbering settings.');
+        throw new \RuntimeException(__('Could not allocate a document number; check the numbering settings.'));
     }
 
     /** Update prefix / padding / next number (only forward, never to a used number). */

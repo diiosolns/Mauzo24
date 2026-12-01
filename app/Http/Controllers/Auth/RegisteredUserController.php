@@ -26,7 +26,7 @@ class RegisteredUserController extends Controller
     public function create(): View|RedirectResponse
     {
         if (! app(\App\Services\Platform\PlatformSettings::class)->bool('flags.registration_open')) {
-            return redirect()->route('login')->withErrors(['phone' => 'New registrations are currently closed. Please contact support.']);
+            return redirect()->route('login')->withErrors(['phone' => __('New registrations are currently closed. Please contact support.')]);
         }
 
         return view('auth.register');
@@ -45,7 +45,7 @@ class RegisteredUserController extends Controller
     {
         $settings = app(\App\Services\Platform\PlatformSettings::class);
         if (! $settings->bool('flags.registration_open')) {
-            return redirect()->route('login')->withErrors(['phone' => 'New registrations are currently closed. Please contact support.']);
+            return redirect()->route('login')->withErrors(['phone' => __('New registrations are currently closed. Please contact support.')]);
         }
 
         $request->validate([

@@ -291,7 +291,7 @@ class RoleManager
             ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
             ->exists();
         if ($exists) {
-            throw ValidationException::withMessages(['name' => 'A role with this name already exists.']);
+            throw ValidationException::withMessages(['name' => __('A role with this name already exists.')]);
         }
     }
 

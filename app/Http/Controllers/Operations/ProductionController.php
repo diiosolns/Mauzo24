@@ -54,7 +54,7 @@ class ProductionController extends Controller
 
         return $this->attempt(fn () => $this->production->run($this->businessId(), (int) $data['product_id'], (float) $data['qty'], $request->user(),
             $materials ?: null, (float) ($data['extra_cost'] ?? 0), $data['location_id'] ?? null, $data['remarks'] ?? null),
-            fn ($run) => 'Production '.$run->productionid.' posted: '.$run->qnty.' units at '.number_format((float) $run->unit_cost, 2).' each.', fn ($run) => route('ops.production.show', $run->id));
+            fn ($run) => __('Production :v1 posted: :v2 units at :v3 each.', ['v1' => $run->productionid, 'v2' => $run->qnty, 'v3' => number_format((float)$run->unit_cost,2)]), fn ($run) => route('ops.production.show', $run->id));
     }
 
     public function show(string $run)
@@ -70,7 +70,7 @@ class ProductionController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $r = Production::where('businessid', $this->businessId())->findOrFail($run);
 
-        return $this->attempt(fn () => $this->production->cancel($r, $request->user(), $data['reason']), 'Production '.$r->productionid.' cancelled; stock restored.');
+        return $this->attempt(fn () => $this->production->cancel($r, $request->user(), $data['reason']), __('Production :v1 cancelled; stock restored.', ['v1' => $r->productionid]));
     }
 
     public function recipes(Request $request)
@@ -90,13 +90,13 @@ class ProductionController extends Controller
             'material_qty' => ['required', 'numeric', 'gt:0'], 'output_qty' => ['required', 'numeric', 'gt:0']]);
 
         return $this->attempt(fn () => $this->production->saveRecipeLine($this->businessId(), (int) $data['product_id'], (int) $data['material_id'],
-            (float) $data['material_qty'], (float) $data['output_qty'], $request->user()), 'Recipe updated.');
+            (float) $data['material_qty'], (float) $data['output_qty'], $request->user()), __('Recipe updated.'));
     }
 
     public function deleteRecipe(string $ratio)
     {
         Ratio::where('businessid', $this->businessId())->where('type', Ratio::MATERIAL_TO_PRODUCT)->findOrFail($ratio)->update(['status' => 'Inactive']);
 
-        return back()->with('success', 'Material removed from the recipe.');
+        return back()->with('success', __('Material removed from the recipe.'));
     }
 }

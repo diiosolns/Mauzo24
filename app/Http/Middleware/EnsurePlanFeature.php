@@ -22,7 +22,7 @@ class EnsurePlanFeature
             $label = config("platform.features.$feature.label", $feature);
             $target = $this->context->canManage() ? route('billing.index') : route('dashboard');
 
-            return redirect($target)->with('error', "{$label} is not included in your current plan.");
+            return redirect($target)->with('error', __(':v1 is not included in your current plan.', ['v1' => $label]));
         }
 
         return $next($request);

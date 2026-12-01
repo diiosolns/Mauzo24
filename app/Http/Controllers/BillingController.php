@@ -87,7 +87,7 @@ class BillingController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('billing.index')->with('success', "Payment reference submitted ({$payment->reference}). We will confirm it after checking the statement.");
+        return redirect()->route('billing.index')->with('success', __('Payment reference submitted (:v1). We will confirm it after checking the statement.', ['v1' => $payment->reference]));
     }
 
     public function invoice(SubscriptionInvoice $invoice)

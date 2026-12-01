@@ -44,7 +44,7 @@ class ProfileController extends Controller
         $user->save();
         app(AuditLogger::class)->log('user.profile_updated', $user, $old, $user->only(['name', 'email']));
 
-        return Redirect::route('profile.edit')->with('status', 'profile-updated');
+        return Redirect::route('profile.edit')->with('status', __('profile-updated'));
     }
 
     /**

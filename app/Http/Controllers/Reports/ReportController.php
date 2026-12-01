@@ -150,7 +150,7 @@ class ReportController extends Controller
         $s->save();
         app(\App\Services\Audit\AuditLogger::class)->log('report.schedule_created', $s, new: $s->only(['report_key', 'frequency', 'recipients', 'format']));
 
-        return redirect()->route('reports.schedules.index')->with('success', 'Scheduled. First e-mail: '.$s->next_run_at->format('D d M Y H:i').'.');
+        return redirect()->route('reports.schedules.index')->with('success', __('Scheduled. First e-mail: :v1.', ['v1' => $s->next_run_at->format('D d M Y H:i')]));
     }
 
     private function schedule(Request $request, string $id): ReportSchedule
@@ -180,7 +180,7 @@ class ReportController extends Controller
         app(\App\Services\Audit\AuditLogger::class)->log('report.schedule_deleted', $s, old: $s->only(['report_key', 'frequency', 'recipients']));
         $s->delete();
 
-        return back()->with('success', 'Schedule deleted.');
+        return back()->with('success', __('Schedule deleted.'));
     }
 
     public function runSchedule(Request $request, string $schedule)

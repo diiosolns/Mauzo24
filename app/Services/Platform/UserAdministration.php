@@ -19,13 +19,13 @@ class UserAdministration
     public function suspend(User $target, string $reason, User $actor): void
     {
         if ($target->id === $actor->id) {
-            throw new RuntimeException('You cannot suspend your own account.');
+            throw new RuntimeException(__('You cannot suspend your own account.'));
         }
         if ($this->access->isSuperAdmin($target) && ! $this->access->isSuperAdmin($actor)) {
-            throw new RuntimeException('Only the platform owner can suspend a platform owner.');
+            throw new RuntimeException(__('Only the platform owner can suspend a platform owner.'));
         }
         if ($this->access->isSuperAdmin($target) && $this->access->superAdminCount() <= 1) {
-            throw new RuntimeException('The last platform owner cannot be suspended.');
+            throw new RuntimeException(__('The last platform owner cannot be suspended.'));
         }
 
         $target->forceFill(['status' => 'Suspended', 'suspended_at' => now(), 'suspension_reason' => $reason, 'remember_token' => null])->save();
@@ -47,7 +47,7 @@ class UserAdministration
     public function issueAccessReset(User $target, User $actor): string
     {
         if ($this->access->isSuperAdmin($target) && ! $this->access->isSuperAdmin($actor)) {
-            throw new RuntimeException('Only the platform owner can reset a platform owner\'s access.');
+            throw new RuntimeException(__('Only the platform owner can reset a platform owner\'s access.'));
         }
 
         $plain = Str::random(48);

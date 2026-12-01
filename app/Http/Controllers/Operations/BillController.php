@@ -54,7 +54,7 @@ class BillController extends Controller
         ]);
         $bill = $this->bill($transid);
 
-        return $this->attempt(fn () => $this->purchases->payBill($bill, $data), fn ($p) => 'Payment '.$p->receipt_no.' of '.number_format($p->amount, 2).' recorded.');
+        return $this->attempt(fn () => $this->purchases->payBill($bill, $data), fn ($p) => __('Payment :v1 of :v2 recorded.', ['v1' => $p->receipt_no, 'v2' => number_format($p->amount,2)]));
     }
 
     public function storeReturn(Request $request, string $transid)
@@ -68,7 +68,7 @@ class BillController extends Controller
         $refund = $data['settlement'] === 'refund' ? ['method' => $data['refund_method'], 'account_id' => $data['refund_account_id'] ?? null] : null;
 
         return $this->attempt(fn () => $this->purchases->returnToSupplier($bill, array_filter($data['qty'], fn ($q) => (float) $q > 0), $request->user(), $data['reason'], $refund),
-            fn ($r) => 'Debit note #'.$r->transid.' recorded; stock returned to the supplier.', fn ($r) => route('ops.bills.show', $r->transid));
+            fn ($r) => __('Debit note #:v1 recorded; stock returned to the supplier.', ['v1' => $r->transid]), fn ($r) => route('ops.bills.show', $r->transid));
     }
 
     public function cancel(Request $request, string $transid)
@@ -76,6 +76,6 @@ class BillController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $bill = $this->bill($transid);
 
-        return $this->attempt(fn () => $this->purchases->cancelBill($bill, $request->user(), $data['reason']), 'Supplier invoice #'.$transid.' cancelled.');
+        return $this->attempt(fn () => $this->purchases->cancelBill($bill, $request->user(), $data['reason']), __('Supplier invoice #:v1 cancelled.', ['v1' => $transid]));
     }
 }

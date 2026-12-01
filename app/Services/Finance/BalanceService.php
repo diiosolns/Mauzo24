@@ -17,14 +17,14 @@ class BalanceService
     public function lockBankAccount(string $businessid, int|string $id): BankInfo
     {
         return BankInfo::forBusiness($businessid)->whereKey($id)->lockForUpdate()->firstOr(
-            fn () => throw new RuntimeException('Bank account not found.')
+            fn () => throw new RuntimeException(__('Bank account not found.'))
         );
     }
 
     public function lockAgent(string $businessid, int|string $id): WakalaInfo
     {
         return WakalaInfo::forBusiness($businessid)->whereKey($id)->lockForUpdate()->firstOr(
-            fn () => throw new RuntimeException('Agent not found.')
+            fn () => throw new RuntimeException(__('Agent not found.'))
         );
     }
 

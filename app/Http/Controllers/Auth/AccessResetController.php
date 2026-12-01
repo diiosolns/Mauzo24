@@ -36,6 +36,6 @@ class AccessResetController extends Controller
 
         $this->users->consumeAccessReset($reset, $request->input('password'));
 
-        return redirect()->route('login')->with('status', 'Your password has been reset. You can now sign in.');
+        return redirect()->route('login')->with('status', __('Your password has been reset. You can now sign in.'));
     }
 }

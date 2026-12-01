@@ -67,8 +67,7 @@ class PaymentController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('platform.payments.show', $payment)->with('success',
-            'Payment '.$payment->reference.' recorded'.($request->boolean('verify_now') ? ' and verified.' : ' — awaiting verification.'));
+        return redirect()->route('platform.payments.show', $payment)->with('success', __('Payment :v1 recorded:v2', ['v1' => $payment->reference, 'v2' => ($request->boolean('verify_now')?' and verified.':' — awaiting verification.')]));
     }
 
     public function show(Payment $payment)
@@ -84,14 +83,14 @@ class PaymentController extends Controller
     {
         $data = $request->validate(['note' => 'nullable|string|max:500']);
 
-        return $this->attempt(fn () => $this->payments->verify($payment, $request->user(), $data['note'] ?? null), 'Payment verified; receipt issued.');
+        return $this->attempt(fn () => $this->payments->verify($payment, $request->user(), $data['note'] ?? null), __('Payment verified; receipt issued.'));
     }
 
     public function reject(Request $request, Payment $payment)
     {
         $data = $request->validate(['reason' => 'required|string|max:500']);
 
-        return $this->attempt(fn () => $this->payments->reject($payment, $request->user(), $data['reason']), 'Payment rejected; the business owner was notified.');
+        return $this->attempt(fn () => $this->payments->reject($payment, $request->user(), $data['reason']), __('Payment rejected; the business owner was notified.'));
     }
 
     public function refund(Request $request, Payment $payment)
@@ -102,14 +101,14 @@ class PaymentController extends Controller
             'refund_reference' => 'nullable|string|max:100',
         ]);
 
-        return $this->attempt(fn () => $this->payments->refund($payment, (float) $data['amount'], $data['reason'], $data['refund_reference'] ?? null, $request->user()), 'Refund recorded.');
+        return $this->attempt(fn () => $this->payments->refund($payment, (float) $data['amount'], $data['reason'], $data['refund_reference'] ?? null, $request->user()), __('Refund recorded.'));
     }
 
     public function reconcile(Request $request, Payment $payment)
     {
         $data = $request->validate(['invoice_id' => 'required|integer|exists:subscription_invoices,id']);
 
-        return $this->attempt(fn () => $this->payments->reconcile($payment, SubscriptionInvoice::findOrFail($data['invoice_id']), $request->user()), 'Payment reconciled to the invoice.');
+        return $this->attempt(fn () => $this->payments->reconcile($payment, SubscriptionInvoice::findOrFail($data['invoice_id']), $request->user()), __('Payment reconciled to the invoice.'));
     }
 
     /** Read-only view of the legacy subscription_payment table. */

@@ -59,7 +59,7 @@ class WakalaInfoController extends Controller
             'status' => 'Active',
         ]);
 
-        return redirect()->back()->with('success', 'Agent added successfully.');
+        return redirect()->back()->with('success', __('Agent added successfully.'));
     }
 
     /**
@@ -70,7 +70,7 @@ class WakalaInfoController extends Controller
         $wakalaInfo = WakalaInfo::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$wakalaInfo) {
-            return redirect()->back()->with('error', 'Agent not found.');
+            return redirect()->back()->with('error', __('Agent not found.'));
         }
 
         //return view('backend.wakala.edit', compact('wakalaInfo'));
@@ -86,7 +86,7 @@ class WakalaInfoController extends Controller
         $wakalaInfo = WakalaInfo::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$wakalaInfo) {
-            return redirect()->back()->with('error', 'Agent not found.');
+            return redirect()->back()->with('error', __('Agent not found.'));
         }
 
         // Update the existing WakalaInfo record
@@ -104,7 +104,7 @@ class WakalaInfoController extends Controller
 
         app(AuditLogger::class)->log('wakala.agent_updated', $wakalaInfo, $old, $wakalaInfo->only(array_keys($old)));
 
-        return redirect()->back()->with('success', 'Agent updated successfully.');
+        return redirect()->back()->with('success', __('Agent updated successfully.'));
     }
 
 
@@ -145,13 +145,13 @@ class WakalaInfoController extends Controller
         });
 
         if ($result === null) {
-            return redirect()->back()->with('error', 'Agent not found.');
+            return redirect()->back()->with('error', __('Agent not found.'));
         }
 
         [$wakalaInfo, $old] = $result;
         app(AuditLogger::class)->log('wakala.capital_changed', $wakalaInfo, $old, $wakalaInfo->only(['capital', 'balance']), ['action' => $request->action, 'type' => $request->type, 'amount' => $request->amount]);
 
-        return redirect()->back()->with('success', 'Agent capital updated successfully.');
+        return redirect()->back()->with('success', __('Agent capital updated successfully.'));
     }
 
     /**
@@ -162,12 +162,12 @@ class WakalaInfoController extends Controller
         $wakalaInfo = WakalaInfo::forCurrentBusiness()->find($id); // was unscoped
 
         if (!$wakalaInfo) {
-            return redirect()->back()->with('error', 'Agent not found.');
+            return redirect()->back()->with('error', __('Agent not found.'));
         }
 
         $wakalaInfo->delete();
         app(AuditLogger::class)->log('wakala.agent_deleted', $wakalaInfo, $wakalaInfo->toArray());
 
-        return redirect()->route('wakala.info')->with('success', 'Agent deleted successfully.');
+        return redirect()->route('wakala.info')->with('success', __('Agent deleted successfully.'));
     }
 }

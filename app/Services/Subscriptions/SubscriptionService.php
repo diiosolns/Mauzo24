@@ -122,7 +122,7 @@ class SubscriptionService
     {
         $price->loadMissing('plan');
         if (! $price->is_active || ! $price->plan->is_active) {
-            throw new RuntimeException('This plan or billing cycle is not available.');
+            throw new RuntimeException(__('This plan or billing cycle is not available.'));
         }
 
         return DB::transaction(function () use ($businessid, $price, $actor, $approveNow, $notes) {
@@ -194,7 +194,7 @@ class SubscriptionService
     public function approve(Sub $sub, ?User $actor, string $event = 'approved'): Sub
     {
         if ($sub->status !== Sub::PENDING) {
-            throw new RuntimeException('Only pending subscriptions can be approved.');
+            throw new RuntimeException(__('Only pending subscriptions can be approved.'));
         }
 
         return DB::transaction(function () use ($sub, $actor, $event) {
@@ -286,7 +286,7 @@ class SubscriptionService
     public function suspend(Sub $sub, ?User $actor, string $reason): void
     {
         if (! in_array($sub->status, [Sub::TRIAL, Sub::ACTIVE, Sub::GRACE, Sub::EXPIRED], true)) {
-            throw new RuntimeException('This subscription cannot be suspended.');
+            throw new RuntimeException(__('This subscription cannot be suspended.'));
         }
         $from = $sub->status;
         $sub->update(['status' => Sub::SUSPENDED, 'suspended_at' => now()]);
@@ -296,7 +296,7 @@ class SubscriptionService
     public function reactivate(Sub $sub, ?User $actor): void
     {
         if ($sub->status !== Sub::SUSPENDED) {
-            throw new RuntimeException('Only suspended subscriptions can be reactivated.');
+            throw new RuntimeException(__('Only suspended subscriptions can be reactivated.'));
         }
         $to = match (true) {
             $sub->trial_ends_at !== null && $sub->trial_ends_at->isFuture() => Sub::TRIAL,

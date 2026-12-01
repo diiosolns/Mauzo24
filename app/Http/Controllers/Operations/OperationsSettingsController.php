@@ -34,6 +34,6 @@ class OperationsSettingsController extends Controller
         ], $request->user()->id);
         app(\App\Services\Audit\AuditLogger::class)->log('settings.operations_updated', meta: ['before' => $before, 'after' => $settings->all($this->businessId())]);
 
-        return back()->with('success', 'Operations settings saved.');
+        return back()->with('success', __('Operations settings saved.'));
     }
 }

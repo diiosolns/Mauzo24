@@ -52,6 +52,6 @@ abstract class Controller
 
         $message = $domain ? $e->getMessage() : 'The operation could not be completed. Please try again or contact support.';
 
-        return back()->withInput()->withErrors(['error' => 'An error occurred: '.$message]);
+        return back()->withInput()->withErrors(['error' => __('An error occurred: :v1', ['v1' => $message])]);
     }
 }

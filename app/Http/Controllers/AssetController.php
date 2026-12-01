@@ -84,7 +84,7 @@ class AssetController extends Controller
         // Step 5: Commit the transaction
 
         // Redirect back with success message
-        return redirect()->route('asset.index')->with('success', 'Asset added successfully');
+        return redirect()->route('asset.index')->with('success', __('Asset added successfully'));
     }
 
 
@@ -104,7 +104,7 @@ class AssetController extends Controller
         app(AuditLogger::class)->log('asset.deleted', $asset, $asset->toArray());
 
         // Redirect with a success message
-        return redirect()->route('asset.index')->with('success', 'Asset deleted successfully.');
+        return redirect()->route('asset.index')->with('success', __('Asset deleted successfully.'));
     }
 
 

@@ -69,14 +69,14 @@ class ReportScheduleService
     {
         $list = array_values(array_unique(array_filter(array_map('trim', preg_split('/[,;\s]+/', $raw) ?: []))));
         if (! $list) {
-            throw new RuntimeException('Enter at least one e-mail address.');
+            throw new RuntimeException(__('Enter at least one e-mail address.'));
         }
         if (count($list) > (int) config('reports.schedules.max_recipients', 10)) {
-            throw new RuntimeException('At most '.config('reports.schedules.max_recipients').' recipients.');
+            throw new RuntimeException(__('At most :v1 recipients.', ['v1' => config('reports.schedules.max_recipients')]));
         }
         foreach ($list as $e) {
             if (! filter_var($e, FILTER_VALIDATE_EMAIL)) {
-                throw new RuntimeException('"'.$e.'" is not a valid e-mail address.');
+                throw new RuntimeException(__('":v1" is not a valid e-mail address.', ['v1' => $e]));
             }
         }
 

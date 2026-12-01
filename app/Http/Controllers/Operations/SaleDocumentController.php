@@ -83,7 +83,7 @@ class SaleDocumentController extends Controller
     {
         $sale = $this->sale($transid);
 
-        return $this->attempt(fn () => $this->sales->approve($sale, $request->user()), 'Sale #'.$transid.' approved; stock has been issued.');
+        return $this->attempt(fn () => $this->sales->approve($sale, $request->user()), __('Sale #:v1 approved; stock has been issued.', ['v1' => $transid]));
     }
 
     public function reject(Request $request, string $transid)
@@ -91,7 +91,7 @@ class SaleDocumentController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $sale = $this->sale($transid);
 
-        return $this->attempt(fn () => $this->sales->reject($sale, $request->user(), $data['reason']), 'Sale #'.$transid.' rejected; any payments were reversed.');
+        return $this->attempt(fn () => $this->sales->reject($sale, $request->user(), $data['reason']), __('Sale #:v1 rejected; any payments were reversed.', ['v1' => $transid]));
     }
 
     public function cancel(Request $request, string $transid)
@@ -99,7 +99,7 @@ class SaleDocumentController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $sale = $this->sale($transid);
 
-        return $this->attempt(fn () => $this->sales->cancel($sale, $request->user(), $data['reason']), 'Sale #'.$transid.' cancelled; stock returned and payments reversed.');
+        return $this->attempt(fn () => $this->sales->cancel($sale, $request->user(), $data['reason']), __('Sale #:v1 cancelled; stock returned and payments reversed.', ['v1' => $transid]));
     }
 
     public function storeReturn(Request $request, string $transid)
@@ -117,7 +117,7 @@ class SaleDocumentController extends Controller
 
         return $this->attempt(
             fn () => $this->sales->createReturn($sale, array_filter($data['qty'], fn ($q) => (float) $q > 0), $request->user(), $data['reason'], $refund, (bool) ($data['restock'] ?? true)),
-            fn ($r) => 'Return #'.$r->transid.' recorded'.($refund ? ' and refunded.' : ' as customer credit.'),
+            fn ($r) => __('Return #:v1 recorded:v2', ['v1' => $r->transid, 'v2' => ($refund?' and refunded.':' as customer credit.')]),
             fn ($r) => route('ops.sales.show', $r->transid)
         );
     }
@@ -136,7 +136,7 @@ class SaleDocumentController extends Controller
 
         return $this->attempt(
             fn () => $this->sales->exchange($sale, array_filter($data['qty'], fn ($q) => (float) $q > 0), $data['items'], $extra, $request->user(), $data['reason']),
-            fn ($r) => 'Exchange done: return #'.$r[0]->transid.', new sale #'.$r[1]->transid.'.',
+            fn ($r) => __('Exchange done: return #:v1, new sale #:v2.', ['v1' => $r[0]->transid, 'v2' => $r[1]->transid]),
             fn ($r) => route('ops.sales.show', $r[1]->transid)
         );
     }
@@ -156,7 +156,7 @@ class SaleDocumentController extends Controller
             $sale->forceFill(['payment' => (float) $sale->amountpaid + 0.009 >= (float) $sale->amounttotal ? 'Paid' : 'Pending'])->save();
 
             return $p;
-        }, fn ($p) => 'Payment '.$p->receipt_no.' of '.number_format($p->amount, 2).' recorded.');
+        }, fn ($p) => __('Payment :v1 of :v2 recorded.', ['v1' => $p->receipt_no, 'v2' => number_format($p->amount,2)]));
     }
 
     public function reversePayment(Request $request, string $payment, DocumentPayments $payments)
@@ -164,6 +164,6 @@ class SaleDocumentController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
         $row = TransactionPayment::where('businessid', $this->businessId())->findOrFail($payment);
 
-        return $this->attempt(fn () => $payments->reverse($row, $data['reason']), 'Payment '.$row->receipt_no.' reversed.');
+        return $this->attempt(fn () => $payments->reverse($row, $data['reason']), __('Payment :v1 reversed.', ['v1' => $row->receipt_no]));
     }
 }

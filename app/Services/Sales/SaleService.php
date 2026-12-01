@@ -52,20 +52,20 @@ class SaleService
     public function create(string $businessid, array $data, User $user): Transaction
     {
         if (empty($data['items'])) {
-            throw new RuntimeException('Add at least one item to the sale.');
+            throw new RuntimeException(__('Add at least one item to the sale.'));
         }
         $customerId = (int) ($data['customer_id'] ?? 0);
         $customer = $customerId ? Customer::where('businessid', $businessid)->where('type', 'Customer')->find($customerId) : null;
         if ($customerId && ! $customer) {
-            throw new RuntimeException('Customer not found.');
+            throw new RuntimeException(__('Customer not found.'));
         }
 
         $products = Product::where('businessid', $businessid)->whereIn('id', collect($data['items'])->pluck('product_id'))->get()->keyBy('id');
         $lines = [];
         foreach (array_values($data['items']) as $i => $item) {
-            $product = $products[$item['product_id']] ?? throw new RuntimeException('Product not found in this business.');
+            $product = $products[$item['product_id']] ?? throw new RuntimeException(__('Product not found in this business.'));
             if ((float) $item['qty'] <= 0) {
-                throw new RuntimeException("Quantity for {$product->name} must be greater than zero.");
+                throw new RuntimeException(__('Quantity for :v1 must be greater than zero.', ['v1' => $product->name]));
             }
             $lines[$i] = ['qty' => (float) $item['qty'], 'unit_price' => (float) $item['unit_price'], 'discount' => (float) ($item['discount'] ?? 0),
                 'tax_exempt' => (bool) $product->tax_exempt, 'product' => $product];
@@ -92,13 +92,13 @@ class SaleService
             }
             $payments = $payments->filter(fn ($p) => $p['amount'] > 0)->values();
             if ($excess > 0.009) {
-                throw new RuntimeException('Non-cash payments exceed the sale total.');
+                throw new RuntimeException(__('Non-cash payments exceed the sale total.'));
             }
             $paid = round($payments->sum('amount'), 2);
         }
         $credit = round($priced['total'] - $paid, 2);
         if ($credit > 0.009 && ! $customer) {
-            throw new RuntimeException('Credit sales (not fully paid) need a registered customer.');
+            throw new RuntimeException(__('Credit sales (not fully paid) need a registered customer.'));
         }
 
         // Approval rules (users with sales.approve are never held).
@@ -114,7 +114,7 @@ class SaleService
             $limit = $customer?->credit_limit;
             if ($limit !== null && $this->customerBalance($businessid, $customer->id) + $credit > (float) $limit + 0.009) {
                 if ($s['sales.credit_limit_action'] === 'block' && ! $canApprove) {
-                    throw new RuntimeException("This sale would take {$customer->name} over their credit limit of ".number_format((float) $limit).'.');
+                    throw new RuntimeException(__('This sale would take :v1 over their credit limit of :v2.', ['v1' => $customer->name, 'v2' => number_format((float)$limit)]));
                 }
                 $reasons[] = 'credit limit of '.number_format((float) $limit).' exceeded';
             }
@@ -171,7 +171,7 @@ class SaleService
         return DB::transaction(function () use ($sale, $user) {
             $sale = $this->lockDoc($sale);
             if ($sale->status !== DocumentStatus::PENDING) {
-                throw new RuntimeException('Only sales awaiting approval can be approved.');
+                throw new RuntimeException(__('Only sales awaiting approval can be approved.'));
             }
             $this->postStock($sale);
             $sale->forceFill(['status' => DocumentStatus::CLOSED, 'approval' => 'Accepted', 'approved_by' => $user->id, 'approved_at' => now()])->save();
@@ -186,7 +186,7 @@ class SaleService
         return DB::transaction(function () use ($sale, $user, $reason) {
             $sale = $this->lockDoc($sale);
             if ($sale->status !== DocumentStatus::PENDING) {
-                throw new RuntimeException('Only sales awaiting approval can be rejected.');
+                throw new RuntimeException(__('Only sales awaiting approval can be rejected.'));
             }
             $refunded = $this->payments->reverseAll($sale, 'Sale rejected');
             $sale->forceFill(['status' => DocumentStatus::REJECTED, 'approval' => 'Rejected', 'cancelled_by' => $user->id, 'cancelled_at' => now(), 'cancel_reason' => $reason])->save();
@@ -205,14 +205,14 @@ class SaleService
         return DB::transaction(function () use ($sale, $user, $reason) {
             $sale = $this->lockDoc($sale);
             if (TransactionTypes::normalise($sale->type) !== 'sale' || $sale->category === DocumentStatus::RETURN) {
-                throw new RuntimeException('Only sales can be cancelled here.');
+                throw new RuntimeException(__('Only sales can be cancelled here.'));
             }
             if (! DocumentStatus::isPosted($sale->status)) {
-                throw new RuntimeException('This sale is not active.');
+                throw new RuntimeException(__('This sale is not active.'));
             }
             if (Transaction::where('businessid', $sale->businessid)->where('reference_transid', $sale->transid)->where('category', DocumentStatus::RETURN)
                 ->whereNotIn('status', [DocumentStatus::CANCELLED, DocumentStatus::REJECTED])->exists()) {
-                throw new RuntimeException('This sale has returns; process remaining items as a return instead of cancelling.');
+                throw new RuntimeException(__('This sale has returns; process remaining items as a return instead of cancelling.'));
             }
             $this->restock($sale, 'Sale #'.$sale->transid.' cancelled');
             $refunded = $this->payments->reverseAll($sale, 'Sale cancelled');
@@ -234,7 +234,7 @@ class SaleService
         return DB::transaction(function () use ($sale, $quantities, $user, $reason, $refund, $restock) {
             $sale = $this->lockDoc($sale);
             if (TransactionTypes::normalise($sale->type) !== 'sale' || $sale->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($sale->status)) {
-                throw new RuntimeException('Returns can only be made against an active sale.');
+                throw new RuntimeException(__('Returns can only be made against an active sale.'));
             }
             $lines = TransactionDetail::where('businessid', $sale->businessid)->where('transid', $sale->transid)->lockForUpdate()->get()->keyBy('id');
             $picked = [];
@@ -243,15 +243,15 @@ class SaleService
                 if ($qty <= 0) {
                     continue;
                 }
-                $line = $lines[$lineId] ?? throw new RuntimeException('Line not found on this sale.');
+                $line = $lines[$lineId] ?? throw new RuntimeException(__('Line not found on this sale.'));
                 $available = (float) $line->qnty - (float) $line->returned_qty;
                 if ($qty > $available + 1e-9) {
-                    throw new RuntimeException("Only {$available} of {$line->name} can still be returned.");
+                    throw new RuntimeException(__('Only :v1 of :v2 can still be returned.', ['v1' => $available, 'v2' => $line->name]));
                 }
                 $picked[] = [$line, $qty];
             }
             if (! $picked) {
-                throw new RuntimeException('Choose at least one item to return.');
+                throw new RuntimeException(__('Choose at least one item to return.'));
             }
 
             $return = Transaction::create([
@@ -322,16 +322,16 @@ class SaleService
         return DB::transaction(function () use ($sale, $lines, $user, $reason) {
             $sale = $this->lockDoc($sale);
             if (TransactionTypes::normalise($sale->type) !== 'sale' || $sale->category === DocumentStatus::RETURN || ! DocumentStatus::isPosted($sale->status)) {
-                throw new RuntimeException('Credit notes can only be issued against an active sale.');
+                throw new RuntimeException(__('Credit notes can only be issued against an active sale.'));
             }
             $lines = array_values(array_filter($lines, fn ($l) => round((float) ($l['amount'] ?? 0), 2) > 0));
             if (! $lines) {
-                throw new RuntimeException('Enter at least one credit amount.');
+                throw new RuntimeException(__('Enter at least one credit amount.'));
             }
             $total = round(array_sum(array_map(fn ($l) => (float) $l['amount'], $lines)), 2);
             $credited = $this->creditedAmount($sale);
             if ($total > round((float) $sale->amounttotal - $credited, 2) + 0.009) {
-                throw new RuntimeException('Credit of '.number_format($total, 2).' is more than the '.number_format(max(0, (float) $sale->amounttotal - $credited), 2).' still creditable on #'.$sale->transid.'.');
+                throw new RuntimeException(__('Credit of :v1 is more than the :v2 still creditable on #:v3.', ['v1' => number_format($total,2), 'v2' => number_format(max(0,(float)$sale->amounttotal-$credited),2), 'v3' => $sale->transid]));
             }
             $taxShare = (float) $sale->amounttotal > 0 ? (float) $sale->tax / (float) $sale->amounttotal : 0.0;
 
@@ -394,10 +394,10 @@ class SaleService
         return DB::transaction(function () use ($return, $user, $reason) {
             $return = $this->lockDoc($return);
             if ($return->category !== DocumentStatus::RETURN || TransactionTypes::normalise($return->type) !== 'sale') {
-                throw new RuntimeException('Only sales credit notes can be cancelled here.');
+                throw new RuntimeException(__('Only sales credit notes can be cancelled here.'));
             }
             if (! DocumentStatus::isPosted($return->status)) {
-                throw new RuntimeException('This credit note is not active.');
+                throw new RuntimeException(__('This credit note is not active.'));
             }
             // Credit applied to other sales (exchange or invoice settlement).
             TransactionPayment::where('businessid', $return->businessid)->where('method', 'credit_note')->where('reference', $return->transid)
@@ -466,7 +466,7 @@ class SaleService
     public function receiveCustomerPayment(string $businessid, Customer $customer, float $amount, string $method, ?int $accountId, ?string $reference, ?array $invoiceTransids = null): array
     {
         if ($amount <= 0) {
-            throw new RuntimeException('Amount must be greater than zero.');
+            throw new RuntimeException(__('Amount must be greater than zero.'));
         }
 
         return DB::transaction(function () use ($businessid, $customer, $amount, $method, $accountId, $reference, $invoiceTransids) {
@@ -474,7 +474,7 @@ class SaleService
                 ->when($invoiceTransids, fn ($c) => $c->whereIn('transid', $invoiceTransids));
             $outstanding = round($open->sum(fn ($i) => (float) $i->amounttotal - (float) $i->amountpaid), 2);
             if ($amount > $outstanding + 0.009) {
-                throw new RuntimeException('Payment of '.number_format($amount, 2).' is more than the '.number_format($outstanding, 2).' owed on the selected invoices.');
+                throw new RuntimeException(__('Payment of :v1 is more than the :v2 owed on the selected invoices.', ['v1' => number_format($amount,2), 'v2' => number_format($outstanding,2)]));
             }
             $left = round($amount, 2);
             $made = [];

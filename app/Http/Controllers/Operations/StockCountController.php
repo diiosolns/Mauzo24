@@ -39,7 +39,7 @@ class StockCountController extends Controller
             'category' => ['nullable', 'string', 'max:100'], 'notes' => ['nullable', 'string', 'max:500']]);
 
         return $this->attempt(fn () => $this->inventory->startCount($this->businessId(), $data['location_id'] ?? null, $data['category'] ?? null, $request->user(), $data['notes'] ?? null),
-            fn ($c) => 'Stock count '.$c->reference.' started with '.$c->lines->count().' products.', fn ($c) => route('ops.counts.show', $c->id));
+            fn ($c) => __('Stock count :v1 started with :v2 products.', ['v1' => $c->reference, 'v2' => $c->lines->count()]), fn ($c) => route('ops.counts.show', $c->id));
     }
 
     public function show(string $count)
@@ -52,7 +52,7 @@ class StockCountController extends Controller
         $c = $this->count($count);
         $data = $request->validate(['counted' => ['array'], 'counted.*' => ['nullable', 'numeric', 'min:0']]);
 
-        return $this->attempt(fn () => $this->inventory->saveCounts($c, $data['counted'] ?? []), 'Counts saved.');
+        return $this->attempt(fn () => $this->inventory->saveCounts($c, $data['counted'] ?? []), __('Counts saved.'));
     }
 
     public function post(Request $request, string $count)
@@ -63,13 +63,13 @@ class StockCountController extends Controller
         }
 
         return $this->attempt(fn () => $this->inventory->postCount($c->fresh('lines'), $request->user()),
-            fn ($r) => 'Stock count posted: '.$r['lines'].' adjustment(s), gain '.number_format($r['gain'], 2).', loss '.number_format($r['loss'], 2).'.');
+            fn ($r) => __('Stock count posted: :v1 adjustment(s), gain :v2, loss :v3.', ['v1' => $r['lines'], 'v2' => number_format($r['gain'],2), 'v3' => number_format($r['loss'],2)]));
     }
 
     public function cancel(string $count)
     {
         $c = $this->count($count);
 
-        return $this->attempt(fn () => $this->inventory->cancelCount($c), 'Stock count cancelled.');
+        return $this->attempt(fn () => $this->inventory->cancelCount($c), __('Stock count cancelled.'));
     }
 }

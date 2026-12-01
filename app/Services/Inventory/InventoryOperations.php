@@ -33,9 +33,9 @@ class InventoryOperations
 
     public function adjust(Product $product, string $type, float $qty, ?float $unitCost, string $reason, ?int $locationId = null, ?int $batchId = null, ?array $batch = null): StockMovement
     {
-        $direction = self::MANUAL_TYPES[$type] ?? throw new RuntimeException('Unknown adjustment type.');
+        $direction = self::MANUAL_TYPES[$type] ?? throw new RuntimeException(__('Unknown adjustment type.'));
         if (trim($reason) === '') {
-            throw new RuntimeException('Give a reason for the adjustment.');
+            throw new RuntimeException(__('Give a reason for the adjustment.'));
         }
         $ref = 'ADJ-'.now()->format('YmdHis');
         $m = $direction === 'in'
@@ -58,7 +58,7 @@ class InventoryOperations
             $products = Product::where('businessid', $businessid)->where(fn ($q) => $q->whereNull('cat')->orWhere('cat', '!=', 'Service'))
                 ->when($category, fn ($q) => $q->where('type', $category))->orderBy('name')->get();
             if ($products->isEmpty()) {
-                throw new RuntimeException('There are no stock products to count.');
+                throw new RuntimeException(__('There are no stock products to count.'));
             }
             $single = StockLocation::where('businessid', $businessid)->where('is_active', true)->count() <= 1;
             foreach ($products as $p) {
@@ -75,7 +75,7 @@ class InventoryOperations
     public function saveCounts(StockCount $count, array $counted): StockCount
     {
         if ($count->status !== 'draft') {
-            throw new RuntimeException('This count has already been posted.');
+            throw new RuntimeException(__('This count has already been posted.'));
         }
         foreach ($count->lines as $line) {
             if (array_key_exists($line->id, $counted)) {
@@ -93,7 +93,7 @@ class InventoryOperations
         return DB::transaction(function () use ($count, $user) {
             $count = StockCount::whereKey($count->id)->lockForUpdate()->firstOrFail();
             if ($count->status !== 'draft') {
-                throw new RuntimeException('This count has already been posted.');
+                throw new RuntimeException(__('This count has already been posted.'));
             }
             $gain = 0.0;
             $loss = 0.0;
@@ -123,7 +123,7 @@ class InventoryOperations
     public function cancelCount(StockCount $count): void
     {
         if ($count->status !== 'draft') {
-            throw new RuntimeException('Only draft counts can be cancelled.');
+            throw new RuntimeException(__('Only draft counts can be cancelled.'));
         }
         $count->update(['status' => 'cancelled']);
     }

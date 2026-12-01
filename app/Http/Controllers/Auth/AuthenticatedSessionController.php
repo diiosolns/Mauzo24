@@ -65,7 +65,7 @@ class AuthenticatedSessionController extends Controller
             $this->audit->log('auth.login_failed', $user, meta: ['phone' => $phone], userId: $user?->id);
 
             return back()->withErrors([
-                'phone' => 'The provided credentials do not match our records.',
+                'phone' => __('The provided credentials do not match our records.'),
             ])->onlyInput('phone');
         }
 
@@ -73,7 +73,7 @@ class AuthenticatedSessionController extends Controller
         if (($user->status ?? 'Active') !== 'Active') {
             $this->audit->log('auth.login_blocked_suspended', $user, userId: $user->id);
 
-            return back()->withErrors(['phone' => 'Your account has been suspended. Please contact support.'])->onlyInput('phone');
+            return back()->withErrors(['phone' => __('Your account has been suspended. Please contact support.')])->onlyInput('phone');
         }
 
         $recentFailures = \App\Models\AuditLog::where('event', 'auth.login_failed')->where('user_id', $user->id)

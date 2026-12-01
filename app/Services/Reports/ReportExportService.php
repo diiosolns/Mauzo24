@@ -52,10 +52,10 @@ class ReportExportService
     public function request(Report $r, ReportContext $c, string $format, User $user, ?int $scheduleId = null, array $recipients = [], bool $forceQueue = false): ReportExport
     {
         if (! array_key_exists($format, config('reports.exports.formats'))) {
-            throw new RuntimeException('Unknown export format.');
+            throw new RuntimeException(__('Unknown export format.'));
         }
         if (! $this->canExport($r, $user, $c->businessid)) {
-            throw new RuntimeException('You are not allowed to export this report.');
+            throw new RuntimeException(__('You are not allowed to export this report.'));
         }
         // Freeze the dates: a queued or later-run export uses exactly the period shown on screen.
         $filters = array_merge($c->toArray(), ['period' => 'custom', 'period_key' => $c->period, 'recipients' => $recipients]);
@@ -82,9 +82,9 @@ class ReportExportService
         $export->update(['status' => 'running', 'started_at' => now(), 'error' => null]);
         try {
             $user = User::findOrFail($export->user_id);
-            $report = $this->registry->find($export->report_key, $export->scope) ?? throw new RuntimeException('Report no longer exists.');
+            $report = $this->registry->find($export->report_key, $export->scope) ?? throw new RuntimeException(__('Report no longer exists.'));
             if (! $this->canExport($report, $user, $export->businessid)) {
-                throw new RuntimeException('The user is no longer allowed to export this report.');
+                throw new RuntimeException(__('The user is no longer allowed to export this report.'));
             }
             $ctx = ReportContext::fromArray($export->filters, $report, $user, $export->businessid);
             $dir = 'reports/'.($export->businessid ?: 'platform').'/'.now()->format('Y/m');

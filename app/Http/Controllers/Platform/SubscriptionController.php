@@ -82,45 +82,45 @@ class SubscriptionController extends Controller
     {
         $data = $request->validate(['businessid' => 'required|string|exists:business,businessid']);
         if ($this->subs->current($data['businessid'])) {
-            return back()->with('error', 'This business already has a subscription.');
+            return back()->with('error', __('This business already has a subscription.'));
         }
         $sub = $this->subs->startTrial($data['businessid'], $request->user());
 
-        return redirect()->route('platform.subscriptions.show', $sub)->with('success', 'Free trial started.');
+        return redirect()->route('platform.subscriptions.show', $sub)->with('success', __('Free trial started.'));
     }
 
     public function approve(Request $request, Sub $subscription)
     {
-        return $this->attempt(fn () => $this->subs->approve($subscription, $request->user()), 'Subscription approved and activated.');
+        return $this->attempt(fn () => $this->subs->approve($subscription, $request->user()), __('Subscription approved and activated.'));
     }
 
     public function suspend(Request $request, Sub $subscription)
     {
         $data = $request->validate(['reason' => 'required|string|max:500']);
 
-        return $this->attempt(fn () => $this->subs->suspend($subscription, $request->user(), $data['reason']), 'Subscription suspended.');
+        return $this->attempt(fn () => $this->subs->suspend($subscription, $request->user(), $data['reason']), __('Subscription suspended.'));
     }
 
     public function reactivate(Request $request, Sub $subscription)
     {
-        return $this->attempt(fn () => $this->subs->reactivate($subscription, $request->user()), 'Subscription reactivated.');
+        return $this->attempt(fn () => $this->subs->reactivate($subscription, $request->user()), __('Subscription reactivated.'));
     }
 
     public function cancel(Request $request, Sub $subscription)
     {
         $data = $request->validate(['reason' => 'required|string|max:500']);
 
-        return $this->attempt(fn () => $this->subs->cancel($subscription, $request->user(), $data['reason']), 'Subscription cancelled; unpaid invoices voided.');
+        return $this->attempt(fn () => $this->subs->cancel($subscription, $request->user(), $data['reason']), __('Subscription cancelled; unpaid invoices voided.'));
     }
 
     public function extend(Request $request, Sub $subscription)
     {
         $data = $request->validate(['days' => 'required|integer|min:1|max:366', 'reason' => 'required|string|max:500']);
         if (in_array($subscription->status, [Sub::PENDING, Sub::CANCELLED, Sub::SUSPENDED], true)) {
-            return back()->with('error', 'Only trial, active, grace or expired subscriptions can be extended.');
+            return back()->with('error', __('Only trial, active, grace or expired subscriptions can be extended.'));
         }
 
-        return $this->attempt(fn () => $this->subs->extend($subscription, (int) $data['days'], $request->user(), $data['reason']), "Extended by {$data['days']} day(s).");
+        return $this->attempt(fn () => $this->subs->extend($subscription, (int) $data['days'], $request->user(), $data['reason']), __('Extended by :v1 day(s).', ['v1' => $data['days']]));
     }
 
     public function renewalInvoice(Request $request, Sub $subscription)
@@ -128,8 +128,8 @@ class SubscriptionController extends Controller
         $invoice = $this->subs->issueRenewalInvoice($subscription, $request->user());
 
         return $invoice
-            ? redirect()->route('platform.invoices.show', $invoice)->with('success', 'Renewal invoice '.$invoice->invoice_number.' ready.')
-            : back()->with('error', 'This subscription has no paid price to renew (trial or grandfathered).');
+            ? redirect()->route('platform.invoices.show', $invoice)->with('success', __('Renewal invoice :v1 ready.', ['v1' => $invoice->invoice_number]))
+            : back()->with('error', __('This subscription has no paid price to renew (trial or grandfathered).'));
     }
 
     public function autoRenew(Request $request, Sub $subscription)
@@ -137,7 +137,7 @@ class SubscriptionController extends Controller
         $subscription->update(['auto_renew' => ! $subscription->auto_renew]);
         $this->subs->event($subscription, $subscription->auto_renew ? 'auto_renew_on' : 'auto_renew_off', $subscription->status, $subscription->status, $request->user());
 
-        return back()->with('success', 'Auto-renewal '.($subscription->auto_renew ? 'enabled' : 'disabled').'.');
+        return back()->with('success', __('Auto-renewal :v1.', ['v1' => ($subscription->auto_renew?'enabled':'disabled')]));
     }
 
     private function attempt(callable $fn, string $ok)
