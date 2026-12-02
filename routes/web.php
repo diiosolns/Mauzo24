@@ -43,12 +43,18 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Front end (public)
-Route::get('/', [FrontendController::class, 'index']);
+// Public marketing site (prices come from the plans in the database).
+Route::get('/', [FrontendController::class, 'index'])->name('home');
 Route::get('/contactus', [FrontendController::class, 'contactus'])->name('contactus');
+Route::post('/contactus', [FrontendController::class, 'sendMessage'])->middleware('throttle:5,10')->name('contactus.send');
 Route::get('/aboutus', [FrontendController::class, 'aboutus'])->name('aboutus');
 Route::get('/support', [FrontendController::class, 'support'])->name('support');
 Route::get('/pricing', [FrontendController::class, 'pricing'])->name('pricing');
 Route::get('/blog', [FrontendController::class, 'blog'])->name('blog');
+Route::get('/blog/{slug}', [FrontendController::class, 'article'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+Route::get('/sitemap.xml', [FrontendController::class, 'sitemap'])->name('sitemap');
+Route::redirect('/about', '/aboutus', 301);
+Route::redirect('/contact', '/contactus', 301);
 
 // Profile (account-level, no tenant required)
 Route::middleware('auth')->group(function () {
@@ -585,6 +591,12 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->
     Route::post('payments/{payment}/refund', [\App\Http\Controllers\Platform\PaymentController::class, 'refund'])->middleware('platform:payments.refund')->name('payments.refund');
 
     // Announcements, reports, settings
+    // Website contact form inbox.
+    Route::middleware('platform:messages.manage')->group(function () {
+        Route::get('messages', [\App\Http\Controllers\Platform\MessageController::class, 'index'])->name('messages.index');
+        Route::get('messages/{message}', [\App\Http\Controllers\Platform\MessageController::class, 'show'])->name('messages.show');
+        Route::put('messages/{message}', [\App\Http\Controllers\Platform\MessageController::class, 'update'])->name('messages.update');
+    });
     Route::middleware('platform:announcements.send')->group(function () {
         Route::get('announcements', [\App\Http\Controllers\Platform\AnnouncementController::class, 'index'])->name('announcements.index');
         Route::post('announcements', [\App\Http\Controllers\Platform\AnnouncementController::class, 'store'])->middleware('throttle:10,1')->name('announcements.store');

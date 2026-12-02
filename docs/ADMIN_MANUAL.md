@@ -37,6 +37,7 @@ Grant the first owner on the server with `php artisan mauzo:platform-owner <phon
   - *Reconcile* attaches a payment received without an invoice.
   - The *manual* gateway never confirms a payment by itself (AP-15 covers automatic gateways).
 - **Plans:** prices per month, quarter and year; limits (businesses, users, products, documents…); and modules. Prices are in TZS (AP-13).
+- **Website messages:** messages from the contact form on the public website, at `/contactus`. Read them, reply on WhatsApp or by e-mail with one click, add internal notes and mark them handled. This needs the `messages.manage` permission (super admin, admin, support).
 - **Announcements:** messages to all businesses or chosen ones, shown in the bell and optionally e-mailed.
 - **Reports:** revenue, subscriptions, ageing and growth, exported to Excel, PDF or CSV.
 

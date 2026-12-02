@@ -21,7 +21,7 @@ return [
             'users.view', 'users.manage', 'users.reset_access', 'roles.manage',
             'subscriptions.view', 'subscriptions.manage', 'plans.manage',
             'payments.view', 'payments.record', 'payments.verify', 'payments.refund',
-            'reports.view', 'announcements.send', 'audit.view',
+            'reports.view', 'announcements.send', 'audit.view', 'messages.manage',
         ]],
         'finance' => ['label' => 'Finance officer', 'abilities' => [
             'platform.view', 'businesses.view', 'subscriptions.view', 'subscriptions.manage',
@@ -29,7 +29,7 @@ return [
         ]],
         'support' => ['label' => 'Support agent', 'abilities' => [
             'platform.view', 'businesses.view', 'businesses.usage', 'users.view', 'users.reset_access',
-            'subscriptions.view', 'payments.view', 'audit.view',
+            'subscriptions.view', 'payments.view', 'audit.view', 'messages.manage',
         ]],
     ],
 
@@ -89,6 +89,7 @@ return [
     */
     'notifications' => [
         'business_registered' => ['label' => 'New business registration', 'audience' => 'platform'],
+        'contact_message' => ['label' => 'Message from the website contact form', 'audience' => 'platform'],
         'subscription_activated' => ['label' => 'Subscription activated / renewed', 'audience' => 'owner'],
         'subscription_expired' => ['label' => 'Subscription expired', 'audience' => 'owner'],
         'renewal_upcoming' => ['label' => 'Upcoming renewal', 'audience' => 'owner'],

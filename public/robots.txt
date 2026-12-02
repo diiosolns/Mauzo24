@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Disallow: /dashboard
+Disallow: /platform
+Disallow: /api/
+Sitemap: /sitemap.xml

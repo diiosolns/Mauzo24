@@ -1,192 +1,86 @@
-@include('frontend.header')  
+@extends('frontend.layout')
+@php use App\Support\Marketing\Icons; @endphp
+@section('title', __('Pricing'))
+@section('description', __('Mauzo24 plans and prices in TZS: pay monthly, quarterly or yearly by mobile money or bank. Free trial, no card needed.'))
 
-<!-- content -->
-<div class="nk-content">
-    <div class="container-fluid">
-        <div class="nk-content-inner">
-            <div class="nk-content-body">
-                <div class="nk-block">
-                    <div class="card1 nk-pricing-wrap1">
-                        <div class="nk-pricing-header">
-                            <div class="nk-pricing-header-content text-center">
-                                <div class="h1 nk-pricing-title mb-3">{{ __('Manage your business by picking best plans') }}</div>
-                                <p class="nk-pricing-desc">{{ __('Our affordable pricing scales with your business. We don’t lock our features behind expensive plans. You get all the features on every plan.') }}</p>
-                                <ul class="d-flex flex-wrap justify-content-center gap g-3 pt-4">
-                                    <li>
-                                        <button class="btn btn-soft btn-outline-primary" id="monthlyBtn">
-                                            <span class="fw-medium">{{ __('Monthly') }}</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button class="btn btn-soft btn-outline-light" id="annualBtn">
-                                            <span class="fw-medium">{{ __('Annual') }}</span>
-                                        </button>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="nk-pricing-body">
-                            <div class="row g-gs">
-                                <div class="col-lg-4 col-xxl-4">
-                                    <div class="card card-gutter-md nk-pricing-card h-100">
-                                        <div class="card-body">
-                                            <div class="nk-pricing-card-title mb-4">
-                                                <h2 class="title">{{ __('Basic') }}</h2>
-                                                <p class="text text-light">{{ __('For individuals and small business getting started.') }}</p>
-                                            </div>
-                                            <div class="amount mb-4">
-                                                <span class="display-4 text-primary fw-medium price" data-monthly="25000" data-annual="250000">{{ __('TZS 25,000') }}</span>
-                                                <span class="text-light small">/ <span class="duration">{{ __('Month') }}</span></span>
-                                            </div>
-                                            <h4 class="mb-3">{{ __('Includes') }}</h4>
-                                            <ul class="nk-list-option-list mb-4">
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Single user licence with one business') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Access to your individual inventory') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Access to standard features') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span> {{ __('Export reports as Excel and PDF') }}</span>
-                                                </li>
-                                            </ul>
-                                            <a href="#" class="btn btn-primary">{{ __('Choose this plan') }}</a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-4 col-xxl-4">
-                                    <div class="card card-gutter-md nk-pricing-card h-100">
-                                        <div class="card-body">
-                                            <div class="nk-pricing-card-title mb-4">
-                                                <h2 class="title">{{ __('Premium') }}</h2>
-                                                <p class="text text-light">{{ __('For power users and growing business.') }}</p>
-                                            </div>
-                                            <div class="amount mb-4">
-                                                <span class="display-4 text-primary fw-medium price" data-monthly="50000" data-annual="500000">{{ __('TZS 50,000') }}</span>
-                                                <span class="text-light small">/ <span class="duration">{{ __('Month') }}</span></span>
-                                            </div>
-                                            <h4 class="mb-3">{{ __('Eveything in Basic, plus') }}</h4>
-                                            <ul class="nk-list-option-list mb-4">
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Up to 3 members inside your business.') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Unlimited transactions') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Import static') }} &amp; {{ __('unlimited features.') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Access to pro features') }}</span>
-                                                </li>
-                                            </ul>
-                                            <a href="#" class="btn btn-primary">{{ __('Choose this plan') }}</a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-lg-4 col-xxl-4">
-                                    <div class="card card-gutter-md nk-pricing-card h-100">
-                                        <div class="card-body">
-                                            <div class="nk-pricing-card-title mb-4">
-                                                <h2 class="title">{{ __('Enterprise') }}</h2>
-                                                <p class="text text-light">{{ __('For medium & large businesses.') }}</p>
-                                            </div>
-                                            <div class="amount mb-4">
-                                                <span class="display-4 text-primary fw-medium price" data-monthly="100000" data-annual="1000000">{{ __('TZS 100,000') }}</span>
-                                                <span class="text-light small">/ <span class="duration">{{ __('Month') }}</span></span>
-                                            </div>
-                                            <h4 class="mb-3">{{ __('Everything we can do') }}</h4>
-                                            <ul class="nk-list-option-list mb-4">
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Unlimited members for your business.') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Define individual roles and permissions.') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Custom designed features') }}</span>
-                                                </li>
-                                                <li>
-                                                    <em class="icon ni ni-check-circle-fill"></em>
-                                                    <span>{{ __('Priority support') }}</span>
-                                                </li>
-                                            </ul>
-                                            <a href="#" class="btn btn-primary">{{ __('Choose this plan') }}</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+@section('content')
+<section class="page-hero">
+    <div class="container">
+        <span class="eyebrow">{{ __('Pricing') }}</span>
+        <h1>{{ __('Simple prices in Tanzanian shillings') }}</h1>
+        <p class="lead">{{ __('Choose the plan that fits your business today and change it whenever you grow. Pay by mobile money or bank — no card needed.') }}</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:24px">
+    <div class="container">
+        @if ($pricing['plans'])
+            @include('frontend.partials.plans', ['pricing' => $pricing])
+            @if ($pricing['min_trial'] > 0)
+                <p class="center muted mt-3">{{ __('Every new business starts with a :days-day free trial. You only pay when you decide to continue.', ['days' => $pricing['min_trial']]) }}</p>
+            @endif
+        @else
+            <div class="card center">
+                <h3>{{ __('Our price list is being updated') }}</h3>
+                <p class="muted">{{ __('Contact us and we will send you the current plans and prices today.') }}</p>
+                <a class="btn btn-primary" href="{{ route('contactus', ['subject' => 'sales']) }}">{{ __('Ask for prices') }}</a>
             </div>
+        @endif
+    </div>
+</section>
+
+@if ($pricing['plans'])
+<section class="section section-soft">
+    <div class="container">
+        <div class="section-head"><h2>{{ __('Compare plans') }}</h2><p>{{ __('What each plan includes. Limits apply to each business.') }}</p></div>
+        <div class="table-wrap">
+            <table class="compare">
+                <thead><tr><th>{{ __('Feature') }}</th>@foreach ($pricing['plans'] as $p)<th>{{ __($p['name']) }}</th>@endforeach</tr></thead>
+                <tbody>
+                    @foreach ($pricing['plans'][0]['limits'] as $i => $l)
+                        <tr><td>{{ __($l['label']) }}</td>
+                            @foreach ($pricing['plans'] as $p)
+                                @php $v = $p['limits'][$i]['value']; @endphp
+                                <td>{{ $v === null ? __('Unlimited') : number_format((int) $v) }}</td>
+                            @endforeach
+                        </tr>
+                    @endforeach
+                    @foreach ($pricing['plans'][0]['modules'] as $i => $mod)
+                        <tr><td>{{ __($mod['label']) }}</td>
+                            @foreach ($pricing['plans'] as $p)
+                                @php $on = $p['modules'][$i]['enabled']; @endphp
+                                <td class="{{ $on ? 'yes' : 'no' }}">{!! Icons::svg($on ? 'check' : 'x', 'ico', $on ? __('Included') : __('Not included')) !!}</td>
+                            @endforeach
+                        </tr>
+                    @endforeach
+                    @foreach ([__('Point of sale and receipts'), __('Invoices, quotations and statements'), __('Reports to Excel, PDF and CSV'), __('Kiswahili and English'), __('Daily backups'), __('Support on WhatsApp and phone')] as $common)
+                        <tr><td>{{ $common }}</td>@foreach ($pricing['plans'] as $p)<td class="yes">{!! Icons::svg('check', 'ico', __('Included')) !!}</td>@endforeach</tr>
+                    @endforeach
+                    <tr><td><b>{{ __('Monthly price') }}</b></td>
+                        @foreach ($pricing['plans'] as $p)
+                            <td><b>{{ isset($p['prices']['monthly']) ? $p['prices']['monthly']['currency'].' '.number_format($p['prices']['monthly']['price']) : '—' }}</b></td>
+                        @endforeach
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
-</div>
+</section>
+@endif
 
-<script>
-    function formatNumber(num) {
-        return parseInt(num).toLocaleString('en-US'); // Format number with commas
-    }
+<section class="section">
+    <div class="container">
+        <div class="section-head"><h2>{{ __('Questions about pricing') }}</h2></div>
+        @include('frontend.partials.faq', ['items' => [
+            [__('How do I pay?'), __('By M-Pesa, Airtel Money, Tigo Pesa or another mobile money service, or by bank transfer. After paying, enter the transaction reference on the Billing page inside Mauzo24. Your plan is activated as soon as the payment is confirmed.')],
+            [__('What happens when the free trial ends?'), __('Choose a plan and pay to continue. Your data stays as it is: nothing is lost, and you can still sign in and read your records while you renew.')],
+            [__('Can I change plans later?'), __('Yes. Upgrade at any time when you add users, products or branches. Downgrades take effect at the next renewal.')],
+            [__('Do longer periods cost less?'), __('Yes. Paying for three months or a year costs less than paying month by month — the saving is shown on each plan.')],
+            [__('Are there setup fees?'), __('No. Creating your account and setting up your products is free, and our team helps you get started.')],
+        ]])
+        <p class="center mt-3">{{ __('Need something different, for example many branches?') }} <a href="{{ route('contactus', ['subject' => 'sales']) }}">{{ __('Talk to us') }}</a></p>
+    </div>
+</section>
 
-    document.getElementById('annualBtn').addEventListener('click', function(event) {
-        event.preventDefault(); // Prevent page refresh
-
-        // Update prices to annual
-        document.querySelectorAll('.price').forEach(price => {
-            let annualPrice = price.getAttribute('data-annual');
-            price.textContent = 'TZS ' + formatNumber(annualPrice);
-        });
-
-        // Update duration text
-        document.querySelectorAll('.duration').forEach(duration => {
-            duration.textContent = 'Year';
-        });
-
-        // Toggle active button state
-        this.classList.add('btn-primary'); // Active style
-        this.classList.remove('btn-outline-light');
-
-        document.getElementById('monthlyBtn').classList.remove('btn-primary');
-        document.getElementById('monthlyBtn').classList.add('btn-outline-light');
-    });
-
-    document.getElementById('monthlyBtn').addEventListener('click', function(event) {
-        event.preventDefault(); // Prevent page refresh
-
-        // Update prices to monthly
-        document.querySelectorAll('.price').forEach(price => {
-            let monthlyPrice = price.getAttribute('data-monthly');
-            price.textContent = 'TZS ' + formatNumber(monthlyPrice);
-        });
-
-        // Update duration text
-        document.querySelectorAll('.duration').forEach(duration => {
-            duration.textContent = 'Month';
-        });
-
-        // Toggle active button state
-        this.classList.add('btn-primary'); // Active style
-        this.classList.remove('btn-outline-light');
-
-        document.getElementById('annualBtn').classList.remove('btn-primary');
-        document.getElementById('annualBtn').classList.add('btn-outline-light');
-    });
-</script>
-
-
-@include('frontend.footer')
+@include('frontend.partials.cta')
+@endsection

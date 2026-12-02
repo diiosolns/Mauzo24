@@ -21,6 +21,7 @@
             ['Payments', 'platform.payments.index', 'ni-wallet-fill', 'payments.view', 'platform.payments.*'],
         ]],
         ['Platform', null, [
+            ['Website messages', 'platform.messages.index', 'ni-chat-fill', 'messages.manage', 'platform.messages.*'],
             ['Announcements', 'platform.announcements.index', 'ni-bell-fill', 'announcements.send', 'platform.announcements.*'],
             ['Reports', 'platform.reports.index', 'ni-bar-chart-fill', 'reports.view', 'platform.reports.*'],
             ['Settings', 'platform.settings.edit', 'ni-setting-fill', 'settings.manage', 'platform.settings.*'],

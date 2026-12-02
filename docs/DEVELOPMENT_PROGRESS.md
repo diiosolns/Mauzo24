@@ -13,6 +13,49 @@
 | 8 — UI, languages and themes | `phase-08-ui-localization` (pushed, merged to `main`) | ✅ Complete | `PHASE_08_REPORT.md` |
 | 9 — REST API and mobile readiness | `phase-09-rest-api` (pushed, merged to `main`) | ✅ Complete | `PHASE_09_REPORT.md`, `api/README.md` |
 | 10 — Quality assurance and deployment (release 1.0.0) | `phase-10-release` (committed locally, local tag `v1.0.0`; **not pushed**) | ✅ Complete (server actions pending: AP-43, AP-02, AP-45) | `PHASE_10_REPORT.md`, `FINAL_COMPLETION_REPORT.md` |
+| Web — Marketing website | `frontend-marketing` (committed; not pushed) | ✅ Complete | this file, section below |
+
+---
+
+## Marketing website (public pages, live pricing, contact form, WhatsApp)
+
+**Branch:** `frontend-marketing` (from `main` e50d004).
+**Migration:** `2027_04_01_000001_create_contact_messages_table` (additive: one table, plus the `messages.manage` permission sync).
+
+### Pages
+
+| Page | URL | Content |
+|---|---|---|
+| Home | `/` | Hero with a product picture drawn in HTML, the business types served, 9 feature cards, three feature spotlights, how it works, live pricing, articles, FAQ and a call to action |
+| Pricing | `/pricing` | Plan cards with a monthly, quarterly or annual toggle and the savings, a comparison table, and pricing FAQ |
+| About | `/aboutus` | Story, principles and the businesses served |
+| Contact | `/contactus` | Contact form, plus direct channels |
+| Support | `/support` | WhatsApp, phone and e-mail channels, plus the help-centre FAQ |
+| Resources | `/blog`, `/blog/{slug}` | 3 articles, written in both English and Kiswahili |
+| Sitemap | `/sitemap.xml` | All public pages |
+
+Also:
+
+- `/about` and `/contact` redirect to the existing URLs.
+- `robots.txt` keeps search engines out of `/dashboard`, `/platform` and `/api`.
+
+### How it works
+
+- **Live pricing.** `App\Services\Marketing\PricingCatalog` reads the public, active plans and their active prices, features and limits from the billing tables. Prices changed under Platform → Plans & pricing appear on the website immediately. With no public plan, the page shows a contact prompt instead of prices.
+- **Contact form.** Messages are stored in `contact_messages` and handled in the new inbox (Platform → Website messages). Spam protection: a hidden field, a minimum of 3 seconds on the page (an encrypted timestamp), and at most 5 submissions per 10 minutes. Platform staff with `messages.manage` (super admin, admin, support) are notified in the app and by e-mail. The address in `MAUZO_CONTACT_NOTIFY_EMAIL` also receives each message.
+- **Contact details.** They come from `config/marketing.php` (environment variables `MAUZO_CONTACT_*`): +255 752 194092, diiosolns@gmail.com, Dar es Salaam, Tanzania.
+- **WhatsApp.** A floating button on every page opens `wa.me/255752194092` with a greeting in the visitor's language.
+- **Design.** One stylesheet (`public/frontend/css/site.css`), one small script (`public/frontend/js/site.js`) and inline SVG icons. There are no external fonts, CDNs or trackers. The site is responsive (checked at 390 px and 1440 px), keyboard accessible, respects reduced motion, and includes SEO and Open Graph tags plus Organization structured data.
+- **Languages.** All pages are in Kiswahili and English, with 283 new `sw.json` entries. A SW / EN switch sits in the header.
+
+### Tests
+
+- `tests/Feature/Marketing/MarketingSiteTest.php`: 10 tests covering the pages, both languages, pricing against the database, the contact form (storage, notifications, validation, spam guards, rate limit) and inbox permissions.
+- Full suites: SQLite 589 (588 passed, 1 MySQL-only skip); MariaDB 589 passed.
+- Browser checks on desktop and phone, in both languages:
+  - no page errors and no horizontal scrolling;
+  - the contact form sends, and the message appears in the platform inbox;
+  - the billing toggle, the phone menu and the WhatsApp link work.
 
 ---
 

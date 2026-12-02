@@ -181,6 +181,7 @@ return [
             'announcements.send' => 'Send platform announcements',
             'audit.view' => 'View audit history',
             'reports.view' => 'View and export platform reports',
+            'messages.manage' => 'Read and answer messages sent from the website contact form',
         ],
         'Businesses' => [
             'businesses.view' => 'View businesses',
