@@ -1,5 +1,5 @@
 @extends('frontend.layout')
-@php use App\Support\Marketing\Icons; $m = config('marketing'); @endphp
+@php use App\Support\Marketing\Icons; $m = \App\Support\Marketing\Contact::details(); @endphp
 @section('title', __('About us'))
 @section('description', __('Mauzo24 is a Tanzanian business management system built in Dar es Salaam for shops, wholesalers, pharmacies, Wakala agents and service businesses.'))
 

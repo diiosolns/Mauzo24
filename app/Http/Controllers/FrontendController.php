@@ -8,6 +8,7 @@ use App\Services\Marketing\PricingCatalog;
 use App\Services\Notifications\Notifier;
 use App\Services\Platform\PlatformSettings;
 use App\Support\Marketing\Articles;
+use App\Support\Marketing\Contact;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -95,7 +96,7 @@ class FrontendController extends Controller
 
         // Platform staff who answer messages (in-app + e-mail) and the address the business publishes.
         $notifier->toPlatform('messages.manage', new ContactMessageReceived($contact));
-        $to = config('marketing.contact_notify_email');
+        $to = Contact::notifyEmail();
         if (filter_var($to, FILTER_VALIDATE_EMAIL) && strcasecmp((string) $to, (string) app(PlatformSettings::class)->get('notifications.admin_email')) !== 0) {
             try {
                 Notification::route('mail', $to)->notifyNow(new ContactMessageReceived($contact), ['mail']);

@@ -1,6 +1,6 @@
 @php
     use App\Support\Marketing\Icons;
-    $m = config('marketing');
+    $m = \App\Support\Marketing\Contact::details();
 @endphp
 <footer class="site-footer">
     <div class="container">

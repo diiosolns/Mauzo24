@@ -9,7 +9,10 @@
         @foreach ($groups as $group => $keys)
         <div class="col-lg-6">
             <div class="card h-100"><div class="card-body">
-                <h6 class="mb-3">{{ $group }}</h6>
+                <h6 class="mb-3">{{ __($group) }}</h6>
+                @if ($group === 'Support contacts')
+                    <p class="small text-soft mb-3">{{ __('Shown on the public website (footer, Contact, About, Support pages and the WhatsApp button). Fields left blank use the default contact details.') }}</p>
+                @endif
                 @foreach ($keys as $key)
                     @php $field = str_replace('.', '_', $key); $value = old($field, $values[$key]); @endphp
                     <div class="mb-3">

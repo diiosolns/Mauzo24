@@ -1,5 +1,5 @@
 @extends('frontend.layout')
-@php use App\Support\Marketing\Icons; $m = config('marketing'); @endphp
+@php use App\Support\Marketing\Icons; $m = \App\Support\Marketing\Contact::details(); @endphp
 @section('title', __('Support'))
 @section('description', __('Get help with Mauzo24: WhatsApp, phone and e-mail support in Kiswahili and English, plus answers to common questions.'))
 

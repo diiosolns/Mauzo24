@@ -1,4 +1,4 @@
-@php $m = config('marketing'); @endphp
+@php $m = \App\Support\Marketing\Contact::details(); @endphp
 <section class="section-sm">
     <div class="container">
         <div class="cta reveal">

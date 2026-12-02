@@ -1,5 +1,5 @@
 @php
-    $m = config('marketing');
+    $m = \App\Support\Marketing\Contact::details();
     $pageTitle = trim($__env->yieldContent('title'));
     $fullTitle = $pageTitle !== '' ? $pageTitle.' · Mauzo24' : 'Mauzo24 — '.__('Sales, stock and money for Tanzanian businesses');
     $description = trim($__env->yieldContent('description')) ?: __('Mauzo24 runs your shop from your phone or computer: point of sale, stock, purchases, expenses, banking, Wakala, invoices and reports — in Kiswahili and English.');

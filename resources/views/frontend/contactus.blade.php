@@ -1,5 +1,5 @@
 @extends('frontend.layout')
-@php use App\Support\Marketing\Icons; $m = config('marketing'); @endphp
+@php use App\Support\Marketing\Icons; $m = \App\Support\Marketing\Contact::details(); @endphp
 @section('title', __('Contact us'))
 @section('description', __('Talk to the Mauzo24 team in :location: WhatsApp or call :phone, e-mail :email, or send us a message.', ['location' => $m['location'], 'phone' => $m['phone'], 'email' => $m['email']]))
 

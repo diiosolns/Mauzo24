@@ -10,6 +10,7 @@ use App\Models\Marketing\ContactMessage;
 use App\Models\Platform\SubscriptionPlan;
 use App\Models\Platform\SubscriptionPlanPrice;
 use App\Notifications\ContactMessageReceived;
+use App\Services\Platform\PlatformSettings;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
@@ -146,4 +147,36 @@ test('platform inbox: only staff with messages.manage can read and handle websit
 test('signed-in users see a link to their dashboard instead of sign-up', function () {
     [$owner] = ownerWithBusiness();
     $this->actingAs($owner)->get(route('home'))->assertOk()->assertSee('Open dashboard')->assertSee(route('dashboard'), false);
+});
+
+test('the website uses the support contacts and platform name from Platform settings, with blanks falling back', function () {
+    seedPlans();
+    $settings = app(PlatformSettings::class);
+    $settings->set('support.email', 'help@mauzo24.example');
+    $settings->set('support.phone', '+255 711 222 333');
+    $settings->set('support.whatsapp', '0744 555 666');
+    $settings->set('support.address', 'Mikocheni, Dar es Salaam');
+    $settings->set('branding.platform_name', 'Mauzo24 Pro');
+
+    foreach (['home', 'pricing', 'aboutus', 'contactus', 'support', 'blog'] as $name) {
+        $this->get(route($name))->assertOk()
+            ->assertSee('+255 711 222 333')->assertSee('help@mauzo24.example')->assertSee('Mikocheni, Dar es Salaam')
+            ->assertSee('https://wa.me/255744555666', false)->assertSee('Mauzo24 Pro')
+            ->assertDontSee('diiosolns@gmail.com')->assertDontSee('+255 752 194092')->assertDontSee('wa.me/255752194092', false);
+    }
+
+    // Contact-form messages go to the support e-mail.
+    Notification::fake();
+    $this->post(route('contactus.send'), contactPayload())->assertRedirect(route('contactus'));
+    Notification::assertSentTo(new AnonymousNotifiable, ContactMessageReceived::class,
+        fn ($n, $channels, $notifiable) => ($notifiable->routes['mail'] ?? null) === 'help@mauzo24.example');
+
+    // WhatsApp left blank: the support phone is used. Everything blank: the defaults come back.
+    $settings->set('support.whatsapp', '');
+    $this->get(route('contactus'))->assertSee('https://wa.me/255711222333', false);
+    foreach (['support.email', 'support.phone', 'support.address'] as $key) {
+        $settings->set($key, '');
+    }
+    $this->get(route('contactus'))->assertSee('+255 752 194092')->assertSee('diiosolns@gmail.com')
+        ->assertSee('Dar es Salaam, Tanzania')->assertSee('https://wa.me/255752194092', false);
 });
