@@ -58,4 +58,20 @@ return [
     */
     'login_max_attempts' => (int) env('MAUZO_LOGIN_MAX_ATTEMPTS', 5),
     'login_decay_seconds' => (int) env('MAUZO_LOGIN_DECAY_SECONDS', 60),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Backups (Phase 10) — php artisan mauzo:backup / mauzo:backup:restore
+    |--------------------------------------------------------------------------
+    | Written in PHP (no exec / mysqldump), so they run on shared hosting. Files go to
+    | storage/app/backups, which is outside the web root. Tables in skip_data keep their
+    | structure but not their rows (sessions and cache are rebuilt automatically).
+    */
+    'backup' => [
+        'path' => storage_path('app/backups'),
+        'keep' => (int) env('MAUZO_BACKUP_KEEP', 14),
+        'schedule' => (bool) env('MAUZO_BACKUP_SCHEDULE', true),   // nightly DB backup + weekly backup with files
+        'skip_data' => ['sessions', 'cache', 'cache_locks', 'jobs', 'failed_jobs', 'job_batches'],
+        'files_exclude' => ['backups', 'private/reports'],   // relative to storage/app; report exports can be regenerated
+    ],
 ];

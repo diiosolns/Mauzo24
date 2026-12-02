@@ -24,7 +24,7 @@ const XSS = '<script>alert("m24xss")</script><img src=x onerror=alert(1)>';
 test('stored XSS: names typed by users are escaped on every screen that shows them', function () {
     $c = customerFor($this->biz);
     $c->forceFill(['name' => 'Cust '.XSS])->save();
-    $p = productFor($this->biz, ['name' => 'Prod '.XSS, 'type' => 'Fam '.XSS]);
+    $p = productFor($this->biz, ['name' => 'Prod '.XSS, 'type' => '<svg onload=1>']);
     $this->biz->forceFill(['name' => 'Biz '.XSS])->save();
     $this->owner->forceFill(['name' => 'Owner '.XSS])->save();
 
@@ -33,20 +33,20 @@ test('stored XSS: names typed by users are escaped on every screen that shows th
         route('documents.index'), route('sales.index')];
     foreach ($pages as $url) {
         $html = $this->actingAs($this->owner->fresh())->get($url)->assertOk()->getContent();
-        expect($html)->not->toContain('<script>alert("m24xss")</script>')->not->toContain('<img src=x onerror=alert(1)>');
+        expect($html)->not->toContain('<script>alert("m24xss")</script>')->not->toContain('<img src=x onerror=alert(1)>')->not->toContain('<svg onload=1>');
     }
     // JSON answers carry the text as data (the app must still render it as text).
     $this->actingAs($this->owner)->getJson(route('search', ['q' => 'Cust']))->assertOk()->assertJsonFragment(['title' => 'Cust '.XSS]);
 });
 
 test('stored XSS: legacy forms that build rows in JavaScript template literals escape ` and ${ too', function () {
-    $payload = 'Tpl ${alert(document.domain)} `+alert(2)+` '.XSS;
+    $payload = 'Tpl ${alert(1)} `+alert(2)+` <img src=x onerror=alert(1)>';   // product.name is VARCHAR(100)
     productFor($this->biz, ['name' => $payload]);
     foreach ([route('sales.add'), route('purchases.add')] as $url) {
         $html = $this->actingAs($this->owner->fresh())->get($url)->assertOk()->getContent();
-        expect($html)->not->toContain('${alert(document.domain)}')->not->toContain('`+alert(2)+`')
+        expect($html)->not->toContain('${alert(1)}')->not->toContain('`+alert(2)+`')
             ->not->toContain('<img src=x onerror=alert(1)>')
-            ->toContain('Tpl &#36;{alert(document.domain)} &#96;+alert(2)+&#96;');
+            ->toContain('Tpl &#36;{alert(1)} &#96;+alert(2)+&#96;');
     }
     // The scan screen inserts names from JSON: it must escape them before building HTML.
     $html = $this->actingAs($this->owner->fresh())->get(route('transaction.scan'))->assertOk()->getContent();
