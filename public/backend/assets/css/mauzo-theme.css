@@ -224,3 +224,37 @@ html[data-m24-theme="dark"] .dropdown-menu .link-list a,
 html[data-m24-theme="dark"] .dropdown-menu .link-list button { color: var(--m24-text); }
 html[data-m24-theme="dark"] .dropdown-menu .link-list a:hover,
 html[data-m24-theme="dark"] .dropdown-menu .link-list button:hover { color: var(--m24-primary, #8b72ff); }
+
+/* Outlined soft tiles (Quick Links menu, dashboard shortcuts): the template forces a light background with
+   !important, which showed as pale squares with invisible icons on the dark theme. */
+html[data-m24-theme="dark"] .text-bg-primary-soft-outline { background-color: rgba(124, 92, 255, .16) !important; color: #c9bcff !important; border-color: rgba(124, 92, 255, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-purple-soft-outline { background-color: rgba(129, 107, 255, .16) !important; color: #c9bcff !important; border-color: rgba(129, 107, 255, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-pink-soft-outline { background-color: rgba(255, 99, 165, .16) !important; color: #ffa8cc !important; border-color: rgba(255, 99, 165, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-secondary-soft-outline { background-color: rgba(147, 163, 187, .16) !important; color: #c3cddc !important; border-color: rgba(147, 163, 187, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-success-soft-outline { background-color: rgba(30, 224, 172, .16) !important; color: #7cefcd !important; border-color: rgba(30, 224, 172, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-info-soft-outline { background-color: rgba(9, 194, 222, .16) !important; color: #7fe0ef !important; border-color: rgba(9, 194, 222, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-warning-soft-outline { background-color: rgba(244, 189, 14, .16) !important; color: #f7d36b !important; border-color: rgba(244, 189, 14, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-danger-soft-outline { background-color: rgba(232, 83, 71, .16) !important; color: #ff9f97 !important; border-color: rgba(232, 83, 71, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-light-soft-outline { background-color: rgba(147, 163, 187, .16) !important; color: #c3cddc !important; border-color: rgba(147, 163, 187, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-lighter-soft-outline { background-color: rgba(147, 163, 187, .16) !important; color: #c3cddc !important; border-color: rgba(147, 163, 187, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-dark-soft-outline { background-color: rgba(147, 163, 187, .16) !important; color: #dbe2ee !important; border-color: rgba(147, 163, 187, .38) !important; }
+html[data-m24-theme="dark"] .text-bg-gray-soft-outline { background-color: rgba(147, 163, 187, .16) !important; color: #c3cddc !important; border-color: rgba(147, 163, 187, .38) !important; }
+html[data-m24-theme="dark"] [class*="-soft-outline"] .icon { color: inherit; opacity: 1; }
+html[data-m24-theme="dark"] .text-bg-darker-soft-outline { background-color: rgba(147, 163, 187, .16) !important; color: #dbe2ee !important; border-color: rgba(147, 163, 187, .38) !important; }
+
+/* Soft buttons: the template gives them light-grey/pastel backgrounds that stood out on the dark theme. */
+html[data-m24-theme="dark"] .btn-soft.btn-primary { --bs-btn-bg: rgba(124, 92, 255, .16); --bs-btn-color: #c9bcff; --bs-btn-hover-bg: rgba(124, 92, 255, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(124, 92, 255, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-secondary { --bs-btn-bg: rgba(147, 163, 187, .16); --bs-btn-color: #dbe2ee; --bs-btn-hover-bg: rgba(147, 163, 187, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(147, 163, 187, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-success { --bs-btn-bg: rgba(30, 224, 172, .16); --bs-btn-color: #7cefcd; --bs-btn-hover-bg: rgba(30, 224, 172, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(30, 224, 172, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-info { --bs-btn-bg: rgba(9, 194, 222, .16); --bs-btn-color: #7fe0ef; --bs-btn-hover-bg: rgba(9, 194, 222, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(9, 194, 222, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-warning { --bs-btn-bg: rgba(244, 189, 14, .16); --bs-btn-color: #f7d36b; --bs-btn-hover-bg: rgba(244, 189, 14, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(244, 189, 14, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-danger { --bs-btn-bg: rgba(232, 83, 71, .16); --bs-btn-color: #ff9f97; --bs-btn-hover-bg: rgba(232, 83, 71, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(232, 83, 71, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-dark { --bs-btn-bg: rgba(147, 163, 187, .16); --bs-btn-color: #dbe2ee; --bs-btn-hover-bg: rgba(147, 163, 187, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(147, 163, 187, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-purple { --bs-btn-bg: rgba(129, 107, 255, .16); --bs-btn-color: #c9bcff; --bs-btn-hover-bg: rgba(129, 107, 255, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(129, 107, 255, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-pink { --bs-btn-bg: rgba(255, 99, 165, .16); --bs-btn-color: #ffa8cc; --bs-btn-hover-bg: rgba(255, 99, 165, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(255, 99, 165, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-gray { --bs-btn-bg: rgba(147, 163, 187, .16); --bs-btn-color: #dbe2ee; --bs-btn-hover-bg: rgba(147, 163, 187, .28); --bs-btn-hover-color: #fff; --bs-btn-active-bg: rgba(147, 163, 187, .34); --bs-btn-active-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-darker { --bs-btn-bg: rgba(147, 163, 187, .16); --bs-btn-color: #dbe2ee; --bs-btn-hover-bg: rgba(147, 163, 187, .28); --bs-btn-hover-color: #fff; }
+html[data-m24-theme="dark"] .btn-soft.btn-lighter { --bs-btn-bg: var(--m24-surface-2); --bs-btn-color: var(--m24-text); --bs-btn-hover-bg: var(--m24-surface-3); --bs-btn-hover-color: #fff; }
+
+/* Header: keep the Quick Links chevron away from the business switcher next to it. */
+.nk-header-wrap .nk-header-menu + .nk-header-menu { margin-left: 1.25rem; }

@@ -6,13 +6,15 @@ use App\Models\Dropdown;
 use App\Models\ItemFamily;
 use App\Models\Product;
 use App\Services\Audit\AuditLogger;
+use App\Services\Inventory\ProductCatalog;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB; // Import Carbon for date handling
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth; // Import Carbon for date handling
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Milon\Barcode\Facades\DNS1DFacade;
 
-//For barcode display in drade view
+// For barcode display in drade view
 
 class ProductController extends Controller
 {
@@ -100,7 +102,7 @@ class ProductController extends Controller
             'reorder_level' => 'nullable|numeric|min:0',
             'selling_price' => 'nullable|numeric|min:0',
             'unit' => 'nullable|string|max:30',
-            'variant_of' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('product', 'id')->where('businessid', $this->businessId())],
+            'variant_of' => ['nullable', 'integer', Rule::exists('product', 'id')->where('businessid', $this->businessId())],
             'variant_label' => 'nullable|string|max:100',
             'track_batches' => 'nullable|boolean',
             'tax_exempt' => 'nullable|boolean',
@@ -108,7 +110,7 @@ class ProductController extends Controller
 
         // Phase 9: shared with the API (plan limit, barcode, opening stock in the ledger).
         try {
-            app(\App\Services\Inventory\ProductCatalog::class)->create($this->businessId(), $request->only([
+            app(ProductCatalog::class)->create($this->businessId(), $request->only([
                 'name', 'type', 'cat', 'qnty', 'unitprice', 'totalprice', 'reorder_level', 'selling_price', 'unit', 'variant_of', 'variant_label', 'remarks',
             ]) + ['track_batches' => $request->boolean('track_batches'), 'tax_exempt' => $request->boolean('tax_exempt')], $request->user());
         } catch (\RuntimeException $e) {
@@ -210,7 +212,7 @@ class ProductController extends Controller
             'reorder_level' => 'nullable|numeric|min:0',
             'selling_price' => 'nullable|numeric|min:0',
             'unit' => 'nullable|string|max:30',
-            'variant_of' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('product', 'id')->where('businessid', $this->businessId())],
+            'variant_of' => ['nullable', 'integer', Rule::exists('product', 'id')->where('businessid', $this->businessId())],
             'variant_label' => 'nullable|string|max:100',
             'track_batches' => 'nullable|boolean',
             'tax_exempt' => 'nullable|boolean',
@@ -265,18 +267,35 @@ class ProductController extends Controller
         return redirect()->route('product.index')->with('success', __('Product deleted successfully.'));
     }
 
+    /**
+     * Printable barcode labels for the active products.
+     *
+     * Barcodes are drawn as inline SVG (pure PHP). The PNG output of milon/barcode needs the GD
+     * or Imagick extension and returns nothing without it, which showed as broken images on
+     * servers where GD is not enabled. SVG also prints sharper on label printers.
+     */
     public function printBarcodes()
     {
-        // Get the logged-in user's businessid
-        $businessId = $this->businessId();
-
-        // Get active products
-        $products = Product::where('businessid', $businessId)
+        $products = Product::where('businessid', $this->businessId())
             ->whereIn('status', ['Closed'])
             ->orderBy('name', 'asc')
-            //->take(100) // number per sheet
-            ->get();
+            ->get(['id', 'name', 'barcode']);
 
-        return view('backend.product.barcode_labels', compact('products'));
+        $labels = $products->map(function (Product $product) {
+            $code = trim((string) $product->barcode);
+            $svg = null;
+            if ($code !== '') {
+                try {
+                    // Bars only: the code and the name are printed below as escaped text.
+                    $svg = DNS1DFacade::getBarcodeSVG($code, 'C128', 1.4, 40, '#000', false, true);
+                } catch (\Throwable $e) {
+                    report($e);   // a code Code 128 cannot encode must not break the whole sheet
+                }
+            }
+
+            return ['code' => $code, 'name' => (string) $product->name, 'svg' => $svg];
+        });
+
+        return view('backend.product.barcode_labels', ['labels' => $labels]);
     }
 }
