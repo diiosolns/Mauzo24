@@ -21,37 +21,38 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    /** Products only (categories have their own page). Search, category filter, pagination and stock figures. */
+    public function index(Request $request)
     {
-        // Get the logged-in user's businessid
-        $businessId = $this->businessId();
+        $bid = $this->businessId();
+        $q = trim((string) $request->query('q', ''));
+        $category = (string) $request->query('category', '');
+        $kind = in_array($request->query('kind'), ['product', 'service'], true) ? $request->query('kind') : '';
 
-        // Get dropdowns for 'Reason' & 'Service' category
-        $Dropdowns = Dropdown::where('businessid', $businessId)
-            ->whereIn('cat', ['Reason', 'Service'])
-            ->orderBy('keyword', 'asc')
-            ->get();
-        $dropdownCount = $Dropdowns->count(); // Count dropdowns
+        $base = Product::where('businessid', $bid)->where('status', 'Closed');
+        $filtered = (clone $base)
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('name', 'like', "%{$q}%")->orWhere('barcode', 'like', "%{$q}%")))
+            ->when($category === '__none', fn ($w) => $w->where(fn ($x) => $x->whereNull('type')->orWhere('type', '')))
+            ->when($category !== '' && $category !== '__none', fn ($w) => $w->whereRaw('LOWER(TRIM(type)) = ?', [mb_strtolower(trim($category))]))
+            ->when($kind === 'service', fn ($w) => $w->where('cat', 'Service'))
+            ->when($kind === 'product', fn ($w) => $w->where(fn ($x) => $x->whereNull('cat')->orWhere('cat', '<>', 'Service')));
 
-        // Get active products
-        $Products = Product::where('businessid', $businessId)
-            ->whereIn('status', ['Closed'])
-            ->orderBy('name', 'asc')
-            ->get();
+        $threshold = (float) config('analytics.low_stock_threshold', 5);
+        $stats = (clone $base)->selectRaw(
+            'COUNT(*) AS n, COALESCE(SUM(CASE WHEN qnty > 0 THEN qnty * unitprice ELSE 0 END), 0) AS value, '
+            .'SUM(CASE WHEN (cat IS NULL OR cat <> \'Service\') AND qnty <= COALESCE(reorder_level, ?) THEN 1 ELSE 0 END) AS low',
+            [$threshold])->first();
 
-        // Get distinct product count per type
-        $distinctProductCountPerType = Product::select('type', DB::raw('count(distinct id) as product_count'))
-            ->where('businessid', $businessId)
-            ->whereIn('status', ['Closed'])
-            ->groupBy('type')
-            ->get();
+        $categories = ItemFamily::where('businessid', $bid)->where('cat', 'Product')->orderBy('type')->pluck('type')
+            ->merge((clone $base)->whereNotNull('type')->where('type', '<>', '')->distinct()->pluck('type'))
+            ->unique(fn ($t) => mb_strtolower(trim($t)))->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
 
         return view('backend.product.index', [
-            'Products' => $Products,
-            'productCount' => $Products->count(), // Count all products
-            'Dropdowns' => $Dropdowns,
-            'dropdownCount' => $dropdownCount,
-            'distinctProductCountPerType' => $distinctProductCountPerType, // Pass distinct product count per type
+            'products' => $filtered->orderBy('name')->paginate(25)->withQueryString(),
+            'categories' => $categories,
+            'filters' => ['q' => $q, 'category' => $category, 'kind' => $kind],
+            'stats' => ['count' => (int) $stats->n, 'value' => (float) $stats->value, 'low' => (int) $stats->low],
+            'threshold' => $threshold,
         ]);
     }
 
@@ -125,40 +126,18 @@ class ProductController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Product details. A product id opens its stock card (details, stock, movements). Older links
+     * passed a category name here; those open the product list filtered by that category.
      */
     public function show($id)
     {
-        // Get the logged-in user's businessid
         $businessId = $this->businessId();
+        if (ctype_digit((string) $id) && ($product = Product::where('businessid', $businessId)->find((int) $id))) {
+            return redirect()->route('ops.stock.card', $product->id);
+        }
+        abort_if(ctype_digit((string) $id), 404);
 
-        // Get dropdowns for 'Reason' & 'Service' category
-        $Dropdowns = Dropdown::where('businessid', $businessId)
-            ->whereIn('cat', ['Reason', 'Service']) // was where() with an array
-            ->orderBy('keyword', 'asc')
-            ->get();
-        $dropdownCount = $Dropdowns->count(); // Count dropdowns
-
-        // Get active products
-        $Products = Product::where('businessid', $businessId)
-            ->where('type', $id)
-            ->orderBy('name', 'asc')
-            ->get();
-
-        // Get distinct product count per type
-        $distinctProductCountPerType = Product::select('type', DB::raw('count(distinct id) as product_count'))
-            ->where('businessid', $businessId)
-            ->whereIn('status', ['Closed'])
-            ->groupBy('type')
-            ->get();
-
-        return view('backend.product.index', [
-            'Products' => $Products,
-            'productCount' => $Products->count(), // Count all products
-            'Dropdowns' => $Dropdowns,
-            'dropdownCount' => $dropdownCount,
-            'distinctProductCountPerType' => $distinctProductCountPerType, // Pass distinct product count per type
-        ]);
+        return redirect()->route('product.index', ['category' => (string) $id]);
     }
 
     /**

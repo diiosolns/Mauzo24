@@ -21,11 +21,11 @@ return [
             'users.view', 'users.manage', 'users.reset_access', 'roles.manage',
             'subscriptions.view', 'subscriptions.manage', 'plans.manage',
             'payments.view', 'payments.record', 'payments.verify', 'payments.refund',
-            'reports.view', 'announcements.send', 'audit.view', 'messages.manage',
+            'reports.view', 'announcements.send', 'audit.view', 'messages.manage', 'payment_details.manage',
         ]],
         'finance' => ['label' => 'Finance officer', 'abilities' => [
             'platform.view', 'businesses.view', 'subscriptions.view', 'subscriptions.manage',
-            'payments.view', 'payments.record', 'payments.verify', 'payments.refund', 'reports.view',
+            'payments.view', 'payments.record', 'payments.verify', 'payments.refund', 'reports.view', 'payment_details.manage',
         ]],
         'support' => ['label' => 'Support agent', 'abilities' => [
             'platform.view', 'businesses.view', 'businesses.usage', 'users.view', 'users.reset_access',

@@ -37,6 +37,7 @@ Grant the first owner on the server with `php artisan mauzo:platform-owner <phon
   - *Reconcile* attaches a payment received without an invoice.
   - The *manual* gateway never confirms a payment by itself (AP-15 covers automatic gateways).
 - **Plans:** prices per month, quarter and year; limits (businesses, users, products, documents…); and modules. Prices are in TZS (AP-13).
+- **Payment details:** *Platform → Payment details* lists the Lipa Namba, mobile money numbers and bank accounts where businesses pay their subscription. For each one you can set the provider, the number, the account name, a branch and SWIFT code (banks), instructions and the display order, and show or hide it. Active details appear on every business's Billing page, with copy buttons, and on unpaid subscription invoices. Permission: `payment_details.manage` (platform owner, admin, finance).
 - **Website messages:** messages from the contact form on the public website, at `/contactus`. Read them, reply on WhatsApp or by e-mail with one click, add internal notes and mark them handled. This needs the `messages.manage` permission (super admin, admin, support).
 - **Announcements:** messages to all businesses or chosen ones, shown in the bell and optionally e-mailed.
 - **Reports:** revenue, subscriptions, ageing and growth, exported to Excel, PDF or CSV.

@@ -42,6 +42,9 @@
                 <tr class="fw-bold"><td>{{ __('Balance due') }}</td><td class="text-end">{{ number_format($invoice->balance(), 2) }}</td></tr>
             </tfoot>
         </table>
+        @if ($invoice->isOutstanding() && ($invAccounts = \App\Models\Platform\PlatformPaymentAccount::active())->isNotEmpty())
+            <div class="mb-3"><div class="fw-bold small mb-2">{{ __('Where to pay') }}</div>@include('billing.partials.how-to-pay', ['accounts' => $invAccounts, 'reference' => $invoice->invoice_number])</div>
+        @endif
         @if ($invoice->isOutstanding() && $settings->get('support.payment_instructions'))
             <div class="alert alert-light small mb-0"><strong>{{ __('How to pay:') }}</strong> {{ $settings->get('support.payment_instructions') }} {{ __('Quote invoice') }} <strong>{{ $invoice->invoice_number }}</strong>.</div>
         @endif

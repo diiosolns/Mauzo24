@@ -19,6 +19,7 @@
             ['Plans & pricing', 'platform.plans.index', 'ni-package-fill', 'plans.manage', 'platform.plans.*'],
             ['Invoices', 'platform.invoices.index', 'ni-file-text-fill', 'subscriptions.view', 'platform.invoices.*'],
             ['Payments', 'platform.payments.index', 'ni-wallet-fill', 'payments.view', 'platform.payments.*'],
+            ['Payment details', 'platform.payment-details.index', 'ni-wallet-in', 'payment_details.manage', 'platform.payment-details.*'],
         ]],
         ['Platform', null, [
             ['Website messages', 'platform.messages.index', 'ni-chat-fill', 'messages.manage', 'platform.messages.*'],

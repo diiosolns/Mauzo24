@@ -51,6 +51,9 @@ return [
         'documents.logo_path' => '',            // private disk path (uploaded in Document settings)
         'documents.signature_path' => '',
         'documents.link_expiry_days' => 14,     // secure download links in emails / WhatsApp
+
+        // Dashboard "Getting started" guide hidden by the owner.
+        'onboarding.dismissed' => false,
     ],
 
     'casts' => [
@@ -59,6 +62,7 @@ return [
         'sales.max_discount_percent' => 'float', 'sales.approve_all_credit' => 'bool',
         'purchases.approve_orders' => 'bool',
         'documents.payment_terms_days' => 'int', 'documents.quote_validity_days' => 'int', 'documents.link_expiry_days' => 'int',
+        'onboarding.dismissed' => 'bool',
     ],
 
     // Payment methods for sales, purchases, income and expenses. 'credit_note' is internal (returns / exchanges).

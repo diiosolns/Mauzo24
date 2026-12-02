@@ -17,6 +17,50 @@
 
 ---
 
+## Products, CSV imports, getting-started guide, billing payment details
+
+**Branch:** `products-import-onboarding`.
+**Migration:** `2027_04_15_000001_create_platform_payment_accounts_table` (additive: one table, plus the permission `payment_details.manage`).
+
+- **Product categories page** (`/itemfamily`, previously a redirect):
+  - categories only, with product counts and stock value;
+  - add, and rename (products move with the category, recorded in the audit log);
+  - delete is blocked while products use the category;
+  - names used by older products but missing from the list can be added.
+- **Products page** (`/product`):
+  - products only, with search, category and product/service filters, and pagination;
+  - stock value and low-stock figures;
+  - Add, Import CSV, Categories and Barcodes actions.
+  - The old `product.show` (a category list in disguise) now opens the product's stock card, or the filtered list for a category name.
+- **CSV import** (`/imports/{products|sales|purchases}`):
+  - template download, *Check file* (dry run) and *Import*;
+  - all-or-nothing, with errors listed by line;
+  - records go through `ProductCatalog`, `SaleService` and `PurchaseService` inside one transaction;
+  - new categories, customers and suppliers are created;
+  - accepts Excel files (BOM, `;`, Windows-1252, `1,500`, DD/MM/YYYY);
+  - at most 2,000 rows and 2 MB per file;
+  - permission per type (`inventory.adjust`, `sales.create`, `purchases.create`).
+- **Getting started guide** on the dashboard (`App\Services\Onboarding\GettingStarted`):
+  - 7 required steps and 1 optional, computed from real data;
+  - for the owner or `settings.manage`, on new businesses only;
+  - can be hidden (business setting `onboarding.dismissed`) and reopened with `?guide=1`.
+- **Payment details** (Platform → Payment details):
+  - Lipa Namba, mobile money numbers and bank accounts, managed by platform staff with `payment_details.manage`;
+  - shown on the Billing page (with copy buttons) and on unpaid subscription invoices.
+
+**Tests:** `CsvImportTest` (8) and `CatalogGuideAndPaymentDetailsTest` (5), plus the security review extended to the new pages. SQLite 613 (1 MySQL-only skip); MariaDB 613 passed.
+
+**Browser check:**
+
+- a new owner registers;
+- the guide shows;
+- a bad file is rejected with line numbers;
+- 4 products are imported, then sales are imported;
+- the guide advances to 4 of 7;
+- Billing shows the Lipa Namba and the bank account.
+
+---
+
 ## Marketing website (public pages, live pricing, contact form, WhatsApp)
 
 **Branch:** `frontend-marketing` (from `main` e50d004).

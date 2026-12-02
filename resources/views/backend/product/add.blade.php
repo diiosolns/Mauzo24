@@ -16,6 +16,11 @@
                                                     </ol>
                                                 </nav>
                                         </div>
+                                        @can('inventory.adjust')
+                                        <div class="nk-block-head-content">
+                                            <a href="{{ route('imports.show', 'products') }}" class="btn btn-light" title="{{ __('Add many at once from a CSV file') }}"><em class="icon ni ni-upload"></em><span>{{ __('Import from CSV') }}</span></a>
+                                        </div>
+                                        @endcan
                                     </div><!-- .nk-block-head-between -->
                                 </div><!-- .nk-block-head -->
                                 <div class="nk-block">

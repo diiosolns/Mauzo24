@@ -30,7 +30,7 @@ test('stored XSS: names typed by users are escaped on every screen that shows th
     $this->biz->forceFill(['name' => 'Biz '.XSS])->save();
     $this->owner->forceFill(['name' => 'Owner '.XSS])->save();
 
-    $pages = [route('dashboard'), route('customer.index'), route('customer.show', $c->id), route('product.index'), route('product.show', $p->id),
+    $pages = [route('dashboard'), route('customer.index'), route('customer.show', $c->id), route('product.index'), route('ops.stock.card', $p->id), route('itemfamily.index'), route('imports.show', 'products'),
         route('ops.pos'), route('ops.stock.index'), route('search', ['q' => 'Cust']), route('reports.show', 'stock-balances'), route('preferences.edit'),
         route('documents.index'), route('sales.index')];
     foreach ($pages as $url) {

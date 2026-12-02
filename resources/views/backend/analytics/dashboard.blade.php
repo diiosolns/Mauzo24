@@ -63,6 +63,10 @@
 </div>
 @endif
 
+@if (! empty($guide))
+    @include('backend.analytics.partials.getting-started', ['guide' => $guide])
+@endif
+
 {{-- Quick actions --}}
 @if ($isActiveBusiness)
 <div class="m24d-actions mb-3">

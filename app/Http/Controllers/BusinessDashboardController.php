@@ -32,7 +32,19 @@ class BusinessDashboardController extends Controller
                 ->distinct()->orderBy('type')->pluck('type'),
             'selectedCustomer' => $filter->customerid ? Customer::where('businessid', $filter->businessid)->find($filter->customerid) : null,
             'isActiveBusiness' => $filter->businessid === $this->context()->id(),
+            'guide' => ($biz = \App\Models\Business::where('businessid', $filter->businessid)->first())
+                ? app(\App\Services\Onboarding\GettingStarted::class)->for($biz, $request->user(), $request->boolean('guide')) : null,
         ]);
+    }
+
+    /** Hide the "Getting started" guide for this business (it can be reopened with ?guide=1). */
+    public function dismissGuide(Request $request)
+    {
+        $business = \App\Models\Business::where('businessid', $this->businessId())->firstOrFail();
+        abort_unless((int) $business->userid === (int) $request->user()->id || app(\App\Services\Rbac\BusinessAuthorizer::class)->has($request->user(), 'settings.manage', $business->businessid), 403);
+        app(\App\Services\Onboarding\GettingStarted::class)->dismiss($business->businessid, $request->user());
+
+        return redirect()->route('dashboard')->with('success', __('The getting started guide is hidden. Open it again any time from My account → Getting started.'));
     }
 
     /** JSON for the in-page refresh (e.g. switching the trend granularity). */

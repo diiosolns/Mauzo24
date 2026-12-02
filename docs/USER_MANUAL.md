@@ -12,12 +12,50 @@ Mauzo24 runs in a web browser on a phone, tablet or computer. Menus and messages
 - **Your preferences** (profile menu → *Preferences*): language, theme, time zone, date format and number format. They are personal; other users are not affected.
 - **Search:** the magnifier, or <kbd>/</kbd>, searches products, customers, suppliers, sales and documents.
 
+## 1a. Getting started guide (new businesses)
+
+A new business sees a **Welcome! Let's set up your business** checklist on the dashboard:
+
+- business details;
+- product categories;
+- products and opening stock;
+- income sources;
+- expense reasons;
+- cash, bank and mobile money accounts;
+- employees (optional);
+- the first sale.
+
+Each step links to the right page and ticks itself when it is done. *Hide guide* removes it; *My account → Getting started* brings it back.
+
+## 1b. Importing from CSV (Excel)
+
+Products, sales and purchases can be added in bulk:
+
+- *Products → Import CSV*;
+- *Sales → Import sales (CSV)*;
+- *Purchases → Import purchases (CSV)*;
+- the *Import from CSV* button on each Add form.
+
+How it works:
+
+1. **Download the template,** fill it in with Excel, Google Sheets or LibreOffice, and save it as CSV.
+2. **Choose *Check file*** to test it without saving anything.
+3. **Choose *Import* to save.**
+
+Rules:
+
+- Every row is checked first. If any row has a problem, nothing is saved and every problem is listed with its line number.
+- Rows starting with `#` are ignored.
+- In the sales and purchase files, rows with the same reference (`sale_ref`, `purchase_ref`) become one sale or one purchase with several lines.
+- Imported sales and purchases follow the same rules as the screens: stock, payments, credit limits and approvals.
+
 ## 2. Dashboard
 
 It shows sales, cash received, other income, purchases, expenses, gross and net profit, receivables, payables, stock value and low stock for the period you choose. Use *This month*, *Filters* or *Export*. Figures come straight from your records, and returns and cancelled sales are excluded. The page needs the *View analytics* permission.
 
 ## 3. Products and stock
 
+- **Product categories** (*Inventory → Product categories*): add, rename (the products move with the category) or delete an empty category.
 - **Products** (*Bidhaa na Huduma*): add products and services with a buying price and a selling price. The opening quantity is recorded as an *opening* stock movement.
 - **Stock** (*Stoo*): receive, adjust (damaged, expired, lost, found, correction, each with a reason), transfer between locations, and view a product's stock card with every movement.
 - **Stock counts:** start a count, enter what you counted, then post it. The differences are adjusted and recorded.

@@ -45,6 +45,14 @@
     <div class="col-lg-7">
         <div class="card h-100"><div class="card-body">
             <h6 class="text-soft text-uppercase small mb-2">{{ __('Pay an invoice') }}</h6>
+            @php $payAccounts = \App\Models\Platform\PlatformPaymentAccount::active(); @endphp
+            @if ($payAccounts->isNotEmpty())
+                <div class="mb-3">
+                    <div class="fw-bold mb-2"><em class="icon ni ni-wallet-in text-primary me-1"></em>{{ __('How to pay') }}</div>
+                    @include('billing.partials.how-to-pay', ['accounts' => $payAccounts, 'reference' => $outstanding->first()?->invoice_number])
+                    <p class="small text-soft mt-2 mb-0">{{ __('After paying, enter the transaction reference below so we can confirm it and activate your plan.') }}</p>
+                </div>
+            @endif
             @if ($outstanding->isEmpty())
                 @include('platform.partials.empty', ['icon' => 'ni-check-circle', 'title' => __('Nothing to pay'), 'text' => __('You have no unpaid invoices.')])
             @elseif (! $canSubmit)

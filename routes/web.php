@@ -71,6 +71,7 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
     // Dashboard (the controller sends users without dashboard.view to the first page they may open)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // Phase 4: business analytics dashboard (page = /dashboard for analytics.view users)
+    Route::post('/dashboard/getting-started/dismiss', [\App\Http\Controllers\BusinessDashboardController::class, 'dismissGuide'])->name('dashboard.guide.dismiss');
     Route::get('/dashboard/data', [\App\Http\Controllers\BusinessDashboardController::class, 'data'])->middleware('permission:analytics.view')->name('dashboard.data');
     Route::get('/dashboard/trend', [\App\Http\Controllers\BusinessDashboardController::class, 'trend'])->middleware('permission:analytics.view')->name('dashboard.trend');
     Route::get('/dashboard/customers', [\App\Http\Controllers\BusinessDashboardController::class, 'customers'])->middleware('permission:analytics.view')->name('dashboard.customers');
@@ -141,6 +142,10 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
     // Products & item families (inventory)
     Route::get('/product', [ProductController::class, 'index'])->middleware('permission:inventory.view')->name('product.index');
     Route::get('/product/{id}/show', [ProductController::class, 'show'])->middleware('permission:inventory.view')->name('product.show');
+    // Bulk entry from CSV (products, sales, purchases); the permission is checked per type.
+    Route::get('/imports/{type}', [\App\Http\Controllers\ImportController::class, 'show'])->where('type', 'products|sales|purchases')->name('imports.show');
+    Route::get('/imports/{type}/template', [\App\Http\Controllers\ImportController::class, 'template'])->where('type', 'products|sales|purchases')->name('imports.template');
+    Route::post('/imports/{type}', [\App\Http\Controllers\ImportController::class, 'run'])->where('type', 'products|sales|purchases')->middleware('throttle:20,1')->name('imports.run');
     Route::get('/products/barcodes/print', [ProductController::class, 'printBarcodes'])->middleware('permission:inventory.view')->name('products.print.barcodes');
     Route::get('/product/add', [ProductController::class, 'create'])->middleware('permission:inventory.adjust')->name('product.add');
     Route::post('/product/store', [ProductController::class, 'store'])->middleware('permission:inventory.adjust')->name('product.store');
@@ -150,6 +155,7 @@ Route::middleware(['auth', 'business', 'subscription'])->group(function () {
     Route::get('/itemfamily', [ItemFamilyController::class, 'index'])->middleware('permission:inventory.view')->name('itemfamily.index');
     Route::get('/itemfamily/add', [ItemFamilyController::class, 'create'])->middleware('permission:inventory.adjust')->name('itemfamily.add');
     Route::post('/itemfamily/store', [ItemFamilyController::class, 'store'])->middleware('permission:inventory.adjust')->name('itemfamily.store');
+    Route::put('/itemfamily/{id}', [ItemFamilyController::class, 'update'])->middleware('permission:inventory.adjust')->whereNumber('id')->name('itemfamily.update');
     Route::delete('/itemfamily/{id}/delete', [ItemFamilyController::class, 'destroy'])->middleware('permission:inventory.delete')->name('itemfamily.destroy');
 
     // Services / reasons (settings). Two URL families share one controller; both are referenced by views.
@@ -597,6 +603,15 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->
         Route::get('api', [\App\Http\Controllers\Platform\DocumentationController::class, 'api'])->name('api');
         Route::get('download/{file}', [\App\Http\Controllers\Platform\DocumentationController::class, 'download'])->where('file', '[a-z]+')->name('download');
         Route::get('{doc}', [\App\Http\Controllers\Platform\DocumentationController::class, 'show'])->where('doc', '[a-z0-9-]+')->name('show');
+    });
+    // Where businesses pay their subscription (shown on Billing).
+    Route::middleware('platform:payment_details.manage')->prefix('payment-details')->name('payment-details.')->group(function () {
+        $pd = \App\Http\Controllers\Platform\PaymentDetailsController::class;
+        Route::get('/', [$pd, 'index'])->name('index');
+        Route::post('/', [$pd, 'store'])->name('store');
+        Route::put('{account}', [$pd, 'update'])->name('update');
+        Route::post('{account}/toggle', [$pd, 'toggle'])->name('toggle');
+        Route::delete('{account}', [$pd, 'destroy'])->name('destroy');
     });
     // Website contact form inbox.
     Route::middleware('platform:messages.manage')->group(function () {

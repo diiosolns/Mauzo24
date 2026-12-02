@@ -182,6 +182,7 @@ return [
             'audit.view' => 'View audit history',
             'reports.view' => 'View and export platform reports',
             'messages.manage' => 'Read and answer messages sent from the website contact form',
+            'payment_details.manage' => 'Manage where businesses pay (Lipa Namba, mobile money, bank accounts)',
         ],
         'Businesses' => [
             'businesses.view' => 'View businesses',

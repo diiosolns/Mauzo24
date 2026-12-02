@@ -25,6 +25,7 @@
                 [__('New sale'), route('sales.add'), ['sales.create']],
                 [__('All sales'), route('sales.index', $uid), ['sales.view']],
                 [__('Approvals'), route('ops.sales.approvals'), ['sales.approve']],
+                [__('Import sales (CSV)'), route('imports.show', 'sales'), ['sales.create']],
             ]],
             [__('Customers'), null, 'ni-users', ['customers.manage', 'suppliers.manage', 'sales.view', 'purchases.view', 'receivables.manage'], [
                 [__('All customers'), route('customer.index', $uid), ['customers.manage', 'suppliers.manage', 'sales.view', 'purchases.view']],
@@ -44,14 +45,16 @@
                 [__('Receive goods'), route('ops.grn.create'), ['purchases.receive']],
                 [__('Suppliers'), route('ops.suppliers.index'), ['suppliers.manage', 'purchases.view']],
                 [__('Supplier bills'), route('ops.payables.index'), ['purchases.view']],
+                [__('Import purchases (CSV)'), route('imports.show', 'purchases'), ['purchases.create']],
             ]],
-            [__('Inventory'), null, 'ni-package', ['inventory.view', 'inventory.count', 'production.view'], [
+            [__('Inventory'), null, 'ni-package', ['inventory.view', 'inventory.count', 'production.view', 'inventory.adjust'], [
                 [__('Products'), route('product.index', $uid), ['inventory.view']],
                 [__('Product categories'), route('itemfamily.index'), ['inventory.view']],
                 [__('Stock levels'), route('ops.stock.index'), ['inventory.view']],
                 [__('Stock counts'), route('ops.counts.index'), ['inventory.count']],
                 [__('Production'), route('ops.production.index'), ['production.view']],
                 [__('Barcode labels'), route('products.print.barcodes'), ['inventory.view']],
+                [__('Import products (CSV)'), route('imports.show', 'products'), ['inventory.adjust']],
             ]],
         ]],
         [__('Money'), [
@@ -100,6 +103,7 @@
                 [__('My profile'), route('profile.edit'), null],
                 [__('Preferences'), route('preferences.edit'), null],
                 [__('Notifications'), route('notifications.index'), null],
+                [__('Getting started'), route('dashboard', ['guide' => 1]), ['settings.manage', 'dashboard.view']],
             ]],
             ...($user->isPlatformAdmin() ? [[__('Platform admin'), route('platform.dashboard'), 'ni-shield-star', null, []]] : []),
         ]],
