@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Schema;
  *   api_devices               one row per (user, device): name, platform, app version, last seen / last sync report
  *   api_idempotency_records   replay store for financial writes sent with an Idempotency-Key header
  *   sync_tombstones           deletions, so offline devices can remove records they still hold
+ *   (businessid, updated_at, id) indexes on the synchronised tables, so incremental sync pages stay fast
  */
 return new class extends Migration
 {
@@ -103,10 +104,59 @@ return new class extends Migration
                 $t->index(['businessid', 'entity', 'id'], 'm24_tomb_biz_entity');
             });
         }
+
+        $this->withLegacyDateMode(function () {
+            foreach (self::SYNC_INDEXES as $table => $name) {
+                if (Schema::hasTable($table) && Schema::hasColumns($table, ['businessid', 'updated_at']) && ! $this->hasIndex($table, $name)) {
+                    Schema::table($table, fn (Blueprint $t) => $t->index(['businessid', 'updated_at', 'id'], $name));
+                }
+            }
+        });
+    }
+
+    /**
+     * Legacy tables carry zero-date defaults (e.g. expenses.created_at); MySQL / MariaDB strict mode
+     * rejects ANY ALTER on such a table. Relax NO_ZERO_DATE for this session only while adding the
+     * indexes (same approach as 2026_11_30_000004). Column definitions are not changed.
+     */
+    private function withLegacyDateMode(callable $callback): void
+    {
+        if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            $callback();
+
+            return;
+        }
+        $original = DB::selectOne('SELECT @@SESSION.sql_mode AS m')->m;
+        $relaxed = implode(',', array_diff(explode(',', (string) $original), ['NO_ZERO_DATE', 'NO_ZERO_IN_DATE']));
+        DB::statement('SET SESSION sql_mode = ?', [$relaxed]);
+        try {
+            $callback();
+        } finally {
+            DB::statement('SET SESSION sql_mode = ?', [$original]);
+        }
+    }
+
+    /** Tables pulled by GET /api/v1/sync/{entity}: [table => index name]. */
+    private const SYNC_INDEXES = [
+        'transactions' => 'm24_transactions_biz_sync', 'product' => 'm24_product_biz_sync', 'customer' => 'm24_customer_biz_sync',
+        'expenses' => 'm24_expenses_biz_sync', 'bank_trans' => 'm24_bank_trans_biz_sync', 'bank_info' => 'm24_bank_info_biz_sync',
+        'wakala_trans' => 'm24_wakala_trans_biz_sync', 'documents' => 'm24_documents_biz_sync', 'income_entries' => 'm24_income_biz_sync',
+    ];
+
+    private function hasIndex(string $table, string $name): bool
+    {
+        return collect(Schema::getIndexes($table))->contains(fn ($i) => $i['name'] === $name);
     }
 
     public function down(): void
     {
+        $this->withLegacyDateMode(function () {
+            foreach (self::SYNC_INDEXES as $table => $name) {
+                if (Schema::hasTable($table) && $this->hasIndex($table, $name)) {
+                    Schema::table($table, fn (Blueprint $t) => $t->dropIndex($name));
+                }
+            }
+        });
         Schema::dropIfExists('sync_tombstones');
         Schema::dropIfExists('api_idempotency_records');
         Schema::dropIfExists('api_devices');

@@ -82,7 +82,7 @@ test('records changed within the settling window are held back until the next pu
 test('invalid and expired cursors; unknown entities', function () {
     $h = bearer($this->token);
     $this->getJson('/api/v1/sync/products?cursor=%%%garbage', $h)->assertStatus(422)->assertJsonStructure(['errors' => ['cursor']]);
-    $old = rtrim(strtr(base64_encode(json_encode(['t' => now()->subDays(200)->format('Y-m-d H:i:s'), 'id' => 1, 'tomb' => 0])), '+/', '-_'), '=');
+    $old = rtrim(strtr(base64_encode(json_encode(['t' => now()->subDays(1)->format('Y-m-d H:i:s'), 'id' => 1, 'tomb' => 0, 'at' => now()->subDays(200)->getTimestamp()])), '+/', '-_'), '=');
     $this->getJson('/api/v1/sync/products?cursor='.$old, $h)->assertStatus(410)->assertJsonPath('code', 'cursor_expired');
     $this->getJson('/api/v1/sync/passwords', $h)->assertNotFound()->assertJsonPath('code', 'unknown_entity');
     $this->getJson('/api/v1/sync/products?limit=100000', $h)->assertStatus(422);
@@ -134,4 +134,24 @@ test('deleting records in the web app also leaves tombstones for devices', funct
     $p = productFor($this->biz);
     $this->actingAs($this->owner)->delete(route('product.destroy', $p->id));
     expect(DB::table('sync_tombstones')->where('entity', 'products')->where('record_id', (string) $p->id)->exists())->toBeTrue();
+});
+
+test('an initial sync over old records pages through without expiring (expiry counts from when the cursor was issued)', function () {
+    foreach (range(1, 3) as $i) {
+        $p = productFor($this->biz, ['name' => 'Old '.$i]);
+        Product::whereKey($p->id)->update(['updated_at' => now()->subDays(400 + $i), 'created_at' => now()->subDays(500)]);
+    }
+    $h = bearer($this->token);
+    $names = [];
+    $cursor = null;
+    do {
+        $r = $this->getJson('/api/v1/sync/products?limit=1'.($cursor ? '&cursor='.$cursor : ''), $h)->assertOk();
+        $names = array_merge($names, collect($r->json('data'))->pluck('name')->all());
+        $cursor = $r->json('next_cursor');
+    } while ($r->json('has_more'));
+    expect($names)->toBe(['Old 3', 'Old 2', 'Old 1']);
+
+    // The same cursor, used 200 days later, has expired.
+    $this->travel(200)->days();
+    $this->getJson('/api/v1/sync/products?cursor='.$cursor, $h)->assertStatus(410)->assertJsonPath('code', 'cursor_expired');
 });

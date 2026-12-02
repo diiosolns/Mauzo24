@@ -74,8 +74,9 @@ class SyncController extends Controller
         $limit = (int) $request->query('limit', 200);
         $cursor = $this->decode($request->query('cursor'));
 
-        // Cursor older than the tombstone retention: deletions may be lost, the device must resync.
-        if ($cursor['t'] && CarbonImmutable::parse($cursor['t'])->lt(now()->subDays((int) config('api.tombstone_days', 90)))) {
+        // A cursor issued longer ago than the tombstone retention may have missed pruned deletions:
+        // the device must resync. (The age of the records themselves does not matter.)
+        if ($cursor['at'] && CarbonImmutable::createFromTimestampUTC($cursor['at'])->lt(now()->subDays((int) config('api.tombstone_days', 90)))) {
             return ApiResponse::error('cursor_expired', __('This sync cursor is too old. Delete the local copy and sync again from the start.'), 410);
         }
 
@@ -99,11 +100,18 @@ class SyncController extends Controller
         $tombs = SyncTombstone::where('businessid', $bid)->where('entity', $tombEntity)
             ->where('id', '>', $cursor['tomb'])->orderBy('id')->limit(1000)->get();
 
+        if (in_array($entity, ['sales', 'purchases'], true)) {
+            // One query for the party names of the whole page.
+            $names = \App\Models\Customer::where('businessid', $bid)->whereIn('id', $rows->pluck('customerid')->filter()->unique()->values())->pluck('name', 'id');
+            $rows->each(fn ($r) => $r->m24_party = $r->customerid ? ($names[$r->customerid] ?? null) : null);
+        }
+
         $last = $rows->last();
         $next = [
             't' => $last ? CarbonImmutable::parse($last->updated_at)->format('Y-m-d H:i:s') : $cursor['t'],
             'id' => $last ? (int) $last->id : $cursor['id'],
             'tomb' => $tombs->isNotEmpty() ? (int) $tombs->last()->id : $cursor['tomb'],
+            'at' => now()->getTimestamp(),   // when this cursor was issued (expiry is measured from here)
         ];
         if (! $cursor['t'] && ! $last) {
             // Nothing yet: start from "now minus the window" so the next pull only returns new changes.
@@ -113,7 +121,7 @@ class SyncController extends Controller
 
         return response()->json([
             'entity' => $entity,
-            'data' => $rows->map(fn ($r) => $resource === Api\RowResource::class ? $this->plain($r) : (new $resource($this->prepare($entity, $r)))->resolve($request))->values(),
+            'data' => $rows->map(fn ($r) => $resource === Api\RowResource::class ? $this->plain($r) : (new $resource($r))->resolve($request))->values(),
             'deleted' => $tombs->pluck('record_id')->values(),
             'next_cursor' => $this->encode($next),
             'has_more' => $more || $tombs->count() >= 1000,
@@ -185,15 +193,6 @@ class SyncController extends Controller
         return $uid !== '' ? ApiDevice::where('user_id', $request->user()->id)->where('device_uid', $uid)->whereNull('revoked_at')->first() : null;
     }
 
-    private function prepare(string $entity, $row)
-    {
-        if (in_array($entity, ['sales', 'purchases'], true) && $row->customerid) {
-            $row->m24_party = \App\Models\Customer::where('businessid', $row->businessid)->whereKey($row->customerid)->value('name');
-        }
-
-        return $row;
-    }
-
     private function plain($row): array
     {
         $a = collect($row->getAttributes())->except(['businessid', 'userid', 'password', 'remember_token'])->all();
@@ -211,11 +210,11 @@ class SyncController extends Controller
         return rtrim(strtr(base64_encode(json_encode($c)), '+/', '-_'), '=');
     }
 
-    /** @return array{t: ?string, id: int, tomb: int} */
+    /** @return array{t: ?string, id: int, tomb: int, at: ?int} */
     private function decode(?string $raw): array
     {
         if ($raw === null || $raw === '') {
-            return ['t' => null, 'id' => 0, 'tomb' => 0];
+            return ['t' => null, 'id' => 0, 'tomb' => 0, 'at' => null];
         }
         $json = json_decode((string) base64_decode(strtr($raw, '-_', '+/')), true);
         if (! is_array($json) || ! array_key_exists('t', $json)) {
@@ -223,6 +222,6 @@ class SyncController extends Controller
         }
         $t = $json['t'] !== null ? CarbonImmutable::parse((string) $json['t'])->format('Y-m-d H:i:s') : null;
 
-        return ['t' => $t, 'id' => (int) ($json['id'] ?? 0), 'tomb' => (int) ($json['tomb'] ?? 0)];
+        return ['t' => $t, 'id' => (int) ($json['id'] ?? 0), 'tomb' => (int) ($json['tomb'] ?? 0), 'at' => isset($json['at']) ? (int) $json['at'] : null];
     }
 }

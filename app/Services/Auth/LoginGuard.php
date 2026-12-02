@@ -16,8 +16,11 @@ use Illuminate\Support\Str;
 class LoginGuard
 {
     public const OK = 'ok';
+
     public const LOCKED = 'locked';
+
     public const INVALID = 'invalid';
+
     public const SUSPENDED = 'suspended';
 
     public function __construct(private LegacyPasswordService $passwords, private AuditLogger $audit) {}

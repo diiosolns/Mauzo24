@@ -1,0 +1,3476 @@
+{
+    "info": {
+        "name": "Mauzo24 API v1",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": "Run \"Sign in\" first: the token is stored in the collection variable {{token}}. Financial writes send a fresh Idempotency-Key ({{$guid}})."
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "https://app.mauzo24.co.tz/api/v1"
+        },
+        {
+            "key": "token",
+            "value": ""
+        },
+        {
+            "key": "lang",
+            "value": "sw"
+        }
+    ],
+    "item": [
+        {
+            "name": "Banking & cash",
+            "item": [
+                {
+                    "name": "Cash tills, bank accounts and mobile-money wallets",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/accounts",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "accounts"
+                            ]
+                        },
+                        "description": "Cash tills, bank accounts and mobile-money wallets"
+                    }
+                },
+                {
+                    "name": "Transfer between accounts",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/accounts/transfers",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "accounts",
+                                "transfers"
+                            ]
+                        },
+                        "description": "Transfer between accounts",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"from_account_id\": 3,\n    \"to_account_id\": 4,\n    \"amount\": 200000,\n    \"remarks\": \"Banking the day's takings\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One account",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/accounts/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "accounts",
+                                ":id"
+                            ]
+                        },
+                        "description": "One account"
+                    }
+                },
+                {
+                    "name": "Account ledger",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/accounts/:id/transactions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "accounts",
+                                ":id",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Account ledger"
+                    }
+                },
+                {
+                    "name": "Cash in / cash out with a category",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/accounts/:id/transactions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "accounts",
+                                ":id",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Cash in / cash out with a category",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"direction\": \"in\",\n    \"amount\": 100000,\n    \"category\": \"capital\",\n    \"remarks\": \"Owner capital\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Dashboard",
+            "item": [
+                {
+                    "name": "Original endpoint: analytics dashboard data (same as /dashboard)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/analytics",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "analytics"
+                            ]
+                        },
+                        "description": "Original endpoint: analytics dashboard data (same as /dashboard)"
+                    }
+                },
+                {
+                    "name": "Dashboard KPIs, charts, insights and recent activity",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "dashboard"
+                            ]
+                        },
+                        "description": "Dashboard KPIs, charts, insights and recent activity"
+                    }
+                },
+                {
+                    "name": "Dashboard KPIs only (fast)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/dashboard/kpis",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "dashboard",
+                                "kpis"
+                            ]
+                        },
+                        "description": "Dashboard KPIs only (fast)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Business",
+            "item": [
+                {
+                    "name": "Select the business used by this token (membership verified)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/business",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "business"
+                            ]
+                        },
+                        "description": "Select the business used by this token (membership verified)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"businessid\": \"MB123456\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Active business profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/business",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "business"
+                            ]
+                        },
+                        "description": "Active business profile"
+                    }
+                },
+                {
+                    "name": "Update the business profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/business",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "business"
+                            ]
+                        },
+                        "description": "Update the business profile",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Duka la Mama\",\n    \"phone\": \"0712345678\",\n    \"city\": \"Dar es Salaam\",\n    \"currency\": \"TZS\",\n    \"expected_updated_at\": \"2026-12-01T08:00:00Z\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Businesses the user belongs to, with the role in each",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/businesses",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "businesses"
+                            ]
+                        },
+                        "description": "Businesses the user belongs to, with the role in each"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Devices & sessions",
+            "item": [
+                {
+                    "name": "List devices (name, platform, app version, last seen, last sync)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/devices",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "devices"
+                            ]
+                        },
+                        "description": "List devices (name, platform, app version, last seen, last sync)"
+                    }
+                },
+                {
+                    "name": "Sign a device out (revokes its tokens)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/devices/:device",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "devices",
+                                ":device"
+                            ]
+                        },
+                        "description": "Sign a device out (revokes its tokens)"
+                    }
+                },
+                {
+                    "name": "List the user's active tokens",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/tokens",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "tokens"
+                            ]
+                        },
+                        "description": "List the user's active tokens"
+                    }
+                },
+                {
+                    "name": "Revoke one token",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/tokens/:token",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "tokens",
+                                ":token"
+                            ]
+                        },
+                        "description": "Revoke one token"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Sign in with phone and password; returns a Bearer token bound to the device",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Sign in with phone and password; returns a Bearer token bound to the device",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"0712345678\",\n    \"password\": \"••••••••\",\n    \"device_id\": \"6f1c2e9a-0b7d-4b8e-9d55-1d2f3a4b5c6d\",\n    \"device_name\": \"Tecno Spark 10\",\n    \"platform\": \"android\",\n    \"app_version\": \"1.0.0\",\n    \"os_version\": \"Android 13\",\n    \"businessid\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const d = pm.response.json().data || {};",
+                                    "if (d.token) { pm.collectionVariables.set(\"token\", d.token); }"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Revoke the token used for this request",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout"
+                            ]
+                        },
+                        "description": "Revoke the token used for this request"
+                    }
+                },
+                {
+                    "name": "Revoke every token of the user (all devices)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/logout-all",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout-all"
+                            ]
+                        },
+                        "description": "Revoke every token of the user (all devices)"
+                    }
+                },
+                {
+                    "name": "Current user, preferences, active business, roles, permissions, token and businesses",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "Current user, preferences, active business, roles, permissions, token and businesses"
+                    }
+                },
+                {
+                    "name": "Update name / e-mail",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "Update name / e-mail",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Mama Duka\",\n    \"email\": \"mama@example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Change password (signs out other devices unless logout_other_devices=false)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "password"
+                            ]
+                        },
+                        "description": "Change password (signs out other devices unless logout_other_devices=false)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"current_password\": \"…\",\n    \"password\": \"new-password\",\n    \"password_confirmation\": \"new-password\",\n    \"logout_other_devices\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Request a password-reset e-mail (same answer whether or not the e-mail exists)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/password/forgot",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "password",
+                                "forgot"
+                            ]
+                        },
+                        "description": "Request a password-reset e-mail (same answer whether or not the e-mail exists)",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"owner@example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Reset the password with the e-mailed token; revokes all tokens",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/password/reset",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "password",
+                                "reset"
+                            ]
+                        },
+                        "description": "Reset the password with the e-mailed token; revokes all tokens",
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"owner@example.com\",\n    \"token\": \"…\",\n    \"password\": \"new-password\",\n    \"password_confirmation\": \"new-password\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Update language, theme, time zone, date and number format",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/preferences",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "preferences"
+                            ]
+                        },
+                        "description": "Update language, theme, time zone, date and number format",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"locale\": \"sw\",\n    \"theme\": \"dark\",\n    \"timezone\": \"Africa\\/Dar_es_Salaam\",\n    \"date_format\": \"dmy\",\n    \"number_format\": \"comma_dot\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Rotate the token: returns a new token, the current one is revoked",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/token/refresh",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "token",
+                                "refresh"
+                            ]
+                        },
+                        "description": "Rotate the token: returns a new token, the current one is revoked"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Products & inventory",
+            "item": [
+                {
+                    "name": "Categories: product families, expense reasons, income services, other-income categories",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categories",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categories"
+                            ]
+                        },
+                        "description": "Categories: product families, expense reasons, income services, other-income categories"
+                    }
+                },
+                {
+                    "name": "Create a category",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categories",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categories"
+                            ]
+                        },
+                        "description": "Create a category",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"kind\": \"product\",\n    \"name\": \"Vinywaji\",\n    \"applies_to\": \"Item\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Stock on hand and value at average cost",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/inventory",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "inventory"
+                            ]
+                        },
+                        "description": "Stock on hand and value at average cost"
+                    }
+                },
+                {
+                    "name": "Stock adjustment (receive, issue, damaged, expired, adjustment in/out)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/inventory/adjustments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "inventory",
+                                "adjustments"
+                            ]
+                        },
+                        "description": "Stock adjustment (receive, issue, damaged, expired, adjustment in/out)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"product_id\": 7,\n    \"type\": \"damaged\",\n    \"qty\": 2,\n    \"reason\": \"Torn bags\",\n    \"location_id\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Out of stock, low stock, expired and expiring batches",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/inventory/alerts",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "inventory",
+                                "alerts"
+                            ]
+                        },
+                        "description": "Out of stock, low stock, expired and expiring batches"
+                    }
+                },
+                {
+                    "name": "Stock locations (branches, stores)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/inventory/locations",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "inventory",
+                                "locations"
+                            ]
+                        },
+                        "description": "Stock locations (branches, stores)"
+                    }
+                },
+                {
+                    "name": "Transfer stock between locations",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/inventory/transfers",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "inventory",
+                                "transfers"
+                            ]
+                        },
+                        "description": "Transfer stock between locations",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"product_id\": 7,\n    \"qty\": 10,\n    \"from_location_id\": 1,\n    \"to_location_id\": 2,\n    \"note\": \"To branch\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Stock value by category",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/inventory/valuation",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "inventory",
+                                "valuation"
+                            ]
+                        },
+                        "description": "Stock value by category"
+                    }
+                },
+                {
+                    "name": "Products and services (active only unless include_inactive=1)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/products",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "products"
+                            ]
+                        },
+                        "description": "Products and services (active only unless include_inactive=1)"
+                    }
+                },
+                {
+                    "name": "Create a product or service (qnty = opening stock)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/products",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "products"
+                            ]
+                        },
+                        "description": "Create a product or service (qnty = opening stock)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Sukari 1kg\",\n    \"cat\": \"Item\",\n    \"type\": \"Vyakula\",\n    \"unit\": \"kg\",\n    \"qnty\": 50,\n    \"unitprice\": 2600,\n    \"selling_price\": 3000,\n    \"reorder_level\": 10\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One product",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/products/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "products",
+                                ":id"
+                            ]
+                        },
+                        "description": "One product"
+                    }
+                },
+                {
+                    "name": "Update product details (not quantities; conflict-checked)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/products/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "products",
+                                ":id"
+                            ]
+                        },
+                        "description": "Update product details (not quantities; conflict-checked)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"selling_price\": 3200,\n    \"expected_updated_at\": \"2026-12-01T08:00:00Z\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Delete a product that has no stock movements or sales",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/products/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "products",
+                                ":id"
+                            ]
+                        },
+                        "description": "Delete a product that has no stock movements or sales"
+                    }
+                },
+                {
+                    "name": "Stock movement ledger",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/stock-movements",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "stock-movements"
+                            ]
+                        },
+                        "description": "Stock movement ledger"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Customers & suppliers",
+            "item": [
+                {
+                    "name": "Customers",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers"
+                            ]
+                        },
+                        "description": "Customers"
+                    }
+                },
+                {
+                    "name": "Create a customer or supplier (original endpoint; returns the record at top level)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers"
+                            ]
+                        },
+                        "description": "Create a customer or supplier (original endpoint; returns the record at top level)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Juma Traders\",\n    \"type\": \"Customer\",\n    \"phone\": \"0754000000\",\n    \"email\": null,\n    \"location\": \"Kariakoo\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One customer with balance owed",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers",
+                                ":id"
+                            ]
+                        },
+                        "description": "One customer with balance owed"
+                    }
+                },
+                {
+                    "name": "Update a customer or supplier (conflict-checked)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers",
+                                ":id"
+                            ]
+                        },
+                        "description": "Update a customer or supplier (conflict-checked)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"phone\": \"0754111111\",\n    \"credit_limit\": 500000,\n    \"payment_terms_days\": 30,\n    \"expected_updated_at\": \"2026-12-01T08:00:00Z\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Delete a customer or supplier without transactions",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers",
+                                ":id"
+                            ]
+                        },
+                        "description": "Delete a customer or supplier without transactions"
+                    }
+                },
+                {
+                    "name": "Receive a customer payment (applied to the oldest invoices)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers/:id/payments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers",
+                                ":id",
+                                "payments"
+                            ]
+                        },
+                        "description": "Receive a customer payment (applied to the oldest invoices)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 25000,\n    \"method\": \"mobile_money\",\n    \"account_id\": 3,\n    \"reference\": \"QK12AB34CD\",\n    \"invoice_transids\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Customer statement for a date range",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/customers/:id/statement",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "customers",
+                                ":id",
+                                "statement"
+                            ]
+                        },
+                        "description": "Customer statement for a date range"
+                    }
+                },
+                {
+                    "name": "Suppliers",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/suppliers",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "suppliers"
+                            ]
+                        },
+                        "description": "Suppliers"
+                    }
+                },
+                {
+                    "name": "Create a supplier",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/suppliers",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "suppliers"
+                            ]
+                        },
+                        "description": "Create a supplier",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"name\": \"Bakhresa Distributors\",\n    \"phone\": \"0222000000\",\n    \"tin\": \"123-456-789\",\n    \"payment_terms_days\": 14\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One supplier with the balance owed to them",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/suppliers/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "suppliers",
+                                ":id"
+                            ]
+                        },
+                        "description": "One supplier with the balance owed to them"
+                    }
+                },
+                {
+                    "name": "Pay a supplier (applied to the oldest bills)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/suppliers/:id/payments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "suppliers",
+                                ":id",
+                                "payments"
+                            ]
+                        },
+                        "description": "Pay a supplier (applied to the oldest bills)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 25000,\n    \"method\": \"mobile_money\",\n    \"account_id\": 3,\n    \"reference\": \"QK12AB34CD\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Documents",
+            "item": [
+                {
+                    "name": "All business documents the user may see",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents"
+                            ]
+                        },
+                        "description": "All business documents the user may see"
+                    }
+                },
+                {
+                    "name": "Create a quotation, proforma invoice or invoice (draft; issue=true to issue at once)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents"
+                            ]
+                        },
+                        "description": "Create a quotation, proforma invoice or invoice (draft; issue=true to issue at once)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"doc_type\": \"quotation\",\n    \"party_id\": 41,\n    \"issue_date\": \"2026-12-01\",\n    \"valid_until\": \"2026-12-15\",\n    \"lines\": [\n        {\n            \"product_id\": 7,\n            \"qty\": 10,\n            \"unit_price\": 3000\n        }\n    ],\n    \"issue\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One document with lines and payment state",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents",
+                                ":id"
+                            ]
+                        },
+                        "description": "One document with lines and payment state"
+                    }
+                },
+                {
+                    "name": "Convert a quotation / proforma to a proforma / invoice draft",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents/:id/convert",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents",
+                                ":id",
+                                "convert"
+                            ]
+                        },
+                        "description": "Convert a quotation / proforma to a proforma / invoice draft",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"target\": \"invoice\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Issue a draft (assigns the number; an invoice records the sale)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents/:id/issue",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents",
+                                ":id",
+                                "issue"
+                            ]
+                        },
+                        "description": "Issue a draft (assigns the number; an invoice records the sale)"
+                    }
+                },
+                {
+                    "name": "Record a payment on an invoice; returns the payment receipt",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents/:id/payments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents",
+                                ":id",
+                                "payments"
+                            ]
+                        },
+                        "description": "Record a payment on an invoice; returns the payment receipt",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 25000,\n    \"method\": \"mobile_money\",\n    \"account_id\": 3,\n    \"reference\": \"QK12AB34CD\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Download the PDF (application/pdf)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents/:id/pdf",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents",
+                                ":id",
+                                "pdf"
+                            ]
+                        },
+                        "description": "Download the PDF (application/pdf)"
+                    }
+                },
+                {
+                    "name": "Void a document",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/documents/:id/void",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "documents",
+                                ":id",
+                                "void"
+                            ]
+                        },
+                        "description": "Void a document",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"reason\": \"Issued in error\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Invoices",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/invoices",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "invoices"
+                            ]
+                        },
+                        "description": "Invoices"
+                    }
+                },
+                {
+                    "name": "Proforma invoices",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/proforma-invoices",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "proforma-invoices"
+                            ]
+                        },
+                        "description": "Proforma invoices"
+                    }
+                },
+                {
+                    "name": "Quotations",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/quotations",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "quotations"
+                            ]
+                        },
+                        "description": "Quotations"
+                    }
+                },
+                {
+                    "name": "Sales and payment receipts",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/receipts",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "receipts"
+                            ]
+                        },
+                        "description": "Sales and payment receipts"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Expenses & income",
+            "item": [
+                {
+                    "name": "Expenses (original fields kept; 50 per page by default)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/expenses",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "expenses"
+                            ]
+                        },
+                        "description": "Expenses (original fields kept; 50 per page by default)"
+                    }
+                },
+                {
+                    "name": "Record an expense (posted to the account when given)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/expenses",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "expenses"
+                            ]
+                        },
+                        "description": "Record an expense (posted to the account when given)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"expensename\": \"Kodi ya pango\",\n    \"amount\": 300000,\n    \"date\": \"2026-12-01\",\n    \"category\": 1,\n    \"account_id\": 3,\n    \"remarks\": \"December\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One expense",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/expenses/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "expenses",
+                                ":id"
+                            ]
+                        },
+                        "description": "One expense"
+                    }
+                },
+                {
+                    "name": "Approve an expense recorded by someone else",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/expenses/:id/approve",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "expenses",
+                                ":id",
+                                "approve"
+                            ]
+                        },
+                        "description": "Approve an expense recorded by someone else"
+                    }
+                },
+                {
+                    "name": "Attach a receipt photo / PDF (multipart, field \"file\", jpg/png/pdf, ≤ 5 MB)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/expenses/:id/attachments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "expenses",
+                                ":id",
+                                "attachments"
+                            ]
+                        },
+                        "description": "Attach a receipt photo / PDF (multipart, field \"file\", jpg/png/pdf, ≤ 5 MB)"
+                    }
+                },
+                {
+                    "name": "Reverse an expense (kept for audit)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/expenses/:id/reverse",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "expenses",
+                                ":id",
+                                "reverse"
+                            ]
+                        },
+                        "description": "Reverse an expense (kept for audit)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"reason\": \"Entered twice\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Other income",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/income",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "income"
+                            ]
+                        },
+                        "description": "Other income"
+                    }
+                },
+                {
+                    "name": "Record other income",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/income",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "income"
+                            ]
+                        },
+                        "description": "Record other income",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"description\": \"Rent received\",\n    \"amount\": 150000,\n    \"account_id\": 3,\n    \"received_date\": \"2026-12-01\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Reverse an income entry",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/income/:id/reverse",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "income",
+                                ":id",
+                                "reverse"
+                            ]
+                        },
+                        "description": "Reverse an income entry",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"reason\": \"Wrong amount\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Compatibility",
+            "item": [
+                {
+                    "name": "Original endpoint: user, business, roles and permissions (top-level keys)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "me"
+                            ]
+                        },
+                        "description": "Original endpoint: user, business, roles and permissions (top-level keys)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Notifications",
+            "item": [
+                {
+                    "name": "In-app notifications (unread count in meta)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/notifications",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "notifications"
+                            ]
+                        },
+                        "description": "In-app notifications (unread count in meta)"
+                    }
+                },
+                {
+                    "name": "Mark all as read",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/notifications/read-all",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "notifications",
+                                "read-all"
+                            ]
+                        },
+                        "description": "Mark all as read"
+                    }
+                },
+                {
+                    "name": "Mark one notification as read",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/notifications/:id/read",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "notifications",
+                                ":id",
+                                "read"
+                            ]
+                        },
+                        "description": "Mark one notification as read"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "People & roles",
+            "item": [
+                {
+                    "name": "Permission catalogue and the current user's permissions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/permissions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "permissions"
+                            ]
+                        },
+                        "description": "Permission catalogue and the current user's permissions"
+                    }
+                },
+                {
+                    "name": "Roles available in the business",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/roles",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "roles"
+                            ]
+                        },
+                        "description": "Roles available in the business"
+                    }
+                },
+                {
+                    "name": "One role with its permissions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/roles/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "roles",
+                                ":id"
+                            ]
+                        },
+                        "description": "One role with its permissions"
+                    }
+                },
+                {
+                    "name": "Members of the business with their roles",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/users",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "users"
+                            ]
+                        },
+                        "description": "Members of the business with their roles"
+                    }
+                },
+                {
+                    "name": "One member with effective permissions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/users/:id",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "users",
+                                ":id"
+                            ]
+                        },
+                        "description": "One member with effective permissions"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Meta",
+            "item": [
+                {
+                    "name": "Connectivity check and server time",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/ping",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "ping"
+                            ]
+                        },
+                        "description": "Connectivity check and server time",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Production",
+            "item": [
+                {
+                    "name": "Recipe (bill of materials) of a product",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/production/recipes",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "production",
+                                "recipes"
+                            ]
+                        },
+                        "description": "Recipe (bill of materials) of a product"
+                    }
+                },
+                {
+                    "name": "Production runs",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/production/runs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "production",
+                                "runs"
+                            ]
+                        },
+                        "description": "Production runs"
+                    }
+                },
+                {
+                    "name": "Post a production run (materials from the recipe unless given)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/production/runs",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "production",
+                                "runs"
+                            ]
+                        },
+                        "description": "Post a production run (materials from the recipe unless given)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"product_id\": 9,\n    \"qty\": 20,\n    \"extra_cost\": 5000,\n    \"materials\": null\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Purchases",
+            "item": [
+                {
+                    "name": "Supplier invoices (bills)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/purchases",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "purchases"
+                            ]
+                        },
+                        "description": "Supplier invoices (bills)"
+                    }
+                },
+                {
+                    "name": "Receive goods from a supplier (creates the bill; optional payment)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/purchases",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "purchases"
+                            ]
+                        },
+                        "description": "Receive goods from a supplier (creates the bill; optional payment)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"supplier_id\": 12,\n    \"supplier_invoice_no\": \"INV-889\",\n    \"lines\": [\n        {\n            \"product_id\": 7,\n            \"qty\": 50,\n            \"unit_cost\": 2600\n        }\n    ],\n    \"payment\": {\n        \"amount\": 50000,\n        \"method\": \"bank_transfer\",\n        \"account_id\": 4\n    }\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One supplier invoice",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/purchases/:transid",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "purchases",
+                                ":transid"
+                            ]
+                        },
+                        "description": "One supplier invoice"
+                    }
+                },
+                {
+                    "name": "Pay a supplier invoice",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/purchases/:transid/payments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "purchases",
+                                ":transid",
+                                "payments"
+                            ]
+                        },
+                        "description": "Pay a supplier invoice",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 25000,\n    \"method\": \"mobile_money\",\n    \"account_id\": 3,\n    \"reference\": \"QK12AB34CD\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reports",
+            "item": [
+                {
+                    "name": "Export status",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/report-exports/:uuid",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "report-exports",
+                                ":uuid"
+                            ]
+                        },
+                        "description": "Export status"
+                    }
+                },
+                {
+                    "name": "Download a finished export",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/report-exports/:uuid/download",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "report-exports",
+                                ":uuid",
+                                "download"
+                            ]
+                        },
+                        "description": "Download a finished export"
+                    }
+                },
+                {
+                    "name": "Reports available to the user",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reports",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reports"
+                            ]
+                        },
+                        "description": "Reports available to the user"
+                    }
+                },
+                {
+                    "name": "Run a report as JSON: rows (paged), columns, totals, KPIs, chart",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reports/:key",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reports",
+                                ":key"
+                            ]
+                        },
+                        "description": "Run a report as JSON: rows (paged), columns, totals, KPIs, chart"
+                    }
+                },
+                {
+                    "name": "Export to Excel / PDF / CSV (small exports are ready at once, large ones are queued)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/reports/:key/exports",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "reports",
+                                ":key",
+                                "exports"
+                            ]
+                        },
+                        "description": "Export to Excel / PDF / CSV (small exports are ready at once, large ones are queued)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"format\": \"xlsx\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Sales",
+            "item": [
+                {
+                    "name": "Sales (original fields kept)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sales",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sales"
+                            ]
+                        },
+                        "description": "Sales (original fields kept)"
+                    }
+                },
+                {
+                    "name": "Record a sale (POS rules: prices, discounts, tax, stock, credit limit, approval)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sales",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sales"
+                            ]
+                        },
+                        "description": "Record a sale (POS rules: prices, discounts, tax, stock, credit limit, approval)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"customer_id\": null,\n    \"items\": [\n        {\n            \"product_id\": 7,\n            \"qty\": 2,\n            \"unit_price\": 3000,\n            \"discount\": 0\n        }\n    ],\n    \"payments\": [\n        {\n            \"method\": \"cash\",\n            \"amount\": 6000,\n            \"account_id\": 3\n        }\n    ],\n    \"invoice_discount\": 0,\n    \"remarks\": null,\n    \"client_reference\": \"APP-2026-000154\",\n    \"client_created_at\": \"2026-12-01T08:59:10+03:00\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "One sale with lines and payments",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sales/:transid",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sales",
+                                ":transid"
+                            ]
+                        },
+                        "description": "One sale with lines and payments"
+                    }
+                },
+                {
+                    "name": "Cancel a sale (stock back, payments reversed)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sales/:transid/cancel",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sales",
+                                ":transid",
+                                "cancel"
+                            ]
+                        },
+                        "description": "Cancel a sale (stock back, payments reversed)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"reason\": \"Customer changed mind\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Record a payment on a sale",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sales/:transid/payments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sales",
+                                ":transid",
+                                "payments"
+                            ]
+                        },
+                        "description": "Record a payment on a sale",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"amount\": 25000,\n    \"method\": \"mobile_money\",\n    \"account_id\": 3,\n    \"reference\": \"QK12AB34CD\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Return items (refund or customer credit)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sales/:transid/returns",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sales",
+                                ":transid",
+                                "returns"
+                            ]
+                        },
+                        "description": "Return items (refund or customer credit)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"lines\": [\n        {\n            \"line_id\": 55,\n            \"qty\": 1\n        }\n    ],\n    \"reason\": \"Damaged\",\n    \"settlement\": \"refund\",\n    \"refund_method\": \"cash\",\n    \"refund_account_id\": 3,\n    \"restock\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Subscription",
+            "item": [
+                {
+                    "name": "Plan, status, features and limits (invoices with subscriptions.view)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/subscription",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "subscription"
+                            ]
+                        },
+                        "description": "Plan, status, features and limits (invoices with subscriptions.view)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Synchronisation",
+            "item": [
+                {
+                    "name": "Server time, entities the user may sync, this device's last report",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sync/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sync",
+                                "status"
+                            ]
+                        },
+                        "description": "Server time, entities the user may sync, this device's last report"
+                    }
+                },
+                {
+                    "name": "Report the result of a sync run (status, counts, errors)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sync/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sync",
+                                "status"
+                            ]
+                        },
+                        "description": "Report the result of a sync run (status, counts, errors)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"partial\",\n    \"entities\": {\n        \"sales\": {\n            \"pushed\": 12,\n            \"failed\": 1\n        },\n        \"products\": {\n            \"pulled\": 240\n        }\n    },\n    \"errors\": [\n        {\n            \"entity\": \"sales\",\n            \"code\": \"insufficient_stock\",\n            \"message\": \"Not enough Sukari 1kg\",\n            \"idempotency_key\": \"9b2f…\"\n        }\n    ],\n    \"pending_writes\": 1,\n    \"app_version\": \"1.0.0\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Incremental pull of one entity (records changed since the cursor + deleted ids)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/sync/:entity",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "sync",
+                                ":entity"
+                            ]
+                        },
+                        "description": "Incremental pull of one entity (records changed since the cursor + deleted ids)"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Wakala",
+            "item": [
+                {
+                    "name": "Agent lines with float balance",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/wakala/agents",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "wakala",
+                                "agents"
+                            ]
+                        },
+                        "description": "Agent lines with float balance"
+                    }
+                },
+                {
+                    "name": "Wakala transactions",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/wakala/transactions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "wakala",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Wakala transactions"
+                    }
+                },
+                {
+                    "name": "Record a cash-in / cash-out (cash-in needs enough e-float)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept-Language",
+                                "value": "{{lang}}"
+                            },
+                            {
+                                "key": "Idempotency-Key",
+                                "value": "{{$guid}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/wakala/transactions",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "wakala",
+                                "transactions"
+                            ]
+                        },
+                        "description": "Record a cash-in / cash-out (cash-in needs enough e-float)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"agent_id\": 2,\n    \"type\": \"Cash-In\",\n    \"amount\": 50000,\n    \"phone\": \"0754000000\",\n    \"transdate\": \"2026-12-01\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

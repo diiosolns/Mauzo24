@@ -29,8 +29,7 @@ final class ApiExceptionRenderer
             $e instanceof \App\Http\Controllers\Api\V1\ApiDomainException => $e->render(),
             $e instanceof ValidationException => ApiResponse::error('validation_failed', $e->getMessage(), 422, ['errors' => $e->errors()]),
             $e instanceof AuthenticationException => ApiResponse::error('unauthenticated', __('Unauthenticated. Sign in again (the token is missing, invalid, expired or revoked).'), 401),
-            $e instanceof AuthorizationException, $e instanceof AccessDeniedHttpException
-                => ApiResponse::error('forbidden', self::text($e, __('You do not have permission for this action.')), 403),
+            $e instanceof AuthorizationException, $e instanceof AccessDeniedHttpException => ApiResponse::error('forbidden', self::text($e, __('You do not have permission for this action.')), 403),
             $e instanceof ModelNotFoundException => ApiResponse::error('not_found', __('The requested record was not found.'), 404),
             $e instanceof NotFoundHttpException => ApiResponse::error('not_found', $e->getPrevious() instanceof ModelNotFoundException
                 ? __('The requested record was not found.') : self::text($e, __('Not found.')), 404),
