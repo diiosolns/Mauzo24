@@ -20,3 +20,15 @@ yarn-error.log
 /.idea
 /.vscode
 /.zed
+
+# Phase 10: hosting artefacts, logs, dumps and backups never go into the repository.
+/ssl-manager.php
+/public/ssl-manager.php
+ssl-manager.install.log
+error_log
+*.log
+*.sql
+*.sql.gz
+*.sqlite
+!/database/*.sqlite.example
+/storage/app/backups/

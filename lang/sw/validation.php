@@ -122,6 +122,8 @@ return [
     'present_with_all' => 'Sehemu ya :attribute lazima iwepo wakati :values zipo.',
     'prohibited' => 'Sehemu ya :attribute imekatazwa.',
     'prohibited_if' => 'Sehemu ya :attribute imekatazwa wakati :other ni :value.',
+    'prohibited_if_accepted' => 'Sehemu ya :attribute imekatazwa wakati :other imekubaliwa.',
+    'prohibited_if_declined' => 'Sehemu ya :attribute imekatazwa wakati :other imekataliwa.',
     'prohibited_unless' => 'Sehemu ya :attribute imekatazwa isipokuwa :other iko kwenye :values.',
     'prohibits' => 'Sehemu ya :attribute inakataza :other kuwepo.',
     'regex' => 'Muundo wa :attribute si sahihi.',

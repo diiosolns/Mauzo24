@@ -31,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // mobile apps use Bearer tokens. Every API request is rate limited.
         $middleware->statefulApi();
         $middleware->throttleApi('api');
+        // Phase 10: security headers on every response.
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Suspended accounts are logged out on their next request.
         $middleware->appendToGroup('web', \App\Http\Middleware\EnsureAccountActive::class);
         // Phase 8: language (user → session → Swahili), theme, time zone and formats for every page.

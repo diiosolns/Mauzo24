@@ -10,22 +10,22 @@
 @section('content')
 <div class="row g-gs mb-4">
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Registered businesses'), 'value' => \App\Support\Prefs::number($k['businesses_total']), 'icon' => 'ni-building', 'tone' => 'primary',
-        'sub' => "<span class='text-success'>{$k['businesses_active']} active</span> · <span class='text-danger'>{$k['businesses_suspended']} suspended</span> · {$k['businesses_expired']} expired", 'href' => route('platform.businesses.index')])</div>
+        'sub' => "<span class='text-success'>".e(__(':v1 active', ['v1' => $k['businesses_active']]))."</span> · <span class='text-danger'>".e(__(':v1 suspended', ['v1' => $k['businesses_suspended']]))."</span> · ".e(__(':v1 expired', ['v1' => $k['businesses_expired']])), 'href' => route('platform.businesses.index')])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Registered users'), 'value' => \App\Support\Prefs::number($k['users_total']), 'icon' => 'ni-users', 'tone' => 'info',
-        'sub' => $k['users_suspended'].' suspended', 'href' => route('platform.users.index')])</div>
+        'sub' => e(__(':v1 suspended', ['v1' => $k['users_suspended']])), 'href' => route('platform.users.index')])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Active subscriptions'), 'value' => \App\Support\Prefs::number($k['subscriptions_active']), 'icon' => 'ni-repeat', 'tone' => 'success',
-        'sub' => "{$k['subscriptions_trial']} on trial · {$k['subscriptions_inactive']} inactive · {$k['subscriptions_pending']} pending", 'href' => route('platform.subscriptions.index')])</div>
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => 'Revenue ('.$period->label().')', 'value' => $tzs($k['revenue_period']), 'icon' => 'ni-coins', 'tone' => 'success',
-        'sub' => 'This year: '.$tzs($k['revenue_year']), 'href' => route('platform.reports.show', ['revenue'] + $period->query())])</div>
+        'sub' => e(__(':v1 on trial · :v2 inactive · :v3 pending', ['v1' => $k['subscriptions_trial'], 'v2' => $k['subscriptions_inactive'], 'v3' => $k['subscriptions_pending']])), 'href' => route('platform.subscriptions.index')])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Revenue (:v1)', ['v1' => __($period->label())]), 'value' => $tzs($k['revenue_period']), 'icon' => 'ni-coins', 'tone' => 'success',
+        'sub' => e(__('This year: :v1', ['v1' => $tzs($k['revenue_year'])])), 'href' => route('platform.reports.show', ['revenue'] + $period->query())])</div>
 
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('New registrations'), 'value' => \App\Support\Prefs::number($k['registrations_period']), 'icon' => 'ni-user-add', 'tone' => 'primary',
-        'sub' => "Today {$k['registrations_today']} · Month {$k['registrations_month']} · Year {$k['registrations_year']}"])</div>
+        'sub' => e(__('Today :v1 · Month :v2 · Year :v3', ['v1' => $k['registrations_today'], 'v2' => $k['registrations_month'], 'v3' => $k['registrations_year']]))])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Outstanding payments'), 'value' => $tzs($k['outstanding_amount']), 'icon' => 'ni-alert-circle', 'tone' => 'warning',
-        'sub' => "{$k['outstanding_invoices']} unpaid invoice(s) · {$k['payments_pending']} payment(s) to verify", 'href' => route('platform.invoices.index', ['status' => 'outstanding'])])</div>
-    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Expiring in ').$k['expiring_days'].' days', 'value' => \App\Support\Prefs::number($k['expiring_count']), 'icon' => 'ni-clock', 'tone' => 'danger',
+        'sub' => e(__(':v1 unpaid invoice(s) · :v2 payment(s) to verify', ['v1' => $k['outstanding_invoices'], 'v2' => $k['payments_pending']])), 'href' => route('platform.invoices.index', ['status' => 'outstanding'])])</div>
+    <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Expiring in :v1 days', ['v1' => $k['expiring_days']]), 'value' => \App\Support\Prefs::number($k['expiring_count']), 'icon' => 'ni-clock', 'tone' => 'danger',
         'href' => route('platform.subscriptions.index', ['expiring' => 1])])</div>
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Renewals / cancellations'), 'value' => $k['renewals_period'].' / '.$k['cancellations_period'], 'icon' => 'ni-swap', 'tone' => 'info',
-        'sub' => "{$k['activations_period']} activations · {$k['expirations_period']} expirations"])</div>
+        'sub' => e(__(':v1 activations · :v2 expirations', ['v1' => $k['activations_period'], 'v2' => $k['expirations_period']]))])</div>
 </div>
 
 <div class="row g-gs mb-4">

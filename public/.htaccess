@@ -9,6 +9,9 @@
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
+    # Phase 10: never serve hidden files (.env, .git, .user.ini …) except /.well-known (SSL validation).
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
     # Redirect Trailing Slashes If Not A Folder...
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
@@ -19,3 +22,17 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Phase 10: logs, dumps, backups and config files are never downloadable from the web root.
+<FilesMatch "(^error_log$|\.(log|sql|gz|zip|bak|old|orig|swp|sqlite|env|ini|sh|md|lock|yml|yaml)$|^(composer|package)(-lock)?\.json$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# No directory listings anywhere under public/.
+Options -Indexes

@@ -7,7 +7,7 @@
     $kfmt = function ($k) use ($currency) {
         $v = $k['value'];
         if (! is_numeric($v)) return e((string) $v);
-        return match ($k['type'] ?? 'text') { 'money' => '<span class="small text-soft">'.$currency.'</span> '.number_format((float) $v, 2), 'percent' => number_format((float) $v, 1).'%',
+        return match ($k['type'] ?? 'text') { 'money' => '<span class="small text-soft">'.e($currency).'</span> '.number_format((float) $v, 2), 'percent' => number_format((float) $v, 1).'%',
             'int' => number_format((int) $v), 'qty' => rtrim(rtrim(number_format((float) $v, 3), '0'), '.'), default => e((string) $v) };
     };
     $sortLink = function ($col) use ($ctx, $routes, $report) {
