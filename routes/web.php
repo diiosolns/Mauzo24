@@ -591,6 +591,13 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->
     Route::post('payments/{payment}/refund', [\App\Http\Controllers\Platform\PaymentController::class, 'refund'])->middleware('platform:payments.refund')->name('payments.refund');
 
     // Announcements, reports, settings
+    // System and API documentation (docs/), for every platform role.
+    Route::middleware('platform:platform.view')->prefix('docs')->name('docs.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Platform\DocumentationController::class, 'index'])->name('index');
+        Route::get('api', [\App\Http\Controllers\Platform\DocumentationController::class, 'api'])->name('api');
+        Route::get('download/{file}', [\App\Http\Controllers\Platform\DocumentationController::class, 'download'])->where('file', '[a-z]+')->name('download');
+        Route::get('{doc}', [\App\Http\Controllers\Platform\DocumentationController::class, 'show'])->where('doc', '[a-z0-9-]+')->name('show');
+    });
     // Website contact form inbox.
     Route::middleware('platform:messages.manage')->group(function () {
         Route::get('messages', [\App\Http\Controllers\Platform\MessageController::class, 'index'])->name('messages.index');

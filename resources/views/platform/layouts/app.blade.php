@@ -174,6 +174,14 @@
                 <div class="container-fluid">
                     <div class="nk-footer-wrap g-2">
                         <div class="nk-footer-copyright">&copy; {{ date('Y') }} {{ $brand->get('branding.platform_name') }}. {{ $brand->get('branding.tagline') }}</div>
+                        @if ($can('platform.view'))
+                        <div class="nk-footer-links">
+                            <ul class="nav nav-sm">
+                                <li class="nav-item"><a href="{{ route('platform.docs.index') }}" class="nav-link"><em class="icon ni ni-book-read me-1"></em>{{ __('System documentation') }}</a></li>
+                                <li class="nav-item"><a href="{{ route('platform.docs.api') }}" class="nav-link"><em class="icon ni ni-code me-1"></em>{{ __('API documentation') }}</a></li>
+                            </ul>
+                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
