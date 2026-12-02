@@ -11,6 +11,74 @@
 | 6 — Business documents | `phase-06-documents` (pushed, merged to `main`) | ✅ Complete | `PHASE_06_REPORT.md` |
 | 7 — Reporting and exports | `phase-07-reporting` (pushed, merged to `main`) | ✅ Complete | `PHASE_07_REPORT.md` |
 | 8 — UI, languages and themes | `phase-08-ui-localization` (pushed, merged to `main`) | ✅ Complete | `PHASE_08_REPORT.md` |
+| 9 — REST API and mobile readiness | `phase-09-rest-api` (committed; not pushed or merged) | ✅ Complete | `PHASE_09_REPORT.md`, `api/README.md` |
+
+---
+
+## Phase 9 — REST API and mobile readiness
+
+Full report: `PHASE_09_REPORT.md`. Developer guide: `api/README.md`; endpoint reference `api/ENDPOINTS.md`; `api/openapi.json`; Postman `api/mauzo24-api.postman_collection.json`.
+
+### Completed features
+- **Versioned API** `/api/v1` (107 endpoints) with Laravel Sanctum Bearer tokens. API Resources, Form Requests, one error envelope `{message, code, errors?}` with stable codes, and no traces.
+- **Authentication:**
+  - login with the same lockout, suspension and audit rules as the web (shared `LoginGuard`);
+  - profile and preferences; logout, logout-all and token refresh (rotation);
+  - token and device lists with revocation; device binding (`X-Device-Id`);
+  - password reset by e-mail token and password change, both revoking other tokens;
+  - 30-day expiry, idle revocation and a per-user cap.
+- **Businesses:** membership list; per-token business selection or `X-Business-Id`, verified on every request without touching the web session.
+- **Modules:**
+  - business profile, dashboard KPIs and analytics, users, roles and permissions;
+  - customers and suppliers (statements, payments), products, categories, inventory (stock, valuation, alerts, locations, adjustments, transfers, movements);
+  - sales (POS rules, payments, cancel, returns), purchases (goods received, bill payments), expenses (approval, reversal, attachments), other income, cash and bank accounts (movements, transfers);
+  - documents (quotations, proforma invoices, invoices, receipts: create, issue, convert, pay, void, PDF);
+  - reports (JSON, exports), notifications, subscription, Wakala and production.
+- **Safe retries:** `Idempotency-Key` required on all financial writes. Successes are replayed (`Idempotent-Replayed`); a reused key → 409, a request in progress → 409; refusals are not stored, so they can be retried.
+- **Sync:**
+  - incremental pull per entity (15 entities) with opaque cursors, a 5-second settling window and tombstones (web and API deletes);
+  - `410` when a cursor is older than the retention; conflict detection (`expected_updated_at` → 409 with the current version);
+  - device sync reports.
+- **Security and limits:** rate limits (API, writes, sync, login); plan features (`403 feature_not_in_plan`) and the read-only subscription rule (`402`) in JSON; upload checks; audit of every sensitive operation.
+- **Compatibility:** the original endpoints (`/me`, `/analytics`, `/sales`, `/products`, `/expenses`, `POST /customers`) keep their URLs, names and response shapes, and work with tokens or the web session.
+- **Docs and maintenance:** `php artisan mauzo:api-docs` generates the OpenAPI 3.1 document, the Postman collection and the endpoint reference from the live routes. Nightly `mauzo:api-prune` removes expired tokens, idempotency records and old tombstones.
+
+### Database migrations (additive, idempotent, reversible)
+- `2027_03_01_000001_create_api_tables`:
+  - new tables `personal_access_tokens` (+ device, business, IP), `api_devices`, `api_idempotency_records`, `sync_tombstones`;
+  - `(businessid, updated_at, id)` indexes on nine synced tables.
+  - No column of an existing table is changed.
+
+### Modified / added files
+- **New:**
+  - routes and config: `routes/api.php`, `config/api.php`, `config/sanctum.php`;
+  - controllers and middleware: `app/Http/Controllers/Api/V1/*` (24 controllers, plus a shared trait and a domain exception), `app/Http/Middleware/Api/{ApiContext,ApiBusiness,Idempotent}.php`;
+  - requests and resources: `app/Http/Requests/Api/*`, `app/Http/Resources/Api/*`;
+  - models: `app/Models/Api/{PersonalAccessToken,ApiDevice,SyncTombstone}.php`, `app/Models/Concerns/RecordsSyncTombstones.php`;
+  - services: `app/Services/Api/TokenService.php`, `app/Services/Auth/LoginGuard.php`, `app/Services/Inventory/ProductCatalog.php`, `app/Services/Finance/ExpenseRecorder.php`, `app/Services/Specialized/WakalaRecorder.php`;
+  - support: `app/Support/Api/{ApiResponse,ListQuery,ApiExceptionRenderer,ApiDocs}.php`;
+  - commands: `app/Console/Commands/{GenerateApiDocs,PruneApiData}.php`;
+  - tests and docs: `tests/Feature/Api9/*` (6 files), `docs/api/*`, `docs/PHASE_09_REPORT.md`.
+- **Modified:**
+  - `bootstrap/app.php` (API routing, stateful API, rate limits, middleware aliases, error rendering) and `app/Providers/AppServiceProvider.php` (rate limiters, token model);
+  - `app/Services/Tenancy/BusinessContext.php` (`pinForRequest`), `app/Models/User.php` (`HasApiTokens`), 13 models (tombstone trait);
+  - web controllers now using the shared services, with unchanged behaviour: `Auth/AuthenticatedSessionController`, `ProductController@store`, `ExpenseController@store`, `WakalaTransController@store`;
+  - middleware answering JSON for API requests: `RequirePermission`, `EnsurePlanFeature`, `EnsureSubscriptionAllows`;
+  - `routes/web.php` (original API routes moved to `routes/api.php`), `routes/console.php` (prune schedule), `lang/sw.json` (API messages), `composer.json/.lock` (+ laravel/sanctum 4.4 only), `tests/Pest.php` (API helpers).
+
+### Test results (2026-12-02)
+- SQLite: **556 passed, 1 skipped**. MariaDB: **557 passed**.
+- Phase 9 suite `tests/Feature/Api9`: 88 tests, 1,392 assertions. Migration proof: PASS (including rollback and re-apply).
+- End to end over real HTTP on the demo database (60,001 sales): PASS. A full sync of all sales takes 9 s.
+
+### Remaining issues
+- Role and employee management, business registration, subscription payments, document settings, and credit / delivery notes and statements remain web-only (the API reads them).
+- No push notifications yet (AP-40). Password reset needs an e-mail address and SMTP (AP-28).
+- The OpenAPI document gives request bodies as examples rather than full schemas.
+
+### Recommended next steps
+- Approve AP-39 and AP-40, and set `SANCTUM_STATEFUL_DOMAINS` (AP-41).
+- Start the Flutter app from `api/openapi.json`; add FCM push and the remaining write endpoints as the app needs them.
 
 ---
 

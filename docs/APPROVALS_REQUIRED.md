@@ -142,3 +142,14 @@ AP-21 (convert `transactions` to utf8mb4) now also speeds up full-year reports o
 | AP-36 | Low | Time zone of locally typed times | Timestamps recorded by the system (`created_at`, `paid_at`, …) are stored in UTC and shown in each user's time zone (default Africa/Dar_es_Salaam). Sale and expense dates typed by users (`transdate`, `expdate`) were stored as typed and are shown unchanged. Converting them would change how historic records display, so it was not done. Decide whether to keep storage in UTC (`APP_TIMEZONE=UTC`) or move the app to Africa/Dar_es_Salaam. Changing the setting needs a one-off data review |
 | AP-37 | Medium | Review of the Swahili translations | `lang/sw.json` (about 3,000 strings) was written by the developer. Accounting and stock terms should be checked by a native-speaking user or accountant before go-live. Corrections only need edits to `lang/sw.json` (no code change) |
 | AP-38 | Low | Self-hosted jQuery and Select2 | jQuery 3.6.0 and Select2 4.0.13 (MIT) are now served from `public/backend/vendor` instead of `code.jquery.com` / `cdnjs`. The versions are the same; this removes the runtime dependency on third-party CDNs |
+
+---
+
+## Phase 9 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-39 | Medium | New Composer dependency `laravel/sanctum` ^4.4, and the API token policy | Sanctum is pure PHP and cPanel-compatible; it was installed alone, with no other package changed in `composer.lock`. Confirm the defaults: tokens last 30 days (`MAUZO_API_TOKEN_TTL_DAYS`), idle tokens are revoked after 60 days, at most 10 tokens per user, and rate limits of 120 requests a minute (60 writes) per token. Run the nightly `mauzo:api-prune` through the scheduler cron (AP-26) |
+| AP-40 | Low | Push notifications for the mobile app | Approval requests, low stock and subscription reminders could be pushed to phones through Firebase Cloud Messaging. This needs a Firebase project and its server key (credentials), and the users' consent. Until then the app polls `GET /notifications` |
+| AP-41 | Low | Browser access to the API with the session | First-party pages can call `/api/v1` with the session cookie (CSRF-protected) when the site's domain is listed in `SANCTUM_STATEFUL_DOMAINS` (default: localhost and `APP_URL`). Set `APP_URL` correctly in production. Mobile apps use tokens and are not affected |
+
