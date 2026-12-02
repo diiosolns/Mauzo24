@@ -11,7 +11,7 @@
 | 6 — Business documents | `phase-06-documents` (pushed, merged to `main`) | ✅ Complete | `PHASE_06_REPORT.md` |
 | 7 — Reporting and exports | `phase-07-reporting` (pushed, merged to `main`) | ✅ Complete | `PHASE_07_REPORT.md` |
 | 8 — UI, languages and themes | `phase-08-ui-localization` (pushed, merged to `main`) | ✅ Complete | `PHASE_08_REPORT.md` |
-| 9 — REST API and mobile readiness | `phase-09-rest-api` (committed; not pushed or merged) | ✅ Complete | `PHASE_09_REPORT.md`, `api/README.md` |
+| 9 — REST API and mobile readiness | `phase-09-rest-api` (pushed, merged to `main`) | ✅ Complete | `PHASE_09_REPORT.md`, `api/README.md` |
 
 ---
 

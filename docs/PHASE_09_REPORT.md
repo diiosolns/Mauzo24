@@ -1,6 +1,6 @@
 # Phase 9 — REST API and Mobile Readiness
 
-Branch: `phase-09-rest-api` (from `main` at b092c72). Not pushed or merged.
+Branch: `phase-09-rest-api` (from `main` at b092c72). Pushed and merged to `main`.
 
 Mauzo24 now has a secure, versioned REST API under `/api/v1` for the future Android and Flutter apps.
 
