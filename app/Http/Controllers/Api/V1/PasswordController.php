@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\PasswordChangeRequest;
+use App\Models\Api\PersonalAccessToken;
 use App\Models\User;
 use App\Services\Api\TokenService;
 use App\Services\Audit\AuditLogger;
@@ -62,10 +63,17 @@ class PasswordController extends Controller
         if (! $passwords->check($user, (string) $request->input('current_password'))) {
             return ApiResponse::error('validation_failed', __('validation.current_password'), 422, ['errors' => ['current_password' => [__('validation.current_password')]]]);
         }
-        $user->forceFill(['password' => Hash::make($request->input('password'))])->save();
         $current = $user->currentAccessToken();
-        $revoked = $request->boolean('logout_other_devices', true)
-            ? $this->tokens->revokeAll($user, 'password_changed', $current instanceof \App\Models\Api\PersonalAccessToken ? $current->id : null) : 0;
+        $currentId = $current instanceof PersonalAccessToken ? $current->id : null;
+        $logoutOthers = $request->boolean('logout_other_devices', true);
+        // The User model revokes the other tokens itself when the password changes (Phase 10).
+        $revoked = $logoutOthers ? $user->tokens()->when($currentId, fn ($q) => $q->where('id', '!=', $currentId))->count() : 0;
+        User::$keepTokensOnPasswordChange = ! $logoutOthers;
+        try {
+            $user->forceFill(['password' => Hash::make($request->input('password'))])->save();
+        } finally {
+            User::$keepTokensOnPasswordChange = false;
+        }
         $this->audit->log('auth.password_changed', $user, meta: ['channel' => 'api', 'revoked_tokens' => $revoked]);
 
         return ApiResponse::message(__('Password changed.'), 200, ['revoked_tokens' => $revoked]);

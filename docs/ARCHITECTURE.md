@@ -1,4 +1,4 @@
-# Mauzo24 — Architecture (after Phase 1)
+# Mauzo24 — Architecture (release 1.0.0)
 
 ## 1. Shape of the application
 
@@ -182,3 +182,28 @@ Platform (SaaS-owner) functions live under `/platform` and are completely separa
 * **Lifecycle job:** `mauzo:subscriptions:process`, scheduled daily via `routes/console.php`.
 
 Details: `docs/DEVELOPMENT_PROGRESS.md`, `docs/PHASE_02_REPORT.md`.
+
+## 10. Later phases (summary)
+
+| Phase | Where | Report |
+|---|---|---|
+| 4 Analytics | `Services/Analytics/*` (`BusinessAnalytics`, `DashboardData`, `DataVersion` cache keys) | `PHASE_04_REPORT.md` |
+| 5 Operations | `Services/{Sales,Purchases,Inventory,Finance,Banking,…}`: every stock, money and account change goes through a ledger service inside one DB transaction | `PHASE_05_REPORT.md` |
+| 6 Documents | `Services/Documents/*` (numbering, lifecycle, `DocumentRenderer` for PDF / QR, public verification by secret token) | `PHASE_06_REPORT.md` |
+| 7 Reports | `Reports/*` registry + runner; exports streamed with OpenSpout and dompdf; database queue | `PHASE_07_REPORT.md` |
+| 8 UI | `Support/Prefs`, locale middleware, `lang/sw.json`, `partials/ui-kit`, theme script before first paint | `PHASE_08_REPORT.md` |
+| 9 API | `routes/api.php` → `Api/V1/*`, middleware `api.context` / `api.business` / `idempotent`, `TokenService`, sync cursors and tombstones; it reuses the same domain services as the web | `PHASE_09_REPORT.md`, `api/README.md` |
+
+## 11. Release hardening (Phase 10)
+
+```
+every response ──► SecurityHeaders (X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy,
+                    frame/base/form/object CSP, HSTS in production over HTTPS; X-Powered-By removed)
+public/.htaccess ─► no dotfiles, logs, dumps, composer/package files; no directory listing
+```
+
+- **Output escaping.** Blade `{{ }}` everywhere. Data embedded in scripts uses `Js::from` (hex-encoded `< > & ' "`). Legacy views that build rows in JavaScript template literals use `App\Support\Html::inTemplate()`, which also escapes `` ` `` and `${`. Client-side row builders escape before `innerHTML`.
+- **Audit log** (`AuditLog` model) is append-only: updates and deletes throw.
+- **Tokens follow the password.** The `User::updated` hook revokes all API tokens when the password changes, from any screen. It keeps the token making the change, and it skips upgrades of an outdated hash at sign-in.
+- **Backups.** `Services/Backup/DatabaseBackup` (dump + manifest) and `DatabaseRestore` (restore into another connection + verify). They are pure PHP; see `BACKUP_AND_RECOVERY.md`.
+- **Readiness.** `mauzo:deploy-check` reads configuration, the database, the filesystem, the scheduler heartbeat (`Cache` key written every minute by the scheduler) and the web root. It is read-only.

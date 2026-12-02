@@ -13,6 +13,8 @@ use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
@@ -147,4 +149,45 @@ test('API tokens are stored hashed, never in plain text', function () {
     [, $secret] = explode('|', $plain, 2);
     $row = PersonalAccessToken::first();
     expect($row->token)->not->toBe($secret)->and($row->token)->toBe(hash('sha256', $secret));
+});
+
+test('a password changed on the website signs out every phone (API tokens revoked)', function () {
+    $this->owner->forceFill(['password' => bcrypt('old-pass-123')])->save();
+    $t1 = apiToken($this->owner->fresh(), 'phone-one-0001', 'old-pass-123');
+    $t2 = apiToken($this->owner->fresh(), 'phone-two-0002', 'old-pass-123');
+    $this->getJson('/api/v1/me', bearer($t1))->assertOk();
+    auth()->forgetGuards();
+
+    // Profile page (web session).
+    $this->actingAs($this->owner->fresh())->put(route('password.update'), [
+        'current_password' => 'old-pass-123', 'password' => 'new-pass-456', 'password_confirmation' => 'new-pass-456',
+    ])->assertSessionHasNoErrors();
+    auth()->forgetGuards();
+    $this->getJson('/api/v1/me', bearer($t1))->assertUnauthorized();
+    $this->getJson('/api/v1/me', bearer($t2))->assertUnauthorized();
+    expect(AuditLog::where('event', 'api.tokens_revoked')->where('user_id', $this->owner->id)->exists())->toBeTrue();
+
+    // An owner resetting an employee's password does the same for the employee.
+    $worker = employeeOf($this->biz);
+    $wt = apiToken($worker, 'worker-phone-001');
+    auth()->forgetGuards();
+    $worker->fresh()->forceFill(['password' => bcrypt('changed-by-owner')])->save();
+    $this->getJson('/api/v1/me', bearer($wt))->assertUnauthorized();
+
+    // Other changes (name) do not sign anyone out.
+    $t3 = apiToken($this->owner->fresh(), 'phone-three-03', 'new-pass-456');
+    auth()->forgetGuards();
+    $this->owner->fresh()->update(['name' => 'Renamed']);
+    $this->getJson('/api/v1/me', bearer($t3))->assertOk();
+});
+
+test('upgrading a legacy password hash at sign-in does not sign out other phones', function () {
+    $token = apiToken($this->owner, 'phone-keep-0001', 'same-pass-123');
+    auth()->forgetGuards();
+    // The stored hash becomes an outdated one (as for a legacy md5 user), then is upgraded on sign-in.
+    DB::table('users')->where('id', $this->owner->id)->update(['password' => md5('same-pass-123')]);
+    $this->post('/login', ['phone' => $this->owner->phone, 'password' => 'same-pass-123'])->assertRedirect();
+    expect(Hash::needsRehash((string) $this->owner->fresh()->password))->toBeFalse();
+    auth()->forgetGuards();
+    $this->getJson('/api/v1/me', bearer($token))->assertOk();
 });

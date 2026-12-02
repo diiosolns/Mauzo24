@@ -153,3 +153,16 @@ AP-21 (convert `transactions` to utf8mb4) now also speeds up full-year reports o
 | AP-40 | Low | Push notifications for the mobile app | Approval requests, low stock and subscription reminders could be pushed to phones through Firebase Cloud Messaging. This needs a Firebase project and its server key (credentials), and the users' consent. Until then the app polls `GET /notifications` |
 | AP-41 | Low | Browser access to the API with the session | First-party pages can call `/api/v1` with the session cookie (CSRF-protected) when the site's domain is listed in `SANCTUM_STATEFUL_DOMAINS` (default: localhost and `APP_URL`). Set `APP_URL` correctly in production. Mobile apps use tokens and are not affected |
 
+
+---
+
+## Phase 10 additions
+
+| ID | Priority | Topic | Why approval is needed |
+|---|---|---|---|
+| AP-42 | **High** | Upgrade to Laravel 12 | Laravel 11 is past its security-support window. Phase 10 updated every package within the existing constraints (Laravel 11.28 → 11.57.2), which closed the critical and high dependency advisories. Five Laravel advisories remain that are fixed only in 12.x/13.x; they are mitigated (see `KNOWN_LIMITATIONS.md` L1). The upgrade changes `composer.json` constraints (Laravel 12, Sanctum 4.x is compatible) and needs the full suite on both databases plus a browser pass. Proposed as the first task after go-live |
+| AP-43 | **Urgent** | Production `.env` values | The delivered production `.env` has `APP_ENV=local`, `APP_DEBUG=true`, `LOG_LEVEL=debug`, `MAIL_MAILER=log` and `APP_URL=http://localhost`. With debug on, any error page shows code, SQL and configuration. Set the values from `.env.production.example` (`APP_DEBUG=false`, `APP_ENV=production`, `APP_URL=https://…`, SMTP, `LOG_CHANNEL=daily`, `LOG_LEVEL=warning`, `SESSION_SECURE_COOKIE=true`) on the server, then run `php artisan config:cache` and `php artisan mauzo:deploy-check`. Only the server owner can do this; credentials were not touched |
+| AP-44 | Low | Pre-computed daily summaries for very large businesses | The first dashboard load after data changes takes about 3 s at 60,000 sales (then about 0.2 s from the cache). Daily summary tables would make it constant, but they add a second source of truth that must be rebuilt after corrections. Not needed at current data sizes |
+| AP-45 | Medium | Off-server backup destination | `mauzo:backup` keeps 14 nightly sets on the same server. Choose where copies go (cPanel remote backup, a download routine, or object storage, which needs credentials) and how often |
+
+AP-02 reminder: `ssl-manager.php` (an unauthenticated AutoSSL installer) and `public/error_log` are no longer tracked in git, but they still exist on the server. Delete them there; `mauzo:deploy-check` warns until they are gone.

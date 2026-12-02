@@ -1,109 +1,50 @@
 # Mauzo24
 
-Multi-business management system (sales, purchases, stock, expenses, banking, Wakala mobile-money agency, assets) — Laravel 11 + MariaDB.
+Multi-business management for small and medium businesses in Tanzania. It covers sales and POS, purchases, stock, expenses, banking, Wakala (mobile-money agency), assets, documents, reports and subscriptions, with a REST API for mobile apps. The interface is in Kiswahili and English, with light and dark themes.
+
+Laravel 11 · PHP 8.2+ · MySQL 5.7+ / MariaDB 10.3+ · runs on cPanel shared hosting (no Redis, no supervisor, no Node.js on the server).
+
+**Release:** 1.0.0 (see [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md)).
+
+## Quick start (development)
+
+```bash
+composer install
+cp .env.example .env && php artisan key:generate   # point DB_* at a LOCAL database
+php artisan migrate && php artisan mauzo:platform-setup
+php artisan serve                                  # http://127.0.0.1:8000/register
+./vendor/bin/pest                                  # tests on in-memory SQLite
+./vendor/bin/pest -c phpunit.mariadb.xml           # the same tests on MariaDB
+```
+
+Production: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and `.env.production.example`, then `php artisan mauzo:deploy-check`.
 
 ## Documentation
 
 | Document | Contents |
 |---|---|
-| [docs/PHASE_01_SUMMARY.md](docs/PHASE_01_SUMMARY.md) | What changed, migration impact, deployment checklist |
-| [docs/SYSTEM_AUDIT.md](docs/SYSTEM_AUDIT.md) | Module-by-module findings, severity, references, status |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | BusinessContext, membership, permissions, financial write paths, audit log |
-| [docs/DATABASE_COMPATIBILITY.md](docs/DATABASE_COMPATIBILITY.md) | Reference dump vs migrations, legacy types/values, compatibility services |
-| [docs/MODULE_INVENTORY.md](docs/MODULE_INVENTORY.md) | Module inventory & missing-feature matrix |
-| [docs/APPROVALS_REQUIRED.md](docs/APPROVALS_REQUIRED.md) | Changes awaiting a decision |
-| [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) | Test suite & verification results (Phase 1) |
-| [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) | Progress across phases, remaining issues, next steps |
-| [docs/PHASE_02_REPORT.md](docs/PHASE_02_REPORT.md) | Phase 2 platform administration: capabilities, roles, test report |
+| [INSTALLATION](docs/INSTALLATION.md) | Developer setup, tests, useful commands |
+| [DEPLOYMENT](docs/DEPLOYMENT.md) | cPanel layout, `.env`, upgrade steps, cron, HTTPS, readiness check, rollback |
+| [DATABASE_MIGRATION](docs/DATABASE_MIGRATION.md) | Additive migrations, upgrade procedure, non-destructive proof |
+| [BACKUP_AND_RECOVERY](docs/BACKUP_AND_RECOVERY.md) | `mauzo:backup`, verified restore, schedule, drills |
+| [USER_MANUAL](docs/USER_MANUAL.md) | For shop owners and staff |
+| [ADMIN_MANUAL](docs/ADMIN_MANUAL.md) | Platform administration, business administration, maintenance commands |
+| [API](docs/api/README.md) | REST API guide, [endpoints](docs/api/ENDPOINTS.md), [OpenAPI](docs/api/openapi.json), [Postman](docs/api/mauzo24-api.postman_collection.json) |
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Tenancy, permissions, services, financial write paths, API, backups |
+| [DATABASE_COMPATIBILITY](docs/DATABASE_COMPATIBILITY.md) | Legacy schema, types and values, compatibility services |
+| [RELEASE_NOTES](docs/RELEASE_NOTES.md) · [KNOWN_LIMITATIONS](docs/KNOWN_LIMITATIONS.md) | What is in 1.0.0 and what is not |
+| [APPROVALS_REQUIRED](docs/APPROVALS_REQUIRED.md) | Decisions waiting for the owner (AP-01 … AP-45) |
+| [FINAL_COMPLETION_REPORT](docs/FINAL_COMPLETION_REPORT.md) | Modules, tables, tests, security and performance findings, readiness |
+| [DEVELOPMENT_PROGRESS](docs/DEVELOPMENT_PROGRESS.md) · [TEST_RESULTS](docs/TEST_RESULTS.md) | Phase-by-phase history and test results |
+| Phase reports | [01](docs/PHASE_01_SUMMARY.md) · [02](docs/PHASE_02_REPORT.md) · [03](docs/PHASE_03_REPORT.md) · [04](docs/PHASE_04_REPORT.md) · [05](docs/PHASE_05_REPORT.md) · [06](docs/PHASE_06_REPORT.md) · [07](docs/PHASE_07_REPORT.md) · [08](docs/PHASE_08_REPORT.md) · [09](docs/PHASE_09_REPORT.md) · [10](docs/PHASE_10_REPORT.md) |
 
-## Platform administration (Phase 2) — first-time setup
+## Safety rails
 
-```bash
-php artisan migrate --force
-php artisan mauzo:platform-setup            # seed plans; grandfather existing businesses (idempotent)
-php artisan mauzo:platform-owner 0712xxxxxx # grant the platform-owner role to an existing user
-```
+- **The legacy database is never changed destructively.** Migrations only add tables, columns and indexes. `scripts/verify-nondestructive-migration.sh` proves this on a restored copy.
+- **Destructive commands are blocked.** `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` and `db:wipe` need `MAUZO_ALLOW_DESTRUCTIVE_DB_COMMANDS=true`, outside tests.
+- **Every financial change is recorded.** Sales, payments, stock and expenses are reversed, never deleted, and each change goes to the append-only audit log.
+- **Never commit secrets or data.** `.env`, logs, SQL dumps and backups are git-ignored and blocked from the web.
 
-cPanel cron (one line): `* * * * * cd /home/<account>/<app> && php artisan schedule:run >> /dev/null 2>&1`
-Platform URL: `/platform`.
+## Licence
 
-## Development
-
-```bash
-composer install && npm ci && npm run build
-cp .env.example .env && php artisan key:generate
-php artisan migrate          # builds the legacy schema on an empty database; additive-only on production
-./vendor/bin/pest            # in-memory SQLite; never touches the .env database
-./vendor/bin/pest -c phpunit.mariadb.xml   # against a MariaDB database named mauzo_test
-```
-
-> `migrate:fresh`, `migrate:refresh`, `migrate:reset`, `migrate:rollback` and `db:wipe` are blocked outside the test environment unless `MAUZO_ALLOW_DESTRUCTIVE_DB_COMMANDS=true`.
-
----
-
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Proprietary. The Laravel framework is MIT-licensed.

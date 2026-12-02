@@ -1,6 +1,22 @@
 # Mauzo24 — Automated Tests & Verification Results
 
-> **Latest (Phase 9, 2026-12-02):** SQLite 556 passed, 1 skipped; MariaDB 557 passed. API suite `tests/Feature/Api9`: 88 passed (1,392 assertions) on both databases. It covers authentication and the token lifecycle (invalid, expired, revoked and rotated tokens, devices, password reset), permission denial, cross-business attempts, mass assignment, error hygiene, rate limits and uploads. It also covers financial idempotency (replay, duplicate and concurrent requests, key reuse), validation and business-rule failures, pagination, search, sort and filters, incremental sync with tombstones, cursor expiry and conflicts, every read endpoint in English and Swahili, backward compatibility of the original endpoints, and the completeness of the OpenAPI document. Production-schema migration proof PASS (with rollback and re-apply). The end-to-end HTTP run on the demo database (60,001 sales) PASS. See `PHASE_09_REPORT.md` §8.
+> **Latest (Phase 10, release 1.0.0, 2026-12-02):** SQLite 577 passed, 1 skipped (578 tests, 4,529 assertions); MariaDB 10.11 578 passed (4,530 assertions). New suite `tests/Feature/Release` (21 tests) passes on both databases:
+>
+> - `EndToEndJourneyTest`: registration → subscription activation → second business and switching → role assignment → products → goods receipt and bill payment → POS and credit sales → customer payment → expense → invoice, receipt and PDF → dashboard = report = SQL totals → XLSX, PDF and CSV exports → API login and idempotent sale → notifications → Kiswahili and dark theme → isolation. 87 assertions.
+> - `SecurityReviewTest`: stored and template-literal XSS, SQL injection payloads, CSRF, security headers, append-only audit, sensitive-data exposure, hashed tokens, token revocation on password change and no revocation on a hash upgrade.
+> - `BackupRestoreTest`: round trip, tamper detection, refusals, retention, files and zip-slip, schedule.
+> - `DeployCheckTest`.
+>
+> Outside the suite:
+>
+> - Browser journey `scripts/browser-journey.cjs` on the demo database (60,001 sales): 16/16 PASS, 0 JavaScript errors.
+> - Migration proof on the supplied schema and on the production copy, both restored from Mauzo24 backups: PASS.
+> - Restore drills on 3 databases: VERIFIED (per-table SHA-256; `CHECKSUM TABLE` identical).
+> - Analytics totals equal raw SQL on 60,455 sales.
+>
+> See `PHASE_10_REPORT.md` §2–§6.
+>
+> Phase 9 (2026-12-02): SQLite 556 passed, 1 skipped; MariaDB 557 passed. API suite `tests/Feature/Api9`: 88 passed (1,392 assertions) on both databases. It covers authentication and the token lifecycle (invalid, expired, revoked and rotated tokens, devices, password reset), permission denial, cross-business attempts, mass assignment, error hygiene, rate limits and uploads. It also covers financial idempotency (replay, duplicate and concurrent requests, key reuse), validation and business-rule failures, pagination, search, sort and filters, incremental sync with tombstones, cursor expiry and conflicts, every read endpoint in English and Swahili, backward compatibility of the original endpoints, and the completeness of the OpenAPI document. Production-schema migration proof PASS (with rollback and re-apply). The end-to-end HTTP run on the demo database (60,001 sales) PASS. See `PHASE_09_REPORT.md` §8.
 >
 > Phase 8 (2026-12-01): SQLite 469 passed, 1 skipped; MariaDB 469 passed. UI and localization suites `tests/Feature/Ui`: 49 passed (305 assertions) on both databases — translation coverage (every `__()` key, placeholders, config label lists, validation files), Swahili and English rendering of all main screens and every report, preference persistence, theme before first paint, time zone / date / number formatting, global search isolation and permissions, business switcher. Production-schema migration proof PASS. Browser sweep (36 pages × phone / tablet / desktop × sw-dark / en-light / sw-system) PASS: no HTTP or JS errors, no horizontal overflow, no header overlap. See `PHASE_08_REPORT.md` §5 and §7.
 >

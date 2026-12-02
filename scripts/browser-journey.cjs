@@ -7,7 +7,8 @@
 const { chromium } = require('playwright');
 (async () => {
   const OUT = process.argv[2] || '.', B = process.env.M24_URL || 'http://127.0.0.1:8785';
-  const PHONE = process.env.M24_PHONE || '0722', PASSWORD = process.env.M24_PASSWORD || 'demo-pass-1';
+  const PHONE = process.env.M24_PHONE, PASSWORD = process.env.M24_PASSWORD;
+  if (!PHONE || !PASSWORD) { console.error('Set M24_PHONE and M24_PASSWORD (a TEST account).'); process.exit(2); }
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, acceptDownloads: true });
   const p = await ctx.newPage();

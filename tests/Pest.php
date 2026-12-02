@@ -4,15 +4,28 @@ use App\Models\AccessRight;
 use App\Models\Business;
 use App\Models\BusinessMembership;
 use App\Models\Customer;
+use App\Models\Platform\BusinessSubscription;
+use App\Models\Platform\PlatformUserRole;
+use App\Models\Platform\SubscriptionPlanPrice;
 use App\Models\Product;
+use App\Models\Rbac\BusinessRoleAssignment;
+use App\Models\Rbac\Permission;
+use App\Models\Rbac\Role;
 use App\Models\User;
+use App\Services\Payments\PaymentService;
+use App\Services\Rbac\BusinessAuthorizer;
+use App\Services\Subscriptions\SubscriptionService;
+use Database\Seeders\SubscriptionPlanSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Tests\TestCase;
 
-pest()->extend(Tests\TestCase::class)
+pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
 
-pest()->extend(Tests\TestCase::class)->in('Unit');
+pest()->extend(TestCase::class)->in('Unit');
 
 /*
 |--------------------------------------------------------------------------
@@ -84,36 +97,36 @@ function customerFor(Business $business, string $type = 'Customer'): Customer
 
 function seedPlans(): void
 {
-    (new \Database\Seeders\SubscriptionPlanSeeder)->run();
+    (new SubscriptionPlanSeeder)->run();
 }
 
 /** A platform staff account (no business) with the given platform role. */
 function platformUser(string $role = 'super_admin'): User
 {
     $user = User::factory()->create(['role' => 'Owner', 'businessid' => 'MB000000']);
-    \App\Models\Platform\PlatformUserRole::create(['user_id' => $user->id, 'role' => $role]);
+    PlatformUserRole::create(['user_id' => $user->id, 'role' => $role]);
 
     return $user->fresh();
 }
 
-function planPrice(string $plan = 'standard', string $cycle = 'monthly'): \App\Models\Platform\SubscriptionPlanPrice
+function planPrice(string $plan = 'standard', string $cycle = 'monthly'): SubscriptionPlanPrice
 {
-    return \App\Models\Platform\SubscriptionPlanPrice::with('plan')
+    return SubscriptionPlanPrice::with('plan')
         ->whereHas('plan', fn ($q) => $q->where('code', $plan))->where('billing_cycle', $cycle)->firstOrFail();
 }
 
-function subscriptions(): \App\Services\Subscriptions\SubscriptionService
+function subscriptions(): SubscriptionService
 {
-    return app(\App\Services\Subscriptions\SubscriptionService::class);
+    return app(SubscriptionService::class);
 }
 
-function payments(): \App\Services\Payments\PaymentService
+function payments(): PaymentService
 {
-    return app(\App\Services\Payments\PaymentService::class);
+    return app(PaymentService::class);
 }
 
 /** Put a business on a paid, ACTIVE plan via the real flow (request → verified payment). */
-function activePaidSubscription(Business $business, string $plan = 'standard', string $cycle = 'monthly', ?User $actor = null): \App\Models\Platform\BusinessSubscription
+function activePaidSubscription(Business $business, string $plan = 'standard', string $cycle = 'monthly', ?User $actor = null): BusinessSubscription
 {
     $actor ??= platformUser('finance');
     $result = subscriptions()->requestPlan($business->businessid, planPrice($plan, $cycle), $actor);
@@ -132,9 +145,9 @@ function activePaidSubscription(Business $business, string $plan = 'standard', s
 |--------------------------------------------------------------------------
 */
 
-function systemRole(string $key, string $scope = 'business'): \App\Models\Rbac\Role
+function systemRole(string $key, string $scope = 'business'): Role
 {
-    return \App\Models\Rbac\Role::where('scope', $scope)->whereNull('businessid')->where('key', $key)->firstOrFail();
+    return Role::where('scope', $scope)->whereNull('businessid')->where('key', $key)->firstOrFail();
 }
 
 /** Member of $business holding the given system role key(s) (set up directly, bypassing the UI rules). */
@@ -143,30 +156,30 @@ function memberWithRole(Business $business, string|array $roleKeys, string $posi
     $user = User::factory()->create(['role' => $position, 'businessid' => $business->businessid]);
     BusinessMembership::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role' => $position, 'source' => 'created']);
     foreach ((array) $roleKeys as $key) {
-        \App\Models\Rbac\BusinessRoleAssignment::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role_id' => systemRole($key)->id]);
+        BusinessRoleAssignment::create(['businessid' => $business->businessid, 'user_id' => $user->id, 'role_id' => systemRole($key)->id]);
     }
 
     return $user->fresh();
 }
 
 /** Custom business role with exactly these permissions. */
-function customRole(Business $business, array $permissions, string $name = 'Custom'): \App\Models\Rbac\Role
+function customRole(Business $business, array $permissions, string $name = 'Custom'): Role
 {
-    $role = \App\Models\Rbac\Role::create(['scope' => 'business', 'businessid' => $business->businessid, 'key' => 'custom_'.uniqid(),
+    $role = Role::create(['scope' => 'business', 'businessid' => $business->businessid, 'key' => 'custom_'.uniqid(),
         'name' => $name, 'is_system' => false, 'is_active' => true]);
-    $role->permissions()->sync(\App\Models\Rbac\Permission::where('scope', 'business')->whereIn('key', $permissions)->pluck('id'));
+    $role->permissions()->sync(Permission::where('scope', 'business')->whereIn('key', $permissions)->pluck('id'));
 
     return $role;
 }
 
-function assignRole(User $user, Business $business, \App\Models\Rbac\Role $role): void
+function assignRole(User $user, Business $business, Role $role): void
 {
-    \App\Models\Rbac\BusinessRoleAssignment::firstOrCreate(['businessid' => $business->businessid, 'user_id' => $user->id, 'role_id' => $role->id]);
+    BusinessRoleAssignment::firstOrCreate(['businessid' => $business->businessid, 'user_id' => $user->id, 'role_id' => $role->id]);
 }
 
-function authorizer(): \App\Services\Rbac\BusinessAuthorizer
+function authorizer(): BusinessAuthorizer
 {
-    $a = app(\App\Services\Rbac\BusinessAuthorizer::class);
+    $a = app(BusinessAuthorizer::class);
     $a->forget();
 
     return $a;
@@ -181,7 +194,9 @@ function authorizer(): \App\Services\Rbac\BusinessAuthorizer
 /** Sign in through the API and return the plain-text Bearer token. */
 function apiToken(User $user, string $deviceId = 'test-device-0001', string $password = 'api-test-pass'): string
 {
-    $user->forceFill(['password' => bcrypt($password)])->save();
+    if (! Hash::check($password, (string) $user->getAuthPassword())) {
+        $user->forceFill(['password' => bcrypt($password)])->save();   // a NEW password revokes existing tokens (Phase 10)
+    }
     $res = test()->postJson('/api/v1/auth/login', ['phone' => $user->phone, 'password' => $password, 'device_id' => $deviceId, 'device_name' => 'Test phone', 'platform' => 'android']);
     $res->assertCreated();
     auth()->forgetGuards();
@@ -197,5 +212,5 @@ function bearer(string $token, array $extra = []): array
 
 function idem(string $token, ?string $key = null, array $extra = []): array
 {
-    return bearer($token, ['Idempotency-Key' => $key ?? (string) \Illuminate\Support\Str::uuid()] + $extra);
+    return bearer($token, ['Idempotency-Key' => $key ?? (string) Str::uuid()] + $extra);
 }

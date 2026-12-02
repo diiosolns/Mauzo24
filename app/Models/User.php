@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Platform\PlatformUserRole;
+use App\Services\Api\TokenService;
+use App\Services\Platform\PlatformAccess;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Legacy Mauzo24 `users` table (latin1). NOTE: `users_laravel` is an unused
@@ -37,6 +42,31 @@ class User extends Authenticatable
     protected static function newFactory()
     {
         return UserFactory::new();
+    }
+
+    /** Set by the API password endpoint when the app asks to keep its other devices signed in. */
+    public static bool $keepTokensOnPasswordChange = false;
+
+    /**
+     * Phase 10: a new password signs out every phone. Whatever changed it (profile page, reset link,
+     * platform access reset, an owner editing an employee, the API), all of the user's API tokens
+     * are revoked, except the token making the change when the user changes it from the app.
+     */
+    protected static function booted(): void
+    {
+        static::updated(function (User $user) {
+            if (self::$keepTokensOnPasswordChange || ! $user->wasChanged('password') || ! $user->tokens()->exists()) {
+                return;
+            }
+            // Upgrading an outdated hash at sign-in (legacy md5/sha1, or a new bcrypt cost) is not a new password.
+            if (Hash::needsRehash((string) $user->getOriginal('password'))) {
+                return;
+            }
+            $actor = auth()->user();
+            $current = $actor instanceof self && $actor->is($user) ? $actor->currentAccessToken() : null;
+            app(TokenService::class)->revokeAll($user, 'password_changed',
+                $current instanceof PersonalAccessToken ? (int) $current->getKey() : null);
+        });
     }
 
     // Relationship: User's active business
@@ -72,12 +102,12 @@ class User extends Authenticatable
     /** Platform roles (Phase 2). Legacy users.role = 'admin' is treated as super_admin. */
     public function platformRoles()
     {
-        return $this->hasMany(\App\Models\Platform\PlatformUserRole::class, 'user_id', 'id');
+        return $this->hasMany(PlatformUserRole::class, 'user_id', 'id');
     }
 
     public function isPlatformAdmin(): bool
     {
-        return app(\App\Services\Platform\PlatformAccess::class)->isPlatformUser($this);
+        return app(PlatformAccess::class)->isPlatformUser($this);
     }
 
     public function isActive(): bool

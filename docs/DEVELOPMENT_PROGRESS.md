@@ -12,6 +12,60 @@
 | 7 — Reporting and exports | `phase-07-reporting` (pushed, merged to `main`) | ✅ Complete | `PHASE_07_REPORT.md` |
 | 8 — UI, languages and themes | `phase-08-ui-localization` (pushed, merged to `main`) | ✅ Complete | `PHASE_08_REPORT.md` |
 | 9 — REST API and mobile readiness | `phase-09-rest-api` (pushed, merged to `main`) | ✅ Complete | `PHASE_09_REPORT.md`, `api/README.md` |
+| 10 — Quality assurance and deployment (release 1.0.0) | `phase-10-release` (committed locally, local tag `v1.0.0`; **not pushed**) | ✅ Complete (server actions pending: AP-43, AP-02, AP-45) | `PHASE_10_REPORT.md`, `FINAL_COMPLETION_REPORT.md` |
+
+---
+
+## Phase 10 — Quality assurance and deployment (release 1.0.0)
+
+**Branch:** `phase-10-release` (from `main` c3eeb3d). **Migrations:** none. **Report:** `PHASE_10_REPORT.md`; overall `FINAL_COMPLETION_REPORT.md`.
+
+### Completed features
+
+- **Security hardening:**
+  - 63 dependency patches within the existing constraints (Laravel 11.28 → 11.57.2, Symfony 7.4, Guzzle, CommonMark, Carbon, Monolog);
+  - `SecurityHeaders` middleware;
+  - `public/.htaccess` blocks dotfiles, logs, dumps and listings;
+  - append-only audit log;
+  - XSS fixes (template literals in the legacy sale and purchase forms, the scan page, `Js::from` on the stock page, report and platform labels);
+  - API tokens revoked whenever the password changes (except the token making the change, and not on hash upgrades);
+  - `ssl-manager.php` and `error_log` untracked;
+  - `.gitignore` covers logs, dumps and backups.
+- **Backup and restore:**
+  - `mauzo:backup` (pure PHP, consistent snapshot, gzip, per-table SHA-256 manifest, `--with-files`, retention, `--list`);
+  - `mauzo:backup:restore` (into a new database by default, verification, `--verify-only`, refusals, zip-slip-safe file restore);
+  - nightly and weekly schedule.
+- **Readiness:** `mauzo:deploy-check` (PHP, configuration, drivers, database, migrations, queue, folders, backups, cron heartbeat, web root) and `.env.production.example`.
+- **End-to-end tests:** feature journey across every workflow, and the Playwright browser journey.
+- **Documentation:** README, INSTALLATION, DEPLOYMENT, DATABASE_MIGRATION, BACKUP_AND_RECOVERY, USER_MANUAL, ADMIN_MANUAL, RELEASE_NOTES, KNOWN_LIMITATIONS, ARCHITECTURE §10–11, PHASE_10_REPORT, FINAL_COMPLETION_REPORT.
+
+### Modified files
+
+`PHASE_10_REPORT.md` §7.
+
+### Test results
+
+- SQLite: 578 tests, 577 passed, 1 skipped (MySQL-only).
+- MariaDB: 578 passed.
+- Browser journey: 16/16.
+- Migration proof: OK on the supplied schema and on the production copy.
+- Restore drills: VERIFIED.
+
+### Remaining issues
+
+- **AP-43** (urgent): production `.env` has `APP_DEBUG=true` and `APP_ENV=local`.
+- **AP-02:** delete `ssl-manager.php` and `public/error_log` on the server.
+- **AP-42:** upgrade to Laravel 12.
+- **AP-44:** pre-computed summaries (optional).
+- **AP-45:** off-server backup destination.
+- `KNOWN_LIMITATIONS.md` L1–L22.
+
+### Recommended next steps
+
+1. Owner approves pushing `phase-10-release` and the `v1.0.0` tag, and merging to `main`.
+2. Server: AP-43, AP-02, document root, cron. Back up, migrate, then run `mauzo:deploy-check` with no FAIL.
+3. Restore drill on the server into a scratch database.
+4. Laravel 12 upgrade (AP-42) as the first maintenance release.
 
 ---
 
