@@ -237,7 +237,7 @@
                         <select class="form-control select2" name="items[${itemIndex}][itemid]" required="">
                             <option value="">Choose an item</option>
                             @foreach ($Products as $product)
-                                <option value="{{ $product->id }}" data-stock="{{ $product->qnty }}">{{ $product->name }}</option>
+                                <option value="{{ \App\Support\Html::inTemplate($product->id) }}" data-stock="{{ \App\Support\Html::inTemplate($product->qnty) }}">{{ \App\Support\Html::inTemplate($product->name) }}</option>
                             @endforeach
                         </select>
                     </td>
@@ -280,7 +280,7 @@
                         <select class="form-control select2" name="services[${serviceIndex}][serviceid]" required="">
                             <option value="">Choose a service</option>
                             @foreach ($Dropdowns as $dropdown)
-                                <option value="{{ $dropdown->id }}">{{ $dropdown->keyword }}</option>
+                                <option value="{{ \App\Support\Html::inTemplate($dropdown->id) }}">{{ \App\Support\Html::inTemplate($dropdown->keyword) }}</option>
                             @endforeach
                         </select>
                     </td>

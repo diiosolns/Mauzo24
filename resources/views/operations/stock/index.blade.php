@@ -49,9 +49,9 @@
 @push('scripts')
 <script>
 (function () {
-    var products = @json($products->getCollection()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name.' ('.\App\Support\Money::qty($p->qnty).')'])->values());
+    var products = {{ \Illuminate\Support\Js::from($products->getCollection()->map(fn ($p) => ['id' => $p->id, 'name' => $p->name.' ('.\App\Support\Money::qty($p->qnty).')'])->values()) }};
     document.querySelectorAll('[data-product-select]').forEach(function (sel) {
-        sel.innerHTML = '<option value="">' + @json(__('Choose product')) + '</option>' + products.map(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.name; return o.outerHTML; }).join('');
+        sel.innerHTML = '<option value="">' + {{ \Illuminate\Support\Js::from(e(__('Choose product'))) }} + '</option>' + products.map(function (p) { var o = document.createElement('option'); o.value = p.id; o.textContent = p.name; return o.outerHTML; }).join('');
     });
 })();
 </script>

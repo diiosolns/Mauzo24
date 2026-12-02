@@ -336,6 +336,10 @@ function stopScanner() {
 /* Add Item */
 /* ========================= */
 
+function escHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"'`]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+}
+
 function addItem(product) {
 
     let tbody = document.getElementById("cart-items");
@@ -372,7 +376,7 @@ function addItem(product) {
                     <div class="media-text">
 
                         <div class="title py-2 d-flex justify-content-between align-items-center">
-                            <span>${product.name}</span>
+                            <span>${escHtml(product.name)}</span>
                             <span class="row-total amount h4 text-bg-success-soft">${formatNumber(total)}</span>
                         </div>
 

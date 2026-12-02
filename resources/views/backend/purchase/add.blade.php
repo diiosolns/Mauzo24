@@ -200,7 +200,7 @@
                         <select class="form-control select2" name="items[${itemIndex}][itemid]" required="">
                             <option value="">Choose an item</option>
                             @foreach ($Products as $product)
-                                <option value="{{ $product->id }}">{{ $product->name }}</option>
+                                <option value="{{ \App\Support\Html::inTemplate($product->id) }}">{{ \App\Support\Html::inTemplate($product->name) }}</option>
                             @endforeach
                         </select>
                     </td>
