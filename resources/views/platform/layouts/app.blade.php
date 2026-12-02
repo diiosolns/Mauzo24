@@ -114,7 +114,7 @@
                                 <button class="btn btn-md btn-icon btn-zoom sidebar-toggle d-none d-sm-inline-flex" aria-label="{{ __('Menu') }}"><em class="icon ni ni-menu"></em></button>
                             </div>
                         </div>
-                        <div class="nk-header-tools">
+                        <div class="nk-header-tools ms-auto">
                             <ul class="nk-quick-nav ms-2">
                                 <li>@include('partials.language-switcher', ['m24LangClass' => 'btn btn-icon btn-md btn-zoom'])</li>
                                 <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
@@ -129,7 +129,7 @@
                                         <div class="media media-md media-circle text-bg-primary"><span class="text-white fw-bold">{{ strtoupper(mb_substr($me->name, 0, 1)) }}</span></div>
                                         <div class="d-none d-md-block small lh-sm"><div class="fw-bold">{{ $me->name }}</div><div class="text-soft">{{ implode(', ', array_map(fn($r) => __($access->roleLabel($r)), $access->roles($me))) }}</div></div>
                                     </a>
-                                    <div class="dropdown-menu dropdown-menu-md dropdown-menu-end">
+                                    <div class="dropdown-menu dropdown-menu-md dropdown-menu-end m24-profile-menu">
                                         <div class="dropdown-content dropdown-content-x-lg py-3">
                                             <ul class="link-list">
                                                 <li><a href="{{ route('notifications.preferences') }}"><em class="icon ni ni-setting-alt"></em><span>{{ __('Notification preferences') }}</span></a></li>

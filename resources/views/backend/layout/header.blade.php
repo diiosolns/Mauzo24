@@ -832,7 +832,7 @@
 
 
 
-                            <div class="nk-header-tools">
+                            <div class="nk-header-tools ms-auto">
                                 <ul class="nk-quick-nav ms-2">
                                     <li>@include('partials.theme-toggle', ['m24ToggleClass' => 'btn btn-icon btn-md btn-zoom', 'm24ToggleLabel' => false])</li>
                                     <li>@include('partials.language-switcher', ['m24LangClass' => 'btn btn-icon btn-md btn-zoom'])</li>
@@ -873,7 +873,7 @@
                                                 </div>
                                             </div>
                                         </a>
-                                        <div class="dropdown-menu dropdown-menu-md">
+                                        <div class="dropdown-menu dropdown-menu-md dropdown-menu-end m24-profile-menu">
                                             <div class="dropdown-content dropdown-content-x-lg py-3 border-bottom border-light">
                                                 <div class="media-group">
                                                     <div class="media media-xl media-middle media-circle"><img src="{{ asset('backend/images/users/' . Auth::user()->userimg) }}" alt="" class="img-thumbnail"></div>
@@ -889,21 +889,19 @@
                                             </div>
                                             <div class="dropdown-content dropdown-content-x-lg py-3 border-bottom border-light">
                                                 <ul class="link-list">
-                                                    <li><a href="{{ url('/dashboard') }}"><em class="icon ni ni-dashboard"></em> <span>{{ __('Dashboard') }}</span></a></li>
-                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-user"></em> <span>{{ __('My Profile') }}</span></a></li>
+                                                    {{-- Short list so "Log Out" stays visible: Dashboard and Notifications are already in the sidebar and the bell. --}}
+                                                    <li><a href="{{ route('profile.edit') }}"><em class="icon ni ni-user"></em> <span>{{ __('My Profile') }}</span></a></li>
                                                     @if (Auth::user()->role == "Owner")
-                                                    <li><a href="{{ route('employee.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>{{ __('My Employees') }}</span></a></li>
-                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>{{ __('My Businesses') }}</span></a></li>
+                                                    <li><a href="{{ route('business.index') }}"><em class="icon ni ni-building"></em> <span>{{ __('My Businesses') }}</span></a></li>
+                                                    <li><a href="{{ route('employee.index') }}"><em class="icon ni ni-users"></em> <span>{{ __('My Employees') }}</span></a></li>
                                                     @if (Route::has('billing.index') && app(\App\Services\Platform\PlatformSettings::class)->bool('flags.owner_billing_portal'))
                                                     <li><a href="{{ route('billing.index') }}"><em class="icon ni ni-wallet-alt"></em> <span>{{ __('Billing') }} &amp; {{ __('subscription') }}</span></a></li>
                                                     @endif
                                                     @endif
-                                                    <li><a href="{{ route('notifications.index') }}"><em class="icon ni ni-bell"></em> <span>{{ __('Notifications') }}</span></a></li>
                                                     <li><a href="{{ route('preferences.edit') }}"><em class="icon ni ni-setting"></em> <span>{{ __('Preferences') }}</span></a></li>
                                                     @if (Auth::user()->isPlatformAdmin())
                                                     <li><a href="{{ route('platform.dashboard') }}"><em class="icon ni ni-shield-star"></em> <span>{{ __('Platform admin') }}</span></a></li>
                                                     @endif
-                                                    <li><a href="{{ route('business.index', Auth::user()->id) }}"><em class="icon ni ni-setting-alt"></em> <span>{{ __('Account Settings') }}</span></a></li>
                                                 </ul>
                                             </div>
                                             <div class="dropdown-content dropdown-content-x-lg py-3">

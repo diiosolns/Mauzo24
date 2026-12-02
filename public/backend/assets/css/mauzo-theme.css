@@ -216,3 +216,11 @@ html[data-m24-theme="dark"] #reader img { filter: invert(.85); }
 html[data-m24-theme="dark"] #reader a, html[data-m24-theme="dark"] #reader span { color: var(--m24-text) !important; }
 html[data-m24-theme="dark"] .choices__placeholder, html[data-m24-theme="dark"] .choices__inner .choices__item { color: var(--m24-text-soft) !important; opacity: 1; }
 html[data-m24-theme="dark"] .choices__inner .choices__item:not(.choices__placeholder) { color: var(--m24-text) !important; }
+
+/* Profile menu in the top bar: never taller than the window, so "Log out" is always reachable. */
+.m24-profile-menu { max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain; }
+/* Dropdown link lists (profile menu, header menus) were dark grey on the dark surface (~1.9:1). */
+html[data-m24-theme="dark"] .dropdown-menu .link-list a,
+html[data-m24-theme="dark"] .dropdown-menu .link-list button { color: var(--m24-text); }
+html[data-m24-theme="dark"] .dropdown-menu .link-list a:hover,
+html[data-m24-theme="dark"] .dropdown-menu .link-list button:hover { color: var(--m24-primary, #8b72ff); }

@@ -65,3 +65,23 @@ test('the auth helper pages render with the app theme', function () {
     $this->get(route('password.reset', ['token' => 'abc', 'email' => 'a@b.test']))->assertOk()->assertSee('Choose a new password')->assertSee('value="abc"', false);
     $this->actingAs($this->owner)->get(route('password.confirm'))->assertOk()->assertSee('Confirm your password');
 });
+
+test('the profile menu is short enough to keep "Log Out" visible, and header tools sit on the far right', function () {
+    [$owner] = ownerWithBusiness();
+    $html = $this->actingAs($owner)->get(route('dashboard'))->assertOk()->getContent();
+    preg_match('/<div class="dropdown-menu[^"]*m24-profile-menu">(.*?)<\/form>/s', $html, $m);
+    expect($m)->not->toBeEmpty();
+    $menu = $m[1];
+    // Owner: profile, businesses, employees, billing, preferences + log out. No duplicates of the sidebar or the bell.
+    expect(substr_count($menu, '<li>'))->toBeLessThanOrEqual(7)
+        ->and($menu)->toContain(route('profile.edit'))->toContain(route('employee.index'))->toContain(route('preferences.edit'))
+        ->toContain('Log Out')
+        ->not->toContain('Account Settings')->not->toContain(route('notifications.index'))
+        ->and(substr_count($menu, route('business.index')))->toBe(1);
+    expect($html)->toContain('<div class="nk-header-tools ms-auto">');
+
+    $platform = platformUser('super_admin');
+    $this->actingAs($platform)->get(route('platform.dashboard'))->assertOk()
+        ->assertSee('<div class="nk-header-tools ms-auto">', false)->assertSee('m24-profile-menu', false);
+    expect(file_get_contents(public_path('backend/assets/css/mauzo-theme.css')))->toContain('.m24-profile-menu { max-height');
+});
