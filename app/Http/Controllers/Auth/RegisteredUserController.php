@@ -49,11 +49,11 @@ class RegisteredUserController extends Controller
         }
 
         $request->validate([
-            'username' => ['required', 'string', 'max:100'],
+            'username' => ['required', 'string', 'max:100'],   // the business / brand name
             'phone' => ['required', 'numeric', 'max_digits:20',
                 Rule::unique('users', 'phone'), Rule::unique('users', 'username')],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        ], [], ['username' => __('business / brand name')]);
 
         $expdate = now()->addDays(30);
 

@@ -4,7 +4,7 @@ Mauzo24 runs in a web browser on a phone, tablet or computer. Menus and messages
 
 ## 1. Getting started
 
-- **Register** at `/register` with your name, phone number and a password. Mauzo24 creates your business and starts a free trial.
+- **Register** at `/register` with your business or brand name, phone number and a password. Mauzo24 creates your business and starts a free trial.
 - **Sign in** with your phone number and password. After 5 wrong attempts sign-in pauses for a minute.
 - **Forgot your password?** Use *Forgot password* on the sign-in page. A reset link is sent by e-mail if your account has one; otherwise ask the business owner or Mauzo24 support.
 - **Several businesses:** the name in the middle of the top bar switches between them. Every screen then shows only that business's data.

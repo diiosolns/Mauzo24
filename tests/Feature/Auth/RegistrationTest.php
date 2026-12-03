@@ -41,3 +41,13 @@ test('duplicate phone numbers are rejected with a validation error, not an SQL e
 
     expect(User::where('phone', '0799999999')->count())->toBe(1);
 });
+
+test('the registration form asks for the business / brand name and keeps typed values after an error', function () {
+    $this->get('/register')->assertOk()->assertSee('Business / brand name')->assertDontSee('Enter your username');
+    $this->from('/register')->post('/register', ['username' => 'Duka la Asha', 'phone' => '0712345678', 'password' => 'x', 'password_confirmation' => 'y'])
+        ->assertRedirect('/register')->assertSessionHasErrors('password');
+    $this->get('/register')->assertSee('value="Duka la Asha"', false)->assertSee('value="0712345678"', false);
+    $this->post('/register', ['username' => '', 'phone' => '0712345679', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1'])
+        ->assertSessionHasErrors(['username' => 'The business / brand name field is required.']);
+});
+

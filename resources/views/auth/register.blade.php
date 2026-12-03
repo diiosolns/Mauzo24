@@ -43,10 +43,10 @@
                                     <form method="POST" action="{{ route('register') }}">
                                         @csrf
                                         <div class="row gy-3">
-                                            <!-- Username field -->
+                                            <!-- Business / brand name (also the owner's display name) -->
                                             <div class="col-12">
-                                                <label for="username" class="form-label">{{ __('Username') }}</label>
-                                                <input type="text" id="username" name="username" :value="old('username')" class="form-control" required autofocus autocomplete="username" placeholder="{{ __('Enter your username') }}">
+                                                <label for="username" class="form-label">{{ __('Business / brand name') }}</label>
+                                                <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control" required autofocus maxlength="100" autocomplete="organization" placeholder="{{ __('e.g. Mama Neema Shop') }}">
                                                 @error('username')
                                                     <div class="alert alert-danger">{{ $message }}</div>
                                                 @enderror
@@ -55,7 +55,7 @@
                                             <!-- Phone number field -->
                                             <div class="col-12">
                                                 <label for="phone" class="form-label">{{ __('Phone Number') }}</label>
-                                                <input type="tel" id="phone" name="phone" :value="old('phone')" class="form-control" required autocomplete="phone" placeholder="{{ __('Enter phone number') }}">
+                                                <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" class="form-control" required autocomplete="phone" placeholder="{{ __('Enter phone number') }}">
                                                 @error('phone')
                                                     <div class="alert alert-danger">{{ $message }}</div>
                                                 @enderror
