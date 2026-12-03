@@ -36,6 +36,11 @@ Grant the first owner on the server with `php artisan mauzo:platform-owner <phon
   - Refunds can be partial.
   - *Reconcile* attaches a payment received without an invoice.
   - The *manual* gateway never confirms a payment by itself (AP-15 covers automatic gateways).
+  - **Statements** (*Payments → Statements*): upload the M-Pesa, mobile money or bank statement as CSV (a template is provided; common headings such as *Receipt No.*, *Completion Time* and *Paid In* are recognised, title lines and withdrawals are skipped). Each incoming line is matched to a recorded payment by its transaction reference (case and spaces ignored) and the amounts are compared:
+    - *Matched*, *Amount differs*, *No payment recorded*, *Already in an earlier statement* (the same reference never counts twice), or *Ignored*.
+    - Unmatched lines can be linked by hand (PAY-… number or provider reference), recorded as a new payment with the details filled in, or ignored with a reason. *Match again* re-checks after payments are recorded.
+    - The page also lists pending payments from that provider in the statement period that are **not** on the statement — check those before verifying.
+    - **Confirm statement** verifies every matched pending payment (invoice paid, subscription activated or renewed, owner notified) and applies verified payments that have no invoice to the business's oldest unpaid invoice. Amount differences are left for you to resolve. A confirmed statement is closed. Upload and confirm need `payments.verify`; viewing needs `payments.view`.
 - **Plans:** prices per month, quarter and year; limits (businesses, users, products, documents…); and modules. Prices are in TZS (AP-13).
 - **Website contact details:** the support e-mail, phone, WhatsApp number and address under *Platform → Settings → Support contacts*, and the platform name, appear on the public website: the footer, the Contact, About and Support pages, and the floating WhatsApp button. The support e-mail also receives contact-form messages. Leave a field blank to use the default.
 - **Payment details:** *Platform → Payment details* lists the Lipa Namba, mobile money numbers and bank accounts where businesses pay their subscription. For each one you can set the provider, the number, the account name, a branch and SWIFT code (banks), instructions and the display order, and show or hide it. Active details appear on every business's Billing page, with copy buttons, and on unpaid subscription invoices. Permission: `payment_details.manage` (platform owner, admin, finance).
@@ -50,6 +55,8 @@ Grant the first owner on the server with `php artisan mauzo:platform-owner <phon
 | Branding | name, colours |
 | Support | e-mail, phone, WhatsApp, payment instructions shown on *Billing* |
 | Subscriptions | trial days (14) and plan, grace days (7), invoice lead time, **enforcement** (`off`, `warn`, `enforce`; AP-12) |
+
+**Subscription enforcement.** Trials end on their end date; paid periods move to the grace period and then to *expired*. This happens on the next page a business opens, so it does not depend on the scheduler (the daily job also does it, and sends the notifications). With `enforce`, an expired or suspended business is **read-only**: pages open, but anything that saves is refused and the owner is sent to *Billing* — choosing a plan and submitting a payment always stay possible, so the business can renew. With `warn` (the default) only a banner is shown; the platform dashboard then warns how many expired or suspended businesses can still record sales. Businesses on the Legacy plan never expire.
 | Notifications | e-mail on/off, admin address, renewal reminder days |
 | Feature flags | registration open, trial on registration, owner billing portal, owner payment submission, announcements |
 

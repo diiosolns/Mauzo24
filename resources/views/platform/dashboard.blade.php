@@ -8,6 +8,13 @@
 @php $tzs = fn ($v) => 'TZS '.number_format((float) $v); @endphp
 
 @section('content')
+@if ($enforcement['open'] > 0)
+    <div class="alert alert-warning d-flex flex-wrap gap-2 align-items-center" role="alert">
+        <em class="icon ni ni-alert-circle fs-4"></em>
+        <div class="flex-grow-1">{{ __(':v1 business(es) have an expired or suspended subscription but can still record sales, because subscription enforcement is set to ":v2".', ['v1' => $enforcement['open'], 'v2' => __($enforcement['mode'])]) }}</div>
+        @can('platform.settings.manage')<a href="{{ route('platform.settings.edit') }}#subscriptions_enforcement" class="btn btn-sm btn-warning">{{ __('Review setting') }}</a>@endcan
+    </div>
+@endif
 <div class="row g-gs mb-4">
     <div class="col-sm-6 col-xl-3">@include('platform.partials.kpi', ['label' => __('Registered businesses'), 'value' => \App\Support\Prefs::number($k['businesses_total']), 'icon' => 'ni-building', 'tone' => 'primary',
         'sub' => "<span class='text-success'>".e(__(':v1 active', ['v1' => $k['businesses_active']]))."</span> · <span class='text-danger'>".e(__(':v1 suspended', ['v1' => $k['businesses_suspended']]))."</span> · ".e(__(':v1 expired', ['v1' => $k['businesses_expired']])), 'href' => route('platform.businesses.index')])</div>

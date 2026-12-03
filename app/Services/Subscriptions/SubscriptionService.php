@@ -373,39 +373,18 @@ class SubscriptionService
     {
         $now ??= now();
         $stats = ['trials_expired' => 0, 'grace_started' => 0, 'expired' => 0, 'renewal_invoices' => 0, 'reminders' => 0];
-        $graceDays = max(0, $this->settings->int('subscriptions.grace_days'));
 
-        // Trials that ended → expired (no grace for free trials).
-        Sub::where('status', Sub::TRIAL)->whereNotNull('ends_at')->where('ends_at', '<=', $now)->get()
-            ->each(function (Sub $sub) use (&$stats) {
-                $sub->update(['status' => Sub::EXPIRED]);
-                $this->event($sub, 'trial_expired', Sub::TRIAL, Sub::EXPIRED, null);
-                $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan')));
-                $stats['trials_expired']++;
-            });
-
-        // Paid periods that ended → grace (or straight to expired when grace is 0).
-        Sub::where('status', Sub::ACTIVE)->whereNotNull('ends_at')->where('ends_at', '<=', $now)->get()
-            ->each(function (Sub $sub) use (&$stats, $graceDays) {
-                if ($graceDays > 0) {
-                    $sub->update(['status' => Sub::GRACE, 'grace_ends_at' => $sub->ends_at->copy()->addDays($graceDays)]);
-                    $this->event($sub, 'grace_started', Sub::ACTIVE, Sub::GRACE, null);
-                    $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan'), true));
-                    $stats['grace_started']++;
-                } else {
-                    $sub->update(['status' => Sub::EXPIRED]);
-                    $this->event($sub, 'expired', Sub::ACTIVE, Sub::EXPIRED, null);
-                    $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan')));
-                    $stats['expired']++;
+        // Ended trials → expired; ended paid periods → grace (or expired); ended grace → expired.
+        Sub::where(fn ($q) => $q
+            ->where(fn ($q) => $q->whereIn('status', [Sub::TRIAL, Sub::ACTIVE])->whereNotNull('ends_at')->where('ends_at', '<=', $now))
+            ->orWhere(fn ($q) => $q->where('status', Sub::GRACE)->whereNotNull('grace_ends_at')->where('grace_ends_at', '<=', $now)))
+            ->get()
+            ->each(function (Sub $sub) use (&$stats, $now) {
+                foreach ($this->applyExpiry($sub, $now) as $event) {
+                    $stats[match ($event) {
+                        'trial_expired' => 'trials_expired', 'grace_started' => 'grace_started', default => 'expired'
+                    }]++;
                 }
-            });
-
-        Sub::where('status', Sub::GRACE)->whereNotNull('grace_ends_at')->where('grace_ends_at', '<=', $now)->get()
-            ->each(function (Sub $sub) use (&$stats) {
-                $sub->update(['status' => Sub::EXPIRED]);
-                $this->event($sub, 'expired', Sub::GRACE, Sub::EXPIRED, null);
-                $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan')));
-                $stats['expired']++;
             });
 
         // Renewal invoices & reminders ahead of the period end.
@@ -433,6 +412,75 @@ class SubscriptionService
             });
 
         return $stats;
+    }
+
+    /**
+     * Bring one subscription's status in line with its dates. The daily scheduler does this for
+     * every business; the request pipeline calls it too, so an expired subscription is never
+     * treated as active just because the cron job did not run.
+     */
+    public function refreshStatus(Sub $sub, ?CarbonInterface $now = null): Sub
+    {
+        $now ??= now();
+        $due = match ($sub->status) {
+            Sub::TRIAL, Sub::ACTIVE => $sub->ends_at !== null && $sub->ends_at->lte($now),
+            Sub::GRACE => $sub->grace_ends_at !== null && $sub->grace_ends_at->lte($now),
+            default => false,
+        };
+        if ($due) {
+            DB::transaction(function () use ($sub, $now) {
+                $locked = Sub::whereKey($sub->id)->lockForUpdate()->first();
+                if ($locked && $locked->status === $sub->status) {   // not already moved by a parallel request
+                    $this->applyExpiry($sub, $now);
+                } elseif ($locked) {
+                    $sub->setRawAttributes($locked->getAttributes(), true);
+                }
+            });
+        }
+
+        return $sub;
+    }
+
+    /**
+     * Move a subscription whose period has ended to its next state. Returns the events written
+     * (a long-overdue paid subscription can pass through grace straight to expired).
+     *
+     * @return list<string>
+     */
+    private function applyExpiry(Sub $sub, CarbonInterface $now): array
+    {
+        $events = [];
+        $graceDays = max(0, $this->settings->int('subscriptions.grace_days'));
+
+        if ($sub->status === Sub::TRIAL && $sub->ends_at && $sub->ends_at->lte($now)) {
+            $sub->update(['status' => Sub::EXPIRED]);                     // no grace for free trials
+            $this->event($sub, $events[] = 'trial_expired', Sub::TRIAL, Sub::EXPIRED, null);
+            $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan')));
+
+            return $events;
+        }
+        if ($sub->status === Sub::ACTIVE && $sub->ends_at && $sub->ends_at->lte($now)) {
+            if ($graceDays > 0) {
+                $sub->update(['status' => Sub::GRACE, 'grace_ends_at' => $sub->ends_at->copy()->addDays($graceDays)]);
+                $this->event($sub, $events[] = 'grace_started', Sub::ACTIVE, Sub::GRACE, null);
+                if ($sub->grace_ends_at->gt($now)) {
+                    $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan'), true));
+                }
+            } else {
+                $sub->update(['status' => Sub::EXPIRED]);
+                $this->event($sub, $events[] = 'expired', Sub::ACTIVE, Sub::EXPIRED, null);
+                $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan')));
+
+                return $events;
+            }
+        }
+        if ($sub->status === Sub::GRACE && $sub->grace_ends_at && $sub->grace_ends_at->lte($now)) {
+            $sub->update(['status' => Sub::EXPIRED]);
+            $this->event($sub, $events[] = 'expired', Sub::GRACE, Sub::EXPIRED, null);
+            $this->notifier->toBusinessOwner($sub->businessid, new SubscriptionExpired($sub->fresh('plan')));
+        }
+
+        return $events;
     }
 
     // ───────────────────────────── helpers ─────────────────────────────

@@ -23,7 +23,13 @@ class FeatureGate
     {
         return array_key_exists($businessid, $this->memo)
             ? $this->memo[$businessid]
-            : $this->memo[$businessid] = $this->subscriptions->current($businessid);
+            : $this->memo[$businessid] = $this->fresh($this->subscriptions->current($businessid));
+    }
+
+    /** Apply any expiry that is already due, even if the daily scheduler has not run. */
+    private function fresh(?BusinessSubscription $sub): ?BusinessSubscription
+    {
+        return $sub ? $this->subscriptions->refreshStatus($sub) : null;
     }
 
     public function allows(string $businessid, string $feature): bool

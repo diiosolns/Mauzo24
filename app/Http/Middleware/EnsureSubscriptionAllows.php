@@ -20,9 +20,14 @@ use Symfony\Component\HttpFoundation\Response;
  *   enforce – expired / suspended subscriptions become READ-ONLY: GET pages
  *             still work, any write redirects to the billing page.
  * Businesses without a subscription row are treated as legacy (unrestricted).
+ * Paying, choosing a plan and switching business always stay possible, otherwise an
+ * expired business could never renew.
  */
 class EnsureSubscriptionAllows
 {
+    /** Writes that remain allowed on a read-only (expired / suspended) account. */
+    public const ALWAYS_ALLOWED = ['billing.request', 'billing.payments.store', 'dashboard.switch', 'dashboard.guide.dismiss'];
+
     public function __construct(
         private BusinessContext $context,
         private FeatureGate $features,
@@ -39,7 +44,8 @@ class EnsureSubscriptionAllows
         if ($sub && $mode !== 'off') {
             View::share('subscriptionNotice', $this->notice($sub, $mode));
 
-            if ($mode === 'enforce' && ! $sub->isUsable() && ! $request->isMethodSafe()) {
+            if ($mode === 'enforce' && ! $sub->isUsable() && ! $request->isMethodSafe()
+                && ! in_array($request->route()?->getName(), self::ALWAYS_ALLOWED, true)) {
                 if ($request->expectsJson()) {
                     return response()->json(['message' => __('Your subscription is :v1. The account is read-only until the subscription is renewed.', ['v1' => $sub->status]),
                         'code' => 'subscription_read_only', 'subscription_status' => $sub->status], 402);

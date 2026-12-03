@@ -584,6 +584,10 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->
         Route::get('payments', [\App\Http\Controllers\Platform\PaymentController::class, 'index'])->name('payments.index');
         Route::get('payments/legacy', [\App\Http\Controllers\Platform\PaymentController::class, 'legacy'])->name('payments.legacy');
         Route::get('payments/{payment}', [\App\Http\Controllers\Platform\PaymentController::class, 'show'])->whereNumber('payment')->name('payments.show');
+        // Reconciliation against provider statements (M-Pesa, bank…)
+        Route::get('payments/statements', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'index'])->name('payments.statements.index');
+        Route::get('payments/statements/template', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'template'])->name('payments.statements.template');
+        Route::get('payments/statements/{statement}', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'show'])->whereNumber('statement')->name('payments.statements.show');
     });
     Route::middleware('platform:payments.record')->group(function () {
         Route::get('payments/create', [\App\Http\Controllers\Platform\PaymentController::class, 'create'])->name('payments.create');
@@ -593,6 +597,11 @@ Route::prefix('platform')->name('platform.')->middleware(['auth', 'platform'])->
         Route::post('payments/{payment}/verify', [\App\Http\Controllers\Platform\PaymentController::class, 'verify'])->name('payments.verify');
         Route::post('payments/{payment}/reject', [\App\Http\Controllers\Platform\PaymentController::class, 'reject'])->name('payments.reject');
         Route::post('payments/{payment}/reconcile', [\App\Http\Controllers\Platform\PaymentController::class, 'reconcile'])->name('payments.reconcile');
+        Route::post('payments/statements', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'store'])->middleware('throttle:20,1')->name('payments.statements.store');
+        Route::post('payments/statements/{statement}/confirm', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'confirm'])->name('payments.statements.confirm');
+        Route::post('payments/statements/{statement}/rematch', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'rematch'])->name('payments.statements.rematch');
+        Route::post('payments/statements/{statement}/lines/{line}/link', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'link'])->name('payments.statements.link');
+        Route::post('payments/statements/{statement}/lines/{line}/ignore', [\App\Http\Controllers\Platform\PaymentStatementController::class, 'ignore'])->name('payments.statements.ignore');
     });
     Route::post('payments/{payment}/refund', [\App\Http\Controllers\Platform\PaymentController::class, 'refund'])->middleware('platform:payments.refund')->name('payments.refund');
 

@@ -17,6 +17,24 @@
 
 ---
 
+## Subscription expiry enforcement and payment reconciliation
+
+**Branch:** `subscription-enforcement-reconciliation`.
+**Migration:** `2027_05_01_000001_create_payment_statements_tables` (additive: `payment_statements`, `payment_statement_lines`).
+
+What existed already: the lifecycle (trial → expired, active → grace → expired) run daily by `mauzo:subscriptions:process`; the `subscription` middleware (`off` / `warn` / `enforce`, read-only on `enforce`, HTTP 402 on the API); payment record / verify / reject / refund; manual reconcile of a payment to an invoice; the *Payment reconciliation* report.
+
+Gaps found and fixed:
+
+- **Expiry depended on the cron job.** If the scheduler stopped, an ended trial or paid period stayed usable. `SubscriptionService::refreshStatus()` now applies any due transition when the business's subscription is loaded (`FeatureGate`), with a row lock so parallel requests do not write it twice. The daily job uses the same code (`applyExpiry`), so events and notifications are identical, and a long-overdue paid subscription passes through grace to expired in one run.
+- **Expired businesses could not pay.** On `enforce`, the read-only rule also blocked *choose a plan* and *submit payment*, so an expired business could never renew. These (and business switching, hiding the guide) are now always allowed (`EnsureSubscriptionAllows::ALWAYS_ALLOWED`).
+- **No statement reconciliation.** New *Platform → Payments → Statements* (`StatementReconciler`, `PaymentStatementController`): upload a provider CSV, match lines to payments by reference and amount, link / record / ignore the rest, list pending payments missing from the statement, then confirm — verifying matched pending payments through `PaymentService::verify` and applying payments without an invoice to the oldest unpaid invoice. Duplicate references across statements are flagged and never counted twice.
+- **Silent non-enforcement.** The default stays `warn` (unchanged behaviour), but the platform dashboard now shows how many expired or suspended businesses can still record sales while enforcement is not `enforce`.
+
+**Tests:** `ExpiryAndStatementReconciliationTest` (6).
+
+---
+
 ## Products, CSV imports, getting-started guide, billing payment details
 
 **Branch:** `products-import-onboarding`.

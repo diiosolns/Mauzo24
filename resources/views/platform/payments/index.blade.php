@@ -3,6 +3,7 @@
 @section('subtitle', __('Subscription payments: recording, verification, refunds and reconciliation'))
 @section('actions')
     <div class="d-flex gap-2">
+        <a href="{{ route('platform.payments.statements.index') }}" class="btn btn-light"><em class="icon ni ni-file-text"></em><span>{{ __('Statements') }}</span></a>
         <a href="{{ route('platform.payments.legacy') }}" class="btn btn-light"><em class="icon ni ni-archive"></em><span>{{ __('Legacy records') }}</span></a>
         @can('platform.payments.record')<a href="{{ route('platform.payments.create') }}" class="btn btn-primary"><em class="icon ni ni-plus"></em><span>{{ __('Record payment') }}</span></a>@endcan
     </div>

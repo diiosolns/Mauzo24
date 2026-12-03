@@ -7,6 +7,7 @@ use App\Models\Business;
 use App\Models\Platform\BusinessSubscription;
 use App\Models\Platform\PaymentTransaction;
 use App\Services\Platform\PlatformMetrics;
+use App\Services\Platform\PlatformSettings;
 use App\Support\Platform\Period;
 use Illuminate\Http\Request;
 
@@ -16,7 +17,14 @@ class DashboardController extends Controller
     {
         $period = Period::fromRequest($request);
 
+        $mode = (string) app(PlatformSettings::class)->get('subscriptions.enforcement', 'warn');
+        $unpaidOpen = $mode === 'enforce' ? 0 : BusinessSubscription::whereIn('status', [BusinessSubscription::EXPIRED, BusinessSubscription::SUSPENDED])
+            ->whereNotExists(fn ($q) => $q->from('business_subscriptions as newer')->whereColumn('newer.businessid', 'business_subscriptions.businessid')
+                ->whereColumn('newer.id', '>', 'business_subscriptions.id')->whereNotIn('newer.status', [BusinessSubscription::PENDING, BusinessSubscription::CANCELLED]))
+            ->distinct()->count('businessid');
+
         return view('platform.dashboard', [
+            'enforcement' => ['mode' => $mode, 'open' => $unpaidOpen],
             'period' => $period,
             'k' => $metrics->kpis($period),
             'charts' => $metrics->charts($period),
