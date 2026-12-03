@@ -17,6 +17,23 @@
 
 ---
 
+## AP-03 — Stock on delete (approved)
+
+**Branch:** `ap03-stock-on-delete`. No migration.
+
+- Deleting a whole sale or purchase was already handled by AP-24 (Phase 5): the document is cancelled and its stock and payments are reversed.
+- Removing one line (`transactionitem.destroy`) still deleted the row without touching stock and forced `amountpaid = amounttotal`. It now goes through `App\Services\Operations\DocumentLineRemoval`:
+  - stock is reversed through the stock ledger (reference `sale_line_removed` / `purchase_line_removed`);
+  - totals and tax drop by the line;
+  - payments above the new total are refunded through `DocumentPayments` (reverse, then re-issue the part that still applies), so account balances stay right;
+  - the Paid / Pending flag follows, and an audit entry records old and new totals, stock and refund.
+  - Guards: not the last line, not partly returned lines, not cancelled, rejected or return documents.
+- Historic deletes made before Phase 1 cannot be reconstructed.
+
+**Tests:** `LineRemovalStockTest` (6).
+
+---
+
 ## Subscription expiry enforcement and payment reconciliation
 
 **Branch:** `subscription-enforcement-reconciliation`.

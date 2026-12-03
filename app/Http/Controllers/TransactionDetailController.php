@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
-use App\Services\Audit\AuditLogger;
-use Illuminate\Support\Facades\DB;
+use App\Services\Operations\DocumentLineRemoval;
+use App\Support\Legacy\TransactionTypes;
+use Illuminate\Http\Request;
+use RuntimeException;
 
 class TransactionDetailController extends Controller
 {
@@ -40,36 +42,34 @@ class TransactionDetailController extends Controller
      * NOTE: legacy behaviour kept - stock is not restored and amountpaid is
      * forced to the new total (both listed in docs/APPROVALS_REQUIRED.md).
      */
-    public function destroy($id)
+    /**
+     * Remove one line from a sale or purchase. Stock, totals and payments are corrected in
+     * the same database transaction (AP-03); see DocumentLineRemoval.
+     */
+    public function destroy(Request $request, $id)
     {
         $businessid = $this->businessId();
 
         $detail = TransactionDetail::forBusiness($businessid)->findOrFail($id);
         // Phase 3: removing a purchase line edits the purchase; removing a sale line reverses part of the sale.
-        $this->requirePermission(\App\Support\Legacy\TransactionTypes::normalise($detail->type) === 'purchase' ? 'purchases.update' : 'sales.refund');
-        $transid = $detail->transid;
+        $this->requirePermission(TransactionTypes::normalise($detail->type) === 'purchase' ? 'purchases.update' : 'sales.refund');
 
-        $newTotal = DB::transaction(function () use ($detail, $businessid, $transid) {
-            $detail->delete();
+        try {
+            $r = app(DocumentLineRemoval::class)->remove($detail, $request->user());
+        } catch (RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
 
-            $newTotal = TransactionDetail::forBusiness($businessid)
-                ->where('transid', $transid)
-                ->sum('total_amount');
+        $msg = __('Line removed. New total: :v1.', ['v1' => number_format($r['new_total'], 2)]);
+        if ($r['stock_qty'] > 0) {
+            $msg .= ' '.__(':v1 returned to stock.', ['v1' => $r['stock_qty']]);
+        } elseif ($r['stock_qty'] < 0) {
+            $msg .= ' '.__(':v1 taken out of stock.', ['v1' => -$r['stock_qty']]);
+        }
+        if ($r['refunded'] > 0) {
+            $msg .= ' '.__(':v1 paid above the new total was refunded.', ['v1' => number_format($r['refunded'], 2)]);
+        }
 
-            Transaction::forBusiness($businessid)
-                ->where('transid', $transid)
-                ->update([
-                    'amounttotal' => $newTotal,
-                    'amountpaid' => $newTotal,
-                ]);
-
-            return $newTotal;
-        });
-
-        app(AuditLogger::class)->log('transaction.line_deleted', $detail, $detail->toArray(), ['transid' => $transid, 'new_total' => $newTotal]);
-
-        return redirect()
-            ->back()
-            ->with('success', __('Item deleted and total updated successfully.'));
+        return redirect()->back()->with('success', $msg);
     }
 }

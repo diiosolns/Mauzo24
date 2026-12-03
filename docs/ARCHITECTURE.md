@@ -133,7 +133,7 @@ $audit->log('…');
 | Quick purchase | `@store_easy` | none |
 | Bank deposit / withdraw | `BankTransController@store` | `balance ±= amount` (withdraw requires funds) |
 | Wakala Cash-In / Cash-Out | `WakalaTransController@store` | Cash-In debits float, Cash-Out credits float |
-| Deletes | respective `destroy` | bank & wakala are reversed; **sales/purchases are not** (AP-03) |
+| Deletes | respective `destroy` | documents are cancelled and their stock and money reversed (AP-24); removing a single line reverses its stock and trims payments (AP-03, `DocumentLineRemoval`) |
 
 Document numbers: rows are inserted with placeholder `00000000` and renumbered to `'24' . str_pad(id, 6, '0')` inside the same transaction (`TransactionNumber`). The placeholder doubles as the scan-cart marker, so it must never be committed.
 

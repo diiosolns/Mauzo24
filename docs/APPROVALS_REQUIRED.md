@@ -33,6 +33,7 @@ Items below were **deliberately not changed** in Phase 1 because they alter exis
 ### AP-03 — Stock on delete
 `transaction.destroy`, `purchases.destroy` and `transactionitem.destroy` remove rows without reversing stock (`product.qnty/totalprice`). Deleting a line also sets `amountpaid = amounttotal`.
 **Proposal:** reverse stock with `StockService` inside the same transaction (sale: add back `qnty` and `qnty × unitprice`; purchase: subtract `qnty` and line total, floored at 0); keep `amountpaid` unless it exceeds the new total. Historic deletes cannot be reconstructed (only audit-logged from Phase 1 on).
+**Status: implemented.** Whole sales and purchases: by AP-24 (Delete cancels the document and reverses its stock and payments). Single lines (`transactionitem.destroy`): by `App\Services\Operations\DocumentLineRemoval`. In one database transaction, a sale line's stock comes back at the cost it left with (`material_cost`). A purchase line's stock goes out at the line cost, floored at zero stock unless negative stock is allowed. The total and tax drop by that line only. `amountpaid` is kept unless it exceeds the new total, and the excess is refunded through the payment ledger, so cash and bank balances stay right. Refused: the last line of a document, lines already partly returned, and lines of cancelled or rejected documents or returns.
 
 ### AP-04 — Money column types
 Change to `DECIMAL(15,2)`: `bank_info.balance`, `wakala_info.balance` (FLOAT), `trans_detail.material_cost`, `trans_detail.profit_bex` (`DECIMAL(10,0)` truncates cents), `asset.buying_price`, `asset.current_value`, `electricity_expense.amount` (varchar), and the `double` amount columns. Requires `mauzo:audit-data` to show 0 unparseable values first, a backup, and a maintenance window.
@@ -107,7 +108,7 @@ Original note:
 | AP-26 | Low | Scheduler cron on cPanel | Recurring expenses post through `php artisan schedule:run` (one cron line per minute). Without it, owners must press *Run now* |
 | AP-27 | Low | Loyalty programme | Optional in the brief and not built. It needs rules (points per amount, redemption value, expiry) from the business owners |
 
-AP-03 (stock on delete) is **implemented** by AP-24. AP-19 (production screens) is **implemented** in Phase 5.
+AP-03 (stock on delete) is **implemented**: whole documents by AP-24, single lines by `DocumentLineRemoval`. AP-19 (production screens) is **implemented** in Phase 5.
 
 ---
 
