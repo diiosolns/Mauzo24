@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Customer;
 use App\Models\Platform\BusinessSubscription as Sub;
 use App\Models\Platform\PaymentTransaction;
 use App\Models\Platform\SubscriptionInvoice;
+use App\Models\Platform\SubscriptionPlanFeature;
 use App\Models\User;
 use App\Services\Platform\PlatformSettings;
 
@@ -39,7 +41,7 @@ test('plan features gate modules', function () {
 
 test('plan limits block new users and products beyond the limit', function () {
     activePaidSubscription($this->biz, 'basic'); // 3 users, 300 products
-    \App\Models\Platform\SubscriptionPlanFeature::whereHas('plan', fn ($q) => $q->where('code', 'basic'))
+    SubscriptionPlanFeature::whereHas('plan', fn ($q) => $q->where('code', 'basic'))
         ->where('feature_key', 'limit.products')->update(['limit_value' => 1]);
     employeeOf($this->biz);
     employeeOf($this->biz); // owner + 2 = 3 members
@@ -65,7 +67,7 @@ test('enforcement modes: warn shows a banner, enforce makes the account read-onl
     $settings->set('subscriptions.enforcement', 'enforce');
     $this->actingAs($this->owner)->get(route('sales.index'))->assertOk()->assertSee('read-only');
     $this->actingAs($this->owner)->post(route('customer.store'), ['name' => 'Blocked', 'type' => 'Customer'])->assertRedirect(route('billing.index'));
-    expect(\App\Models\Customer::where('name', 'Blocked')->exists())->toBeFalse();
+    expect(Customer::where('name', 'Blocked')->exists())->toBeFalse();
 
     // Billing stays reachable so the owner can pay
     $this->actingAs($this->owner)->get(route('billing.index'))->assertOk();
@@ -127,4 +129,39 @@ test('closing registrations blocks the sign-up form', function () {
     $this->get('/register')->assertRedirect(route('login'));
     $this->post('/register', ['username' => 'X', 'phone' => '0712000999', 'password' => 'password-123', 'password_confirmation' => 'password-123']);
     expect(User::where('phone', '0712000999')->exists())->toBeFalse();
+});
+
+test('a paid plan close to its end shows the owner a renewal banner with the days left and the invoice', function () {
+    // Each real request starts with a fresh request-scoped subscription cache; reproduce that here.
+    $this->fresh = function () {
+        app()->forgetScopedInstances();
+
+        return $this;
+    };
+    $sub = activePaidSubscription($this->biz, 'standard');
+    $settings = app(PlatformSettings::class);
+    $settings->set('notifications.renewal_reminder_days', 7);
+
+    $sub->update(['ends_at' => now()->addDays(20)]);
+    $this->actingAs($this->owner)->get(route('sales.index'))->assertOk()->assertDontSee('Your plan ends');
+
+    $sub->update(['ends_at' => now()->addDays(5)->endOfDay()]);
+    ($this->fresh)()->get(route('sales.index'))->assertSee('Your plan ends in 5 day(s)')->assertSee('Renew from Billing to avoid interruption')
+        ->assertSee(route('billing.index'), false);
+
+    $invoice = subscriptions()->issueRenewalInvoice($sub->fresh());
+    ($this->fresh)()->get(route('sales.index'))->assertSee('Pay invoice '.$invoice->invoice_number.' to avoid interruption');
+
+    payments()->record(['businessid' => $this->biz->businessid, 'invoice_id' => $invoice->id, 'method' => 'mobile_money', 'provider' => 'mpesa',
+        'provider_reference' => 'RENEWQK1', 'amount' => (float) $invoice->amount], null, 'owner');
+    ($this->fresh)()->get(route('sales.index'))->assertSee('waiting for verification')->assertDontSee('Pay invoice');
+
+    $sub->update(['ends_at' => now()->endOfDay()]);
+    ($this->fresh)()->get(route('sales.index'))->assertSee('Your plan ends today');
+
+    // Staff are not shown the payment banner; the banner follows the language.
+    app()->forgetScopedInstances();
+    $this->actingAs(employeeOf($this->biz))->get(route('sales.index'))->assertDontSee('Your plan ends');
+    $this->actingAs($this->owner)->post(route('language.switch', 'sw'));
+    ($this->fresh)()->get(route('sales.index'))->assertSee('Mpango wako unaisha leo');
 });

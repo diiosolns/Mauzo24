@@ -106,7 +106,7 @@ Sales, purchases and inventory, financial (profit and loss, cash flow, receivabl
 
 ## 10. Subscription (owners)
 
-*Billing* shows the plan, the invoices and the payments. Choose a plan, pay by mobile money or bank, and enter the transaction reference. Mauzo24 confirms the payment and activates the plan; you get a notification. When the subscription expires you can still sign in and read your data. If your provider blocks expired accounts, new records are refused until you renew — but you can always choose a plan and submit your payment from *Billing*.
+*Billing* shows the plan, the invoices and the payments. **Before your plan ends** (7 days by default) a yellow banner on every page tells you how many days are left and which invoice to pay. It turns blue once your payment is waiting for verification. Free trials show the days left during their last week. You also get a reminder in the bell and by e-mail. Choose a plan, pay by mobile money or bank, and enter the transaction reference. Mauzo24 confirms the payment and activates the plan; you get a notification. When the subscription expires you can still sign in and read your data. If your provider blocks expired accounts, new records are refused until you renew — but you can always choose a plan and submit your payment from *Billing*.
 
 ## 11. Notifications
 
