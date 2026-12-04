@@ -1,7 +1,7 @@
 @php
     $m = \App\Support\Marketing\Contact::details();
     $pageTitle = trim($__env->yieldContent('title'));
-    $fullTitle = $pageTitle !== '' ? $pageTitle.' · Mauzo24' : 'Mauzo24 — '.__('Sales, stock and money for Tanzanian businesses');
+    $fullTitle = $pageTitle !== '' ? $pageTitle.' · Mauzo24' : 'Mauzo24 — '.__('Sales, stock and money for growing businesses');
     $description = trim($__env->yieldContent('description')) ?: __('Mauzo24 runs your shop from your phone or computer: point of sale, stock, purchases, expenses, banking, Wakala, invoices and reports — in Kiswahili and English.');
     $waText = __('Hello Mauzo24, I would like to know more about the system.');
 @endphp

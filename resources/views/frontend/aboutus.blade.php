@@ -1,7 +1,7 @@
 @extends('frontend.layout')
 @php use App\Support\Marketing\Icons; $m = \App\Support\Marketing\Contact::details(); @endphp
 @section('title', __('About us'))
-@section('description', __('Mauzo24 is a Tanzanian business management system built in Dar es Salaam for shops, wholesalers, pharmacies, Wakala agents and service businesses.'))
+@section('description', __('Mauzo24 is a business management system for shops, wholesalers, pharmacies, mobile money agents and service businesses.'))
 
 @section('content')
 <section class="page-hero">
@@ -17,16 +17,16 @@
         <div class="spot-text">
             <span class="eyebrow">{{ __('Our story') }}</span>
             <h2>{{ __('Why we built Mauzo24') }}</h2>
-            <p>{{ __('Most small businesses in Tanzania still run on exercise books, calculators and memory. Owners work long hours and still cannot say how much they really earned last month, which products are running out, or who owes them money.') }}</p>
-            <p>{{ __('Big accounting systems are expensive, complicated and written for accountants in other countries. We wanted something different: a system a shopkeeper can learn in an afternoon, that works on the phone they already have, in Kiswahili, and that is priced in shillings.') }}</p>
+            <p>{{ __('Most small businesses still run on exercise books, calculators and memory. Owners work long hours and still cannot say how much they really earned last month, which products are running out, or who owes them money.') }}</p>
+            <p>{{ __('Big accounting systems are expensive, complicated and written for accountants. We wanted something different: a system a shopkeeper can learn in an afternoon, that works on the phone they already have, in their own language, and that is priced for small businesses.') }}</p>
             <p class="mb-0">{{ __('Mauzo24 brings selling, stock, purchases, expenses, banking, Wakala, documents and reports together, so every number comes from the same records and always agrees.') }}</p>
         </div>
         <div class="visual">
             <div class="grid grid-2">
                 <div class="card"><div class="icon-badge">{{ Icons::svg('globe') }}</div><h3>{{ __('Kiswahili first') }}</h3><p class="muted mb-0">{{ __('Every screen, receipt and report in Kiswahili and English.') }}</p></div>
                 <div class="card"><div class="icon-badge g">{{ Icons::svg('phone') }}</div><h3>{{ __('Phone friendly') }}</h3><p class="muted mb-0">{{ __('Works in the browser of any phone, tablet or computer.') }}</p></div>
-                <div class="card"><div class="icon-badge o">{{ Icons::svg('wallet') }}</div><h3>{{ __('Priced in TZS') }}</h3><p class="muted mb-0">{{ __('Pay by mobile money or bank, monthly or yearly.') }}</p></div>
-                <div class="card"><div class="icon-badge b">{{ Icons::svg('heart') }}</div><h3>{{ __('Local support') }}</h3><p class="muted mb-0">{{ __('Real people in Dar es Salaam, on WhatsApp and phone.') }}</p></div>
+                <div class="card"><div class="icon-badge o">{{ Icons::svg('wallet') }}</div><h3>{{ __('Affordable plans') }}</h3><p class="muted mb-0">{{ __('Pay by mobile money or bank, monthly or yearly.') }}</p></div>
+                <div class="card"><div class="icon-badge b">{{ Icons::svg('heart') }}</div><h3>{{ __('Friendly support') }}</h3><p class="muted mb-0">{{ __('Real people on WhatsApp, phone and e-mail.') }}</p></div>
             </div>
         </div>
     </div>

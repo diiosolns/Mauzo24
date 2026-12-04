@@ -1,13 +1,13 @@
 @extends('frontend.layout')
 @php use App\Support\Marketing\Icons; @endphp
 @section('title', __('Pricing'))
-@section('description', __('Mauzo24 plans and prices in TZS: pay monthly, quarterly or yearly by mobile money or bank. Free trial, no card needed.'))
+@section('description', __('Mauzo24 plans and prices: pay monthly, quarterly or yearly by mobile money or bank. Free trial, no card needed.'))
 
 @section('content')
 <section class="page-hero">
     <div class="container">
         <span class="eyebrow">{{ __('Pricing') }}</span>
-        <h1>{{ __('Simple prices in Tanzanian shillings') }}</h1>
+        <h1>{{ __('Simple, transparent prices') }}</h1>
         <p class="lead">{{ __('Choose the plan that fits your business today and change it whenever you grow. Pay by mobile money or bank — no card needed.') }}</p>
     </div>
 </section>

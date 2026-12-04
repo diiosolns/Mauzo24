@@ -12,7 +12,7 @@
 <section class="hero">
     <div class="container hero-grid">
         <div>
-            <span class="pill"><span>{{ __('New') }}</span> {{ __('Built in Tanzania, for Tanzanian businesses') }}</span>
+            <span class="pill"><span>{{ __('New') }}</span> {{ __('Built for growing businesses, wherever they are') }}</span>
             <h1>{{ __('Run your shop, your stock and your money') }} <span class="hl">{{ __('in one place') }}</span></h1>
             <p class="lead">{{ __('Mauzo24 records every sale, purchase and expense as it happens, keeps your stock right and shows your real profit — on your phone or computer, in Kiswahili or English.') }}</p>
             <div class="hero-ctas">
@@ -62,7 +62,7 @@
 {{-- Made for --}}
 <section class="section-sm">
     <div class="container">
-        <p class="center muted mb-3">{{ __('Made for the businesses that keep Tanzania running') }}</p>
+        <p class="center muted mb-3">{{ __('Made for the businesses that keep communities running') }}</p>
         <div class="strip">
             @foreach ([['store', __('Retail shops')], ['truck', __('Wholesalers')], ['heart', __('Pharmacies')], ['box', __('Hardware stores')], ['receipt', __('Restaurants & cafés')], ['phone', __('Wakala agents')], ['users', __('Salons & services')]] as [$i, $label])
                 <span class="chip">{{ Icons::svg($i) }}{{ $label }}</span>
@@ -118,7 +118,7 @@
             </div>
             <div class="visual">
                 <div class="card mini-receipt">
-                    <div class="center"><b>DUKA LA NEEMA</b><br><small class="muted">Kariakoo, Dar es Salaam</small></div>
+                    <div class="center"><b>DUKA LA NEEMA</b><br><small class="muted">{{ __('Main branch') }}</small></div>
                     <hr>
                     <div class="r"><span>Sukari 1kg × 2</span><span>6,000</span></div>
                     <div class="r"><span>Mafuta ya kupikia 1L</span><span>7,500</span></div>

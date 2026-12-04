@@ -7,7 +7,7 @@
         <div class="footer-grid">
             <div>
                 <a class="brand" href="{{ route('home') }}"><span class="brand-mark">M</span><span>Mauzo<b>24</b></span></a>
-                <p class="mt-2">{{ __('Sales, stock and money for Tanzanian businesses — on your phone or computer, in Kiswahili and English.') }}</p>
+                <p class="mt-2">{{ __('Sales, stock and money for growing businesses — on your phone or computer, in Kiswahili and English.') }}</p>
                 <a class="btn btn-wa btn-sm" href="https://wa.me/{{ $m['whatsapp'] }}" target="_blank" rel="noopener">{{ Icons::whatsapp('ico') }} {{ __('WhatsApp us') }}</a>
             </div>
             <div>
@@ -40,7 +40,7 @@
         </div>
         <div class="footer-bottom">
             <span>&copy; {{ date('Y') }} {{ $m['company'] }}. {{ __('All rights reserved.') }}</span>
-            <span>{{ __('Made in Tanzania for Tanzanian businesses.') }}</span>
+            <span>{{ __('Made for businesses of every size.') }}</span>
         </div>
     </div>
 </footer>
